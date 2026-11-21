@@ -42,20 +42,24 @@ function PuntoAviso() {
   )
 }
 
-// Cuenta del cliente en el navbar (Fase 6B, Tarea 4).
-// - Sin sesión: "Ingresar" (Google, y vuelve a esta misma página).
+// Cuenta del cliente en el navbar (Fase 6B, Tarea 4), a la derecha de
+// "RESERVÁ" y como último elemento del header.
+// - Sin sesión: "Ingresar" (Google, y vuelve a esta misma página). En desktop
+//   es una píldora secundaria (contorno) del mismo alto que "RESERVÁ"; el
+//   texto se ve desde xl y por debajo queda solo el ícono. En mobile, solo el
+//   ícono, 44×44.
 // - Con sesión: chip con la foto de Google, el nombre y, si hoy tiene una
-//   unidad vigente (prioridad temporada), "Balta · Carpa 133". En mobile y en
-//   desktop angosto, solo la foto. Al tocarlo: Mi cuenta, Mis reservas y
-//   Cerrar sesión.
+//   unidad vigente (prioridad temporada), "Balta · Carpa 133". En mobile
+//   (44×44) y por debajo de 1280px, solo la foto. Al tocarlo: Mi cuenta, Mis
+//   reservas y Cerrar sesión.
 // - Vínculo pendiente: punto de aviso y, en el menú, "Tu cuenta se confirma en
 //   recepción". Nada del cliente existente.
 // `claseBoton`: el dibujo del navbar en su estado actual (transparente,
 // oscuro o claro), el mismo que el botón de al lado.
-// `alinear`: de qué lado del chip se abre el menú en desktop ('izquierda' en
-// el navbar de la landing, al lado del logo; 'derecha' en las páginas de
-// cuenta, donde el chip va a la derecha).
-export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alinear = 'izquierda' }) {
+// `alinear`: de qué lado del chip se abre el menú en desktop. 'derecha' (el
+// borde derecho del menú con el del chip) cuando el chip va al final del
+// header, que hoy es siempre.
+export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alinear = 'derecha' }) {
   const { sesion, cuenta, cargando, cerrarSesion } = useCuentaCliente()
   const [abierto, setAbierto] = useState(false)
   // Mobile: el menú va fijo debajo del header, a lo ancho de la pantalla.
@@ -99,9 +103,9 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
           data-ingresar-navbar
           aria-label="Ingresar"
           title="Ingresar"
-          className={`flex items-center justify-center size-9 rounded-full border cursor-pointer transition-colors duration-400 disabled:opacity-60 ${claseBoton}`}
+          className={`flex items-center justify-center size-11 rounded-full border cursor-pointer transition-colors duration-400 disabled:opacity-60 ${claseBoton}`}
         >
-          <UserRound size={17} />
+          <UserRound size={18} />
         </button>
       )
     }
@@ -113,10 +117,10 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
         data-ingresar-navbar
         aria-label="Ingresar"
         title="Ingresar con Google"
-        className={`inline-flex items-center gap-2 rounded-full px-3 lg:px-4 py-2 text-[10px] 2xl:text-xs font-semibold transition-colors duration-400 cursor-pointer border disabled:opacity-60 ${claseBoton}`}
+        className={`inline-flex items-center justify-center gap-2 h-9 2xl:h-10 w-9 xl:w-auto xl:px-5 2xl:px-6 rounded-full whitespace-nowrap text-[10px] 2xl:text-xs font-bold uppercase tracking-wider font-display transition-colors duration-400 cursor-pointer border disabled:opacity-60 ${claseBoton}`}
       >
         <UserRound size={14} className="shrink-0" />
-        <span className="hidden lg:inline uppercase">Ingresar</span>
+        <span className="hidden xl:inline">Ingresar</span>
       </button>
     )
   }
@@ -139,9 +143,9 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
           aria-haspopup="menu"
           aria-expanded={abierto}
           aria-label={`Tu cuenta: ${texto}${pendiente ? ` (${CUENTA_PENDIENTE_NAVBAR})` : ''}`}
-          className={`relative flex items-center justify-center size-9 rounded-full border cursor-pointer transition-colors duration-400 ${claseBoton}`}
+          className={`relative flex items-center justify-center size-11 rounded-full border cursor-pointer transition-colors duration-400 ${claseBoton}`}
         >
-          <Avatar src={avatar} nombre={corto} tamano={28} />
+          <Avatar src={avatar} nombre={corto} tamano={36} />
           {pendiente && <PuntoAviso />}
         </button>
       ) : (
@@ -152,10 +156,10 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
           aria-expanded={abierto}
           aria-label={`Tu cuenta: ${texto}${pendiente ? ` (${CUENTA_PENDIENTE_NAVBAR})` : ''}`}
           title={texto}
-          className={`inline-flex items-center gap-2 rounded-full p-1 xl:pr-3.5 text-[10px] 2xl:text-xs font-semibold transition-colors duration-400 cursor-pointer border ${claseBoton}`}
+          className={`inline-flex items-center justify-center gap-2 h-9 2xl:h-10 w-9 xl:w-auto xl:justify-start xl:pl-1 xl:pr-3.5 rounded-full text-[10px] 2xl:text-xs font-semibold transition-colors duration-400 cursor-pointer border ${claseBoton}`}
         >
           <span className="relative shrink-0">
-            <Avatar src={avatar} nombre={corto} tamano={24} />
+            <Avatar src={avatar} nombre={corto} tamano={28} />
             {pendiente && <PuntoAviso />}
           </span>
           <span data-texto-chip className="hidden xl:inline max-w-[140px] truncate">

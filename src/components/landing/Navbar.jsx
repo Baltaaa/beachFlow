@@ -5,8 +5,6 @@ import {
   LayoutGrid,
   Calendar,
   MessageSquare,
-  ArrowRight,
-  Phone,
 } from 'lucide-react'
 import ChipCuenta from '../../features/cuenta/ChipCuenta'
 import { hayQueContinuar, leerErrorOAuth } from '../../features/reservas/persistenciaFlow'
@@ -143,34 +141,33 @@ export default function Navbar() {
     <>
       {/* ===== Desktop / Tablet ===== */}
       <header className="hidden md:block fixed z-50 left-0 right-0 mx-auto top-4 px-8 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]">
-        <div className={`mx-auto relative flex items-center justify-between gap-4 border transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full ${desktopInnerClass}`}>
+        <div className={`mx-auto relative grid grid-cols-[1fr_auto_1fr] items-center gap-4 border transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full ${desktopInnerClass}`}>
 
-          <div className="flex items-center gap-4 shrink-0">
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
-            >
-              <img
-                src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
-                alt="Prius Playa Grande"
-                className="w-auto object-contain transition-all duration-500 ease-out"
-                style={{ height: scrolled ? 34 : 62 }}
-              />
-            </button>
-            {/* Fase 6B: cuenta del cliente. Va al lado del logo y no a la
-                derecha: entre 768 y ~1024px la navegación centrada ya pisa
-                el grupo de la derecha, y a la izquierda sobra lugar. */}
-            <ChipCuenta variante="desktop" claseBoton={`${desktopPillClass} ${desktopTextClass}`} />
-          </div>
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="justify-self-start bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
+          >
+            <img
+              src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
+              alt="Prius Playa Grande"
+              className="w-auto object-contain transition-all duration-500 ease-out"
+              style={{ height: scrolled ? 34 : 62 }}
+            />
+          </button>
 
-          <nav className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2 transition-all duration-700">
+          {/* Grilla 1fr · auto · 1fr: la navegación queda centrada en el
+              header (como en producción) mientras el grupo de la derecha entra
+              en su mitad; si no entra (768–1023px, o el chip de cuenta con
+              nombre y unidad), la columna de la derecha crece y la navegación
+              se corre solo lo necesario. Nunca se pisan. */}
+          <nav className="flex items-center justify-center gap-1 lg:gap-2 transition-all duration-700">
             {SECTIONS.map((sec) => {
               const Icon = sec.icon
               return (
                 <button
                   key={sec.id}
                   onClick={() => scrollToSection(sec.id)}
-                  className={`flex items-center gap-2 px-4 py-2 text-[10px] 2xl:text-xs font-bold tracking-[0.15em] uppercase cursor-pointer transition-colors duration-400 hover:text-gold ${desktopTextClass}`}
+                  className={`flex items-center gap-2 px-2 lg:px-4 py-2 whitespace-nowrap text-[10px] 2xl:text-xs font-bold tracking-[0.15em] uppercase cursor-pointer transition-colors duration-400 hover:text-gold ${desktopTextClass}`}
                 >
                   <Icon size={12} className="text-gold shrink-0" />
                   <span>{sec.label}</span>
@@ -179,25 +176,16 @@ export default function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href="https://wa.me/542235765482"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[10px] 2xl:text-xs font-semibold transition-colors duration-400 cursor-pointer border ${desktopPillClass} ${desktopTextClass}`}
-            >
-              <svg className="w-3.5 h-3.5 fill-[#25D366]" viewBox="0 0 24 24">
-                <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.758.459 3.474 1.33 4.982L2 22l5.176-1.332c1.458.796 3.097 1.215 4.832 1.216h.004c5.507 0 9.99-4.479 9.99-9.985 0-2.667-1.039-5.176-2.927-7.062A9.927 9.927 0 0 0 12.012 2zm0 18.334h-.003c-1.488 0-2.947-.4-4.218-1.155l-.302-.18-3.132.806.835-3.042-.198-.312a8.318 8.318 0 0 1-1.272-4.464c0-4.587 3.733-8.318 8.322-8.318 2.222 0 4.312.866 5.882 2.436a8.27 8.27 0 0 1 2.433 5.883c0 4.588-3.733 8.318-8.322 8.318zm4.562-6.229c-.25-.125-1.48-.73-1.71-.813-.23-.083-.397-.125-.563.125-.166.25-.646.813-.791.979-.145.166-.291.187-.541.062-.25-.125-1.056-.39-2.012-1.242-.744-.663-1.247-1.482-1.393-1.732-.146-.25-.015-.385.11-.51.112-.112.25-.291.375-.437.125-.146.166-.25.25-.417.083-.166.042-.312-.021-.437-.062-.125-.563-1.354-.771-1.854-.203-.488-.41-.422-.563-.43-.145-.007-.312-.01-.479-.01-.167 0-.437.062-.666.312-.229.25-.875.854-.875 2.083 0 1.229.896 2.417 1.021 2.583.125.167 1.763 2.693 4.272 3.776.597.258 1.063.412 1.426.528.599.19 1.144.163 1.575.099.481-.072 1.48-.604 1.688-1.188.208-.583.208-1.083.146-1.188-.063-.104-.229-.166-.479-.291z" />
-              </svg>
-              <span className="uppercase">Contacto</span>
-            </a>
-
+          <div className="justify-self-end flex items-center gap-3" data-grupo-derecha>
             <button
               onClick={() => scrollToSection('contacto')}
+              data-reserva-navbar
               className="h-9 2xl:h-10 cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 2xl:px-7 text-[10px] 2xl:text-xs font-bold uppercase tracking-wider transition-all duration-500 bg-gold text-prius-black hover:bg-gold-hover shadow-lg font-display active:scale-95"
             >
               RESERVÁ
             </button>
+            {/* Fase 6B: cuenta del cliente, último elemento del header. */}
+            <ChipCuenta variante="desktop" alinear="derecha" claseBoton={`${desktopPillClass} ${desktopTextClass}`} />
           </div>
         </div>
       </header>
@@ -209,10 +197,10 @@ export default function Navbar() {
         <div style={mobileDarkLayerStyle} />
         <div style={mobileLightLayerStyle} />
 
-        <div className="relative h-full flex items-center justify-between px-8">
+        <div className="relative h-full flex items-center justify-between gap-3 px-8">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
+            className="shrink-0 bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
           >
             <img
               src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
@@ -222,14 +210,23 @@ export default function Navbar() {
             />
           </button>
 
-          <div className="flex items-center gap-2.5">
+          {/* RESERVÁ y la cuenta siempre a la vista, afuera del burger. */}
+          <div className="flex items-center gap-2 shrink-0" data-grupo-derecha>
+            <button
+              onClick={() => scrollToSection('contacto')}
+              data-reserva-navbar
+              className="h-10 cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 min-[380px]:px-5 text-[10px] font-bold uppercase tracking-wider bg-gold text-prius-black hover:bg-gold-hover shadow-lg font-display active:scale-95"
+            >
+              RESERVÁ
+            </button>
             <ChipCuenta variante="mobile" claseBoton={mobileBurgerClass} />
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className={`flex items-center justify-center size-9 rounded-full border cursor-pointer transition-colors duration-400 ${mobileBurgerClass}`}
+              className={`flex items-center justify-center size-11 rounded-full border cursor-pointer transition-colors duration-400 ${mobileBurgerClass}`}
               aria-label="Menu"
+              aria-expanded={isOpen}
             >
-              {isOpen ? <X size={17} /> : <Menu size={17} />}
+              {isOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
@@ -272,27 +269,6 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="mt-auto space-y-3 pt-6 border-t border-white/10">
-            <button
-              onClick={() => scrollToSection('contacto')}
-              className="w-full py-4 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gold text-prius-black shadow-xl font-display flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>RESERVÁ TU LUGAR</span>
-              <ArrowRight size={14} />
-            </button>
-
-            <a
-              href="https://wa.me/542235765482"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-3.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/5 text-white border border-white/10 font-display"
-            >
-              <svg className="w-3.5 h-3.5 fill-[#25D366]" viewBox="0 0 24 24">
-                <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.758.459 3.474 1.33 4.982L2 22l5.176-1.332c1.458.796 3.097 1.215 4.832 1.216h.004c5.507 0 9.99-4.479 9.99-9.985 0-2.667-1.039-5.176-2.927-7.062A9.927 9.927 0 0 0 12.012 2zm0 18.334h-.003c-1.488 0-2.947-.4-4.218-1.155l-.302-.18-3.132.806.835-3.042-.198-.312a8.318 8.318 0 0 1-1.272-4.464c0-4.587 3.733-8.318 8.322-8.318 2.222 0 4.312.866 5.882 2.436a8.27 8.27 0 0 1 2.433 5.883c0 4.588-3.733 8.318-8.322 8.318zm4.562-6.229c-.25-.125-1.48-.73-1.71-.813-.23-.083-.397-.125-.563.125-.166.25-.646.813-.791.979-.145.166-.291.187-.541.062-.25-.125-1.056-.39-2.012-1.242-.744-.663-1.247-1.482-1.393-1.732-.146-.25-.015-.385.11-.51.112-.112.25-.291.375-.437.125-.146.166-.25.25-.417.083-.166.042-.312-.021-.437-.062-.125-.563-1.354-.771-1.854-.203-.488-.41-.422-.563-.43-.145-.007-.312-.01-.479-.01-.167 0-.437.062-.666.312-.229.25-.875.854-.875 2.083 0 1.229.896 2.417 1.021 2.583.125.167 1.763 2.693 4.272 3.776.597.258 1.063.412 1.426.528.599.19 1.144.163 1.575.099.481-.072 1.48-.604 1.688-1.188.208-.583.208-1.083.146-1.188-.063-.104-.229-.166-.479-.291z" />
-              </svg>
-              <span>WHATSAPP</span>
-            </a>
-          </div>
         </div>
       )}
     </>

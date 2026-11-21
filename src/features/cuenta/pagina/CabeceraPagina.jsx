@@ -14,18 +14,19 @@ export default function CabeceraPagina() {
           <img src="/images/prius-logo-white.png" alt="Prius Playa Grande" className="h-9 md:h-11 w-auto object-contain" />
         </Link>
         <div className="flex items-center gap-2.5 md:gap-3">
-          <div className="md:hidden">
-            <ChipCuenta variante="mobile" claseBoton={PILL_OSCURA} />
-          </div>
-          <div className="hidden md:block">
-            <ChipCuenta variante="desktop" claseBoton={PILL_OSCURA} alinear="derecha" />
-          </div>
           <Link
             to="/#contacto"
             className="h-9 2xl:h-10 inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 2xl:px-7 text-[10px] 2xl:text-xs font-bold uppercase tracking-wider bg-gold text-prius-black hover:bg-gold-hover transition-colors shadow-lg font-display"
           >
             Reservá
           </Link>
+          {/* Mismo orden que el navbar de la landing: RESERVÁ y la cuenta al final. */}
+          <div className="md:hidden">
+            <ChipCuenta variante="mobile" claseBoton={PILL_OSCURA} />
+          </div>
+          <div className="hidden md:block">
+            <ChipCuenta variante="desktop" claseBoton={PILL_OSCURA} />
+          </div>
         </div>
       </div>
     </header>

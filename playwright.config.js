@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Mismo patrón que priusApp: channel 'chrome' (el Chrome instalado, no el
-// Chromium propio de Playwright) y los tres proyectos obligatorios.
+// Chromium propio de Playwright) y los tres proyectos obligatorios, más 768
+// y 1024 para el header.
 //
 // El puerto es configurable porque 5173 es también el default del dev server
 // de priusApp: si el CRM está levantado, la suite corría contra esa app sin
@@ -32,6 +33,18 @@ export default defineConfig({
     {
       name: 'mobile-390',
       use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true },
+    },
+    // Tablet y desktop angosto: solo el header (navbar-cuenta.spec.js). Es
+    // donde la navegación se pisaba con el grupo de la derecha.
+    {
+      name: 'tablet-768',
+      testMatch: /navbar-cuenta\.spec\.js/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } },
+    },
+    {
+      name: 'desktop-1024',
+      testMatch: /navbar-cuenta\.spec\.js/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 800 } },
     },
     {
       name: 'desktop-1440',

@@ -588,33 +588,69 @@ el mapa tiene que ser el `children` directo del marco). Devuelve `plano`
   `MarcoReserva` provisorio. El CSS del plano (`.plano-rotable`,
   `.plano-contra`, `.plano-ola`) está en `marco/plano-claro.css`.
 
-### Cuenta en el navbar (Tarea 4)
+### Cuenta en el navbar (Tarea 4 + ajuste del header)
 `src/features/cuenta/ChipCuenta.jsx` va montado en las dos cabeceras de
 `Navbar.jsx`. Toma el dibujo del botón de al lado en cada estado del navbar
 (transparente, oscuro o claro). Lo que muestra sale de
 `src/features/cuenta/datosCuenta.js`, que son funciones puras con
 `datosCuenta.test.js`.
-- **Sin sesión:** "Ingresar". En mobile y por debajo de `lg` es solo un ícono.
-  Llama a `iniciarSesionGoogle({ volverA: urlDeEstaPagina() })` y vuelve a la
-  misma página, sin `?reserva=continuar`. Si vuelve con error y no hay flow de
-  reserva guardado, el navbar muestra el mensaje en un aviso (7 s).
+
+**Orden del header.**
+- Desktop (≥768): logo · navegación · RESERVÁ · cuenta. La cuenta es el
+  último elemento y su menú se abre alineado a la derecha.
+- Mobile: logo · RESERVÁ · cuenta · burger. RESERVÁ y la cuenta siempre
+  quedan a la vista, afuera del burger. RESERVÁ va compacto (h-10, 10px).
+  La cuenta y el burger miden 44×44.
+- El menú desplegable mobile solo tiene las 3 secciones. Ya no repite
+  RESERVÁ ni WhatsApp.
+- **Se sacó el botón "Contacto" (WhatsApp) del header.** WhatsApp sigue en el
+  cotizador, el footer y la sección de contacto.
+
+**Cuenta.**
+- **Sin sesión:** "Ingresar", una píldora secundaria (contorno, no dorada) del
+  mismo alto y tipografía que RESERVÁ.
+  - El texto se ve desde `xl` (1280). Por debajo, y en mobile, solo el ícono.
+  - Llama a `iniciarSesionGoogle({ volverA: urlDeEstaPagina() })` y vuelve a la
+    misma página, sin `?reserva=continuar`.
+  - Si vuelve con error y no hay flow de reserva guardado, el navbar muestra el
+    mensaje en un aviso (7 s).
 - **Con sesión:** foto de Google (`avatar_url`/`picture`, o la inicial en
   dorado), nombre y, si hoy tiene una unidad vigente, "Mariana · Carpa 133".
   - Para la unidad se usa cualquier tipo de alquiler, con prioridad
     temporada (`unidadDeHoy`). Sin unidad hoy, solo el nombre.
-  - El nombre se ve desde `xl` (máximo 140px, cortado); por debajo de `xl` y
+  - El nombre se ve desde `xl` (máximo 140px, cortado). Por debajo de `xl` y
     en mobile, solo la foto.
   - El menú tiene Mi cuenta (`/mi-cuenta`), Mis reservas
     (`/mi-cuenta/reservas`) y Cerrar sesión.
 - **Pendiente:** nombre de Google (nunca el del cliente existente), punto
-  dorado y, en el menú, "Tu cuenta se confirma en recepción".
-- **⚠️ Va al lado del logo, no a la derecha.** El navbar de producción ya
-  superpone la navegación centrada sobre "Contacto" entre 768 y ~1024px (hasta
-  75px). Es un problema previo a esta fase y no se tocó. A la izquierda sobran
-  entre 88 y 298px. `navbar-cuenta.spec.js` verifica de 768 a 1440, arriba y
-  scrolleado, que el chip nunca llega a la navegación.
-- **Capturas de no-regresión del navbar:** sin sesión, confirmado y pendiente,
-  arriba y scrolleado (`e2e/navbar-cuenta.spec.js-snapshots/`).
+  dorado sobre la foto y, en el menú, "Tu cuenta se confirma en recepción".
+
+**Sin superposición.** El header desktop es una grilla
+`grid-cols-[1fr_auto_1fr]`.
+- Mientras el grupo de la derecha entra en su mitad, la navegación queda
+  centrada como en producción.
+- Si no entra, la columna crece y la navegación se corre solo lo necesario.
+  Pasa entre 768 y 1023px, y con el chip con nombre y unidad a 1440.
+- Por debajo de `lg` los links usan `px-2`. Siempre van en una línea
+  (`whitespace-nowrap`).
+- Esto resuelve la superposición previa de la navegación con
+  "Contacto"/"RESERVÁ" entre 768 y 1024px.
+- `/mi-cuenta` y `/r/` (`CabeceraPagina`) usan el mismo orden: RESERVÁ y
+  después la cuenta.
+
+**Tests.** `navbar-cuenta.spec.js` corre en 5 proyectos: mobile-360,
+mobile-390, `tablet-768`, `desktop-1024` y desktop-1440. Los dos del medio
+solo corren este spec.
+- Verifica que en mobile RESERVÁ y la cuenta se ven sin abrir el burger.
+- Verifica que ningún elemento del header se pisa con otro: en cada proyecto,
+  y con un barrido de 320 a 1920px en desktop-1440. Lo hace en los 3 estados,
+  arriba y scrolleado.
+- Las capturas de no-regresión del navbar (`e2e/navbar-cuenta.spec.js-snapshots/`)
+  cubren sin sesión, confirmado y pendiente, arriba y scrolleado, en los 5
+  anchos.
+- La baseline `landing-completa` se actualizó solo en la franja del header.
+  El resto de la imagen es la baseline anterior, porque el video de la
+  sección de eventos cambia en cada captura.
 - **Fuera de este repo:** las Redirect URLs de Supabase tienen que aceptar
   `<origen>/**` (no solo `/?reserva=continuar`); si no, Supabase vuelve a la
   Site URL. Lo usan "Ingresar" del navbar, `/mi-cuenta` y `/r/:codigo`.
