@@ -179,7 +179,7 @@ export default function ContactSection() {
   }
 
   return (
-    <section className="pt-12 md:pt-16 pb-0 -mb-28 sm:-mb-40 lg:-mb-52 relative z-30 px-margin-mobile md:px-margin-desktop text-prius-black">
+    <section className="pt-12 md:pt-16 pb-0 -mb-28 sm:-mb-40 lg:-mb-52 relative z-30 px-margin-mobile md:px-margin-desktop text-strong">
       
       {/* Fondo Fotográfico de sección */}
       <div className="absolute inset-0 z-0 select-none pointer-events-none overflow-hidden">
@@ -189,7 +189,7 @@ export default function ContactSection() {
           loading="lazy"
           className="w-full h-full object-cover object-center opacity-10 filter grayscale mix-blend-multiply scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-white/90 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-canvas via-canvas/90 to-transparent" />
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-gold/15 rounded-full blur-[140px]" />
       </div>
 
@@ -197,24 +197,24 @@ export default function ContactSection() {
         
         {/* Header de Sección Compacto */}
         <div className="mb-8 md:mb-10 text-center">
-          <span className="text-[9px] 2xl:text-xs font-bold uppercase tracking-[0.3em] text-prius-black/50 block mb-1 font-display">
+          <span className="kicker-light flex justify-center 2xl:text-xs mb-2">
             Atención Directa de Nuestro Equipo
           </span>
-          <h2 className="text-2xl md:text-3xl 2xl:text-4xl font-normal tracking-tight text-prius-black uppercase font-display leading-tight">
-            Diseñá tu <span className="text-gold font-bold">Experiencia</span>
+          <h2 className="h2-section text-2xl md:text-3xl 2xl:text-4xl text-strong leading-tight">
+            Diseñá tu <span className="text-gold-on-light font-bold">Experiencia</span>
           </h2>
 
           {/* Badges de Garantía Compactos */}
           <div className="flex flex-wrap justify-center items-center gap-2.5 md:gap-4 mt-4">
-            <div className="flex items-center gap-1.5 bg-white/90 border border-hairline shadow-sm backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] text-prius-black/80 font-medium">
+            <div className="flex items-center gap-1.5 bg-surface/90 border border-line shadow-sm backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] text-body font-medium">
               <Zap size={12} className="text-gold fill-gold" />
               <span>Respuesta en menos de 2 horas</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/90 border border-hairline shadow-sm backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] text-prius-black/80 font-medium">
+            <div className="flex items-center gap-1.5 bg-surface/90 border border-line shadow-sm backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] text-body font-medium">
               <Clock size={12} className="text-gold" />
               <span>Atención 9:00 a 19:00 hs</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/90 border border-hairline shadow-sm backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] text-prius-black/80 font-medium">
+            <div className="flex items-center gap-1.5 bg-surface/90 border border-line shadow-sm backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] text-body font-medium">
               <Award size={12} className="text-gold" />
               <span>Reserva Directa Sin Intermediarios</span>
             </div>
@@ -222,10 +222,10 @@ export default function ContactSection() {
         </div>
 
         {/* Tarjeta Estructura Bento Flotante sobre la Foto del Footer con Sombra Profunda */}
-        <div ref={tarjetaRef} className="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-hairline/80 rounded-3xl overflow-hidden bg-white shadow-[0_25px_60px_-15px_rgba(0,0,0,0.30)] hover:shadow-[0_30px_70px_-12px_rgba(0,0,0,0.35)] transition-all duration-500 relative z-30">
+        <div ref={tarjetaRef} className="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-line rounded-3xl overflow-hidden bg-surface shadow-[0_25px_60px_-15px_rgba(11,17,22,0.30)] hover:shadow-[0_30px_70px_-12px_rgba(11,17,22,0.35)] transition-all duration-500 relative z-30">
           
           {/* Bloque Izquierdo: Información de Contacto */}
-          <div className="lg:col-span-4 relative text-prius-black p-6 md:p-8 2xl:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-hairline bg-neutral-50/90 overflow-hidden min-h-[320px] lg:min-h-[440px]">
+          <div className="lg:col-span-4 relative text-strong p-6 md:p-8 2xl:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-line bg-canvas/90 overflow-hidden min-h-[320px] lg:min-h-[440px]">
             <div className="absolute inset-0 z-0 opacity-90 mix-blend-multiply pointer-events-none">
               <img
                 src="/images/prius-home-desktop.webp"
@@ -233,17 +233,17 @@ export default function ContactSection() {
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-neutral-50 via-neutral-50/80 to-neutral-50" />
+              <div className="absolute inset-0 bg-gradient-to-b from-canvas via-canvas/80 to-canvas" />
             </div>
 
             <div className="relative z-10 space-y-2">
-              <span className="text-[9px] 2xl:text-[10px] font-bold uppercase tracking-widest text-prius-black/50 block font-display">
+              <span className="kicker-light flex 2xl:text-xs">
                 Atención Exclusiva
               </span>
-              <h3 className="text-xl 2xl:text-2xl font-light uppercase tracking-tight leading-snug font-display text-prius-black">
-                Tu próximo descanso<br /><span className="font-bold text-gold">comienza acá</span>
+              <h3 className="text-xl 2xl:text-2xl font-medium uppercase tracking-[-0.02em] leading-snug font-display text-heading">
+                Tu próximo descanso<br /><span className="font-bold text-gold-on-light">comienza acá</span>
               </h3>
-              <p className="text-prius-black/70 text-xs leading-relaxed font-light">
+              <p className="text-body text-xs leading-relaxed">
                 Completá el cotizador paso a paso para recibir una propuesta a medida.
               </p>
             </div>
@@ -251,26 +251,26 @@ export default function ContactSection() {
             {/* Datos de Contacto */}
             <div className="mt-6 pt-6 border-t border-gold/40 space-y-4 relative z-10">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-gold/15 rounded-full border border-gold/40 text-prius-black shrink-0">
-                  <Phone size={14} className="text-prius-black" />
+                <div className="icon-tile-soft">
+                  <Phone size={14} />
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-prius-black/50 mb-0.5 font-display">WhatsApp Directo</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-muted mb-0.5">WhatsApp Directo</p>
                   <a href="https://wa.me/542235765482" target="_blank" rel="noopener noreferrer"
-                    className="text-xs 2xl:text-sm font-bold text-prius-black hover:text-gold transition-colors tracking-wide">
+                    className="text-xs 2xl:text-sm font-bold text-strong hover:text-gold-ink transition-colors tracking-wide">
                     +54 223 576 5482
                   </a>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-gold/15 rounded-full border border-gold/40 text-prius-black shrink-0">
-                  <Mail size={14} className="text-prius-black" />
+                <div className="icon-tile-soft">
+                  <Mail size={14} />
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-prius-black/50 mb-0.5 font-display">Correo Electrónico</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-muted mb-0.5">Correo Electrónico</p>
                   <a href="mailto:reservas@priusplayagrande.com.ar"
-                    className="text-xs 2xl:text-sm font-bold text-prius-black hover:text-gold transition-colors tracking-wide">
+                    className="text-xs 2xl:text-sm font-bold text-strong hover:text-gold-ink transition-colors tracking-wide">
                     reservas@priusplayagrande.com.ar
                   </a>
                 </div>
@@ -282,12 +282,12 @@ export default function ContactSection() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 group"
               >
-                <div className="p-2.5 bg-gold/15 rounded-full border border-gold/40 text-prius-black shrink-0">
-                  <MapPin size={14} className="text-prius-black" />
+                <div className="icon-tile-soft">
+                  <MapPin size={14} />
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-prius-black/50 mb-0.5 font-display">Ubicación</p>
-                  <p className="text-xs 2xl:text-xs font-bold text-prius-black hover:text-gold transition-colors tracking-wide">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-muted mb-0.5">Ubicación</p>
+                  <p className="text-xs 2xl:text-xs font-bold text-strong group-hover:text-gold-ink transition-colors tracking-wide">
                     Balneario 7, Playa Grande, Mar del Plata
                   </p>
                 </div>
@@ -296,7 +296,7 @@ export default function ContactSection() {
           </div>
 
           {/* Bloque Derecho: Formulario Interactivo Paso a Paso */}
-          <div className="lg:col-span-8 p-6 md:p-8 2xl:p-10 bg-white flex flex-col justify-between min-h-[420px] lg:min-h-[440px]">
+          <div className="lg:col-span-8 p-6 md:p-8 2xl:p-10 bg-surface flex flex-col justify-between min-h-[420px] lg:min-h-[440px]">
 
             {/* Fase 6B: el flujo de reserva es un overlay (portal a body); el
                 cotizador queda abajo, en su Paso 1. */}
@@ -313,14 +313,14 @@ export default function ContactSection() {
             {status !== "success" && (
               <div className="mb-6">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-[9px] 2xl:text-[10px] font-bold uppercase tracking-wider text-prius-black/40 font-display">
+                  <span className="text-[11px] 2xl:text-xs font-extrabold uppercase tracking-[0.09em] text-faint">
                     Paso {step} de 3
                   </span>
-                  <span className="text-[9px] 2xl:text-[10px] font-bold uppercase tracking-wider text-prius-black font-display">
+                  <span className="text-[11px] 2xl:text-xs font-extrabold uppercase tracking-[0.09em] text-strong">
                     {step === 1 ? "Selección de Servicio" : step === 2 ? "Datos Personales" : "Confirmación"}
                   </span>
                 </div>
-                <div className="w-full h-[2px] bg-hairline rounded-full overflow-hidden">
+                <div className="w-full h-[2px] bg-line rounded-full overflow-hidden">
                   <div 
                     className="h-full bg-gold transition-all duration-500 rounded-full"
                     style={{ width: `${(step / 3) * 100}%` }}
@@ -333,13 +333,13 @@ export default function ContactSection() {
             <div className="flex-1 flex flex-col justify-center">
               {status === "success" ? (
                 <div className="flex flex-col items-center justify-center text-center py-6 animate-premium-fade">
-                  <div className="w-12 h-12 rounded-full bg-gold/20 border border-gold flex items-center justify-center mb-4 text-prius-black">
+                  <div className="w-12 h-12 rounded-full bg-gold-soft border border-gold flex items-center justify-center mb-4 text-gold-soft-ink">
                     <Check size={24} strokeWidth={2.5} />
                   </div>
-                  <h4 className="text-lg font-bold uppercase tracking-wider text-prius-black mb-2 font-display">
+                  <h4 className="text-lg font-semibold uppercase tracking-[0.02em] text-heading mb-2 font-display">
                     ¡Solicitud Recibida!
                   </h4>
-                  <p className="text-prius-black/70 text-xs max-w-md leading-relaxed font-light mb-6">
+                  <p className="text-body text-xs max-w-md leading-relaxed mb-6">
                     Tu consulta ha sido procesada con éxito. Un asesor de nuestro equipo se pondrá en contacto con vos a la brevedad.
                   </p>
                   <button 
@@ -347,7 +347,7 @@ export default function ContactSection() {
                       setStatus("idle");
                       setStep(1);
                     }}
-                    className="text-xs font-bold tracking-widest uppercase text-prius-black hover:text-gold transition-colors font-display cursor-pointer"
+                    className="btn-link text-xs font-extrabold tracking-[0.09em] uppercase"
                   >
                     Realizar otra consulta →
                   </button>
@@ -359,10 +359,10 @@ export default function ContactSection() {
                   {step === 1 && (
                     <div className="space-y-4">
                       <div className="text-center md:text-left">
-                        <h3 className="text-sm md:text-base font-bold uppercase tracking-wider text-prius-black font-display mb-0.5">
+                        <h3 className="text-sm md:text-base font-semibold uppercase tracking-[0.02em] text-heading font-display mb-0.5">
                           ¿Qué servicio te interesa cotizar?
                         </h3>
-                        <p className="text-prius-black/50 text-xs font-light">
+                        <p className="text-muted text-xs">
                           Seleccioná una de las opciones para personalizar tu presupuesto.
                         </p>
                       </div>
@@ -378,20 +378,20 @@ export default function ContactSection() {
                               onClick={() => handleSelectAsunto(opt.id)}
                               className={`p-3 rounded-xl border text-left transition-all duration-300 flex items-center justify-between gap-3 cursor-pointer w-full ${
                                 isSelected
-                                  ? "border-gold bg-gold/15 text-prius-black shadow-sm"
-                                  : "border-hairline bg-white hover:border-gold/60 hover:bg-gold/5 text-prius-black/80"
+                                  ? "border-gold bg-gold-soft text-strong shadow-sm"
+                                  : "border-line bg-surface hover:border-gold/60 hover:bg-gold-soft/50 text-body"
                               }`}
                             >
                               <div className="flex-1 min-w-0">
-                                <h4 className="text-xs font-bold uppercase tracking-tight font-display leading-tight truncate text-prius-black">
+                                <h4 className="text-xs font-semibold uppercase tracking-[0.01em] font-display leading-tight truncate text-heading">
                                   {opt.label}
                                 </h4>
-                                <p className="text-[10px] text-prius-black/50 font-light mt-0.5 leading-tight truncate">
+                                <p className="text-[11px] text-muted mt-0.5 leading-tight truncate">
                                   {opt.desc}
                                 </p>
                               </div>
                               
-                              <div className={`p-2 rounded-lg shrink-0 ${isSelected ? "bg-gold text-prius-black" : "bg-neutral-100 text-prius-black/60"}`}>
+                              <div className={`p-2 rounded-lg shrink-0 ${isSelected ? "bg-gold text-ink-950" : "bg-chip text-muted"}`}>
                                 <IconComponent size={14} />
                               </div>
                             </button>
@@ -410,10 +410,10 @@ export default function ContactSection() {
                   {step === 2 && (
                     <div className="space-y-4">
                       <div className="text-center md:text-left">
-                        <h3 className="text-sm md:text-base font-bold uppercase tracking-wider text-prius-black font-display mb-0.5">
+                        <h3 className="text-sm md:text-base font-semibold uppercase tracking-[0.02em] text-heading font-display mb-0.5">
                           Tus datos de contacto
                         </h3>
-                        <p className="text-prius-black/50 text-xs font-light">
+                        <p className="text-muted text-xs">
                           Completá tus datos para que podamos enviarte la cotización detallada.
                         </p>
                       </div>
@@ -460,25 +460,25 @@ export default function ContactSection() {
                   {step === 3 && (
                     <div className="space-y-4">
                       <div className="text-center md:text-left">
-                        <h3 className="text-sm md:text-base font-bold uppercase tracking-wider text-prius-black font-display mb-0.5">
+                        <h3 className="text-sm md:text-base font-semibold uppercase tracking-[0.02em] text-heading font-display mb-0.5">
                           Detalles adicionales
                         </h3>
-                        <p className="text-prius-black/50 text-xs font-light">
+                        <p className="text-muted text-xs">
                           Agregá cualquier detalle o requerimiento especial para tu reserva.
                         </p>
                       </div>
 
                       <div className="space-y-3.5">
-                        <div className="p-4 rounded-xl border border-hairline bg-neutral-50 space-y-2">
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-gold font-display">Resumen de solicitud</span>
+                        <div className="p-4 rounded-xl border border-line bg-canvas space-y-2">
+                          <span className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-gold-ink">Resumen de solicitud</span>
                           <div className="grid grid-cols-2 gap-2 text-xs">
                             <div>
-                              <p className="text-prius-black/50 font-light">Servicio:</p>
-                              <p className="font-bold text-prius-black uppercase font-display">{form.asunto}</p>
+                              <p className="text-muted">Servicio:</p>
+                              <p className="font-semibold text-strong uppercase font-display">{form.asunto}</p>
                             </div>
                             <div>
-                              <p className="text-prius-black/50 font-light">Contacto:</p>
-                              <p className="font-medium text-prius-black">{form.nombre}</p>
+                              <p className="text-muted">Contacto:</p>
+                              <p className="font-medium text-strong">{form.nombre}</p>
                             </div>
                           </div>
                         </div>
@@ -509,12 +509,12 @@ export default function ContactSection() {
 
             {/* Botones de Navegación Compactos */}
             {status !== "success" && (
-              <div className="flex justify-between items-center pt-4 border-t border-hairline mt-6">
+              <div className="flex justify-between items-center pt-4 border-t border-line mt-6">
                 {step > 1 ? (
                   <button
                     type="button"
                     onClick={handlePrev}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-prius-black/60 hover:text-prius-black transition-colors font-display cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.09em] text-muted hover:text-strong transition-colors cursor-pointer"
                   >
                     <ChevronLeft size={14} /> Volver
                   </button>
@@ -526,7 +526,7 @@ export default function ContactSection() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex h-9 md:h-10 items-center justify-center rounded-full bg-gold px-6 text-xs font-bold uppercase tracking-wider text-prius-black hover:bg-gold-hover transition-colors font-display cursor-pointer gap-1.5 shadow-md"
+                    className="btn-primary h-9 md:h-10 py-0 px-6 gap-1.5 shadow-md"
                   >
                     Siguiente <ChevronRight size={14} />
                   </button>
@@ -535,11 +535,11 @@ export default function ContactSection() {
                     type="button"
                     onClick={handleSubmit}
                     disabled={status === "loading"}
-                    className="inline-flex h-9 md:h-10 items-center justify-center rounded-full bg-gold px-6 text-xs font-bold uppercase tracking-wider text-prius-black hover:bg-gold-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors font-display cursor-pointer gap-1.5 shadow-md"
+                    className="btn-primary h-9 md:h-10 py-0 px-6 gap-1.5 shadow-md"
                   >
                     {status === "loading" ? (
                       <>
-                        <svg className="w-3.5 h-3.5 animate-spin text-prius-black" fill="none" viewBox="0 0 24 24">
+                        <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                         </svg>
@@ -566,7 +566,7 @@ export default function ContactSection() {
 function Field({ label, error, children }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[9px] tracking-wider text-prius-black/60 uppercase font-bold font-display">{label}</label>
+      <label className="text-[11px] tracking-[0.09em] text-muted uppercase font-extrabold">{label}</label>
       {children}
       {error && (
         <p className="text-xs text-red-500 font-light mt-0.5">
@@ -579,8 +579,8 @@ function Field({ label, error, children }) {
 
 function inputClass(hasError) {
   return [
-    "w-full px-2 py-2 bg-transparent border-b text-xs text-prius-black placeholder-prius-black/30 font-light",
+    "w-full px-2 py-2 bg-transparent border-b text-xs text-strong placeholder-faint",
     "focus:outline-none focus:border-gold transition-colors duration-300",
-    hasError ? "border-red-400" : "border-hairline",
+    hasError ? "border-red-400" : "border-line",
   ].join(" ");
 }
