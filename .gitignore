@@ -30,3 +30,7 @@ dist
 # Playwright
 test-results/
 playwright-report/
+
+# Referencia visual de Bolt (no se commitea)
+referencia-bolt/
+referencia-bolt.zip

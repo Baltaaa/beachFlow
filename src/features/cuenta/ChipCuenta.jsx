@@ -32,26 +32,24 @@ function Avatar({ src, nombre, tamano = 24 }) {
   )
 }
 
-function PuntoAviso() {
+export function PuntoAviso({ anillo = 'ring-white' }) {
   return (
     <span
       aria-hidden="true"
       data-punto-pendiente
-      className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-gold ring-2 ring-white"
+      className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-gold ring-2 ${anillo}`}
     />
   )
 }
 
 // Cuenta del cliente en el navbar (Fase 6B, Tarea 4), a la derecha de
 // "RESERVÁ" y como último elemento del header.
-// - Sin sesión: "Ingresar" (Google, y vuelve a esta misma página). En desktop
-//   es una píldora secundaria (contorno) del mismo alto que "RESERVÁ"; el
-//   texto se ve desde xl y por debajo queda solo el ícono. En mobile, solo el
-//   ícono, 44×44.
+// - Sin sesión: "Ingresar" (Google, y vuelve a esta misma página), una píldora
+//   secundaria (contorno) del mismo alto que "RESERVÁ"; el texto se ve desde
+//   xl y por debajo queda solo el ícono.
 // - Con sesión: chip con la foto de Google, el nombre y, si hoy tiene una
-//   unidad vigente (prioridad temporada), "Balta · Carpa 133". En mobile
-//   (44×44) y por debajo de 1280px, solo la foto. Al tocarlo: Mi cuenta, Mis
-//   reservas y Cerrar sesión.
+//   unidad vigente (prioridad temporada), "Balta · Carpa 133". Por debajo de
+//   1280px, solo la foto. Al tocarlo: Mi cuenta, Mis reservas y Cerrar sesión.
 // - Vínculo pendiente: punto de aviso y, en el menú, "Tu cuenta se confirma en
 //   recepción". Nada del cliente existente.
 // `claseBoton`: el dibujo del navbar en su estado actual (transparente,
@@ -59,14 +57,16 @@ function PuntoAviso() {
 // `alinear`: de qué lado del chip se abre el menú en desktop. 'derecha' (el
 // borde derecho del menú con el del chip) cuando el chip va al final del
 // header, que hoy es siempre.
-export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alinear = 'derecha' }) {
+// variante 'menu' (rebranding 12/2026): en mobile la cuenta va adentro del
+// menú burger, como un bloque más debajo de las secciones. Misma sesión,
+// mismo "Ingresar" y mismo signOut; `claseFila`/`claseEtiqueta` son el dibujo
+// de las filas del burger y `alNavegar` lo cierra.
+export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alinear = 'derecha', claseFila = '', claseEtiqueta = '', alNavegar }) {
   const { sesion, cuenta, cargando, cerrarSesion } = useCuentaCliente()
   const [abierto, setAbierto] = useState(false)
-  // Mobile: el menú va fijo debajo del header, a lo ancho de la pantalla.
-  const [topMenu, setTopMenu] = useState(0)
   const [yendo, setYendo] = useState(false)
   const raizRef = useRef(null)
-  const mobile = variante === 'mobile'
+  const enMenu = variante === 'menu'
 
   useEffect(() => {
     if (!abierto) return
@@ -94,19 +94,21 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
       const { ok } = await iniciarSesionGoogle({ volverA: urlDeEstaPagina() })
       if (!ok) setYendo(false)
     }
-    if (mobile) {
+    if (enMenu) {
       return (
-        <button
-          type="button"
-          onClick={ingresar}
-          disabled={yendo}
-          data-ingresar-navbar
-          aria-label="Ingresar"
-          title="Ingresar"
-          className={`flex items-center justify-center size-11 rounded-full border cursor-pointer transition-colors duration-400 disabled:opacity-60 ${claseBoton}`}
-        >
-          <UserRound size={18} />
-        </button>
+        <div className="flex flex-col">
+          <span className="kicker mt-6 mb-4">Tu cuenta</span>
+          <button
+            type="button"
+            onClick={ingresar}
+            disabled={yendo}
+            data-ingresar-navbar
+            className={`${claseFila} disabled:opacity-60`}
+          >
+            <UserRound size={16} className="text-gold-nav shrink-0" />
+            <span className={claseEtiqueta}>Ingresar</span>
+          </button>
+        </div>
       )
     }
     return (
@@ -117,7 +119,7 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
         data-ingresar-navbar
         aria-label="Ingresar"
         title="Ingresar con Google"
-        className={`inline-flex items-center justify-center gap-2 h-9 2xl:h-10 w-9 xl:w-auto xl:px-5 2xl:px-6 rounded-full whitespace-nowrap text-[10px] 2xl:text-xs font-bold uppercase tracking-wider font-display transition-colors duration-400 cursor-pointer border disabled:opacity-60 ${claseBoton}`}
+        className={`inline-flex items-center justify-center gap-2 h-9 2xl:h-10 w-9 xl:w-auto xl:px-5 2xl:px-6 rounded-full whitespace-nowrap text-[11px] 2xl:text-xs font-extrabold uppercase tracking-[0.09em] transition-colors duration-400 cursor-pointer border disabled:opacity-60 ${claseBoton}`}
       >
         <UserRound size={14} className="shrink-0" />
         <span className="hidden xl:inline">Ingresar</span>
@@ -131,51 +133,80 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
   const texto = textoChip(cuenta, sesion, hoyArgentinaISO())
   const email = cuenta?.email || sesion.user?.email || ''
 
-  return (
-    <div ref={raizRef} className="relative" data-cuenta-navbar>
-      {mobile ? (
-        <button
-          type="button"
-          onClick={(e) => {
-            setTopMenu(Math.round(e.currentTarget.getBoundingClientRect().bottom + 12))
-            setAbierto((v) => !v)
-          }}
-          aria-haspopup="menu"
-          aria-expanded={abierto}
-          aria-label={`Tu cuenta: ${texto}${pendiente ? ` (${CUENTA_PENDIENTE_NAVBAR})` : ''}`}
-          className={`relative flex items-center justify-center size-11 rounded-full border cursor-pointer transition-colors duration-400 ${claseBoton}`}
-        >
-          <Avatar src={avatar} nombre={corto} tamano={36} />
-          {pendiente && <PuntoAviso />}
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setAbierto((v) => !v)}
-          aria-haspopup="menu"
-          aria-expanded={abierto}
-          aria-label={`Tu cuenta: ${texto}${pendiente ? ` (${CUENTA_PENDIENTE_NAVBAR})` : ''}`}
-          title={texto}
-          className={`inline-flex items-center justify-center gap-2 h-9 2xl:h-10 w-9 xl:w-auto xl:justify-start xl:pl-1 xl:pr-3.5 rounded-full text-[10px] 2xl:text-xs font-semibold transition-colors duration-400 cursor-pointer border ${claseBoton}`}
+  if (enMenu) {
+    return (
+      <div role="menu" aria-label="Tu cuenta" className="flex flex-col" data-cuenta-navbar>
+        <span className="kicker mt-6 mb-4">Tu cuenta</span>
+        <div className="flex items-center gap-3 py-3 px-[18px] rounded-2xl border border-white/10 bg-white/[0.04] mb-2.5"
         >
           <span className="relative shrink-0">
-            <Avatar src={avatar} nombre={corto} tamano={28} />
-            {pendiente && <PuntoAviso />}
+            <Avatar src={avatar} nombre={corto} tamano={36} />
+            {pendiente && <PuntoAviso anillo="ring-ink-900" />}
           </span>
-          <span data-texto-chip className="hidden xl:inline max-w-[140px] truncate">
-            {texto}
-          </span>
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold text-white truncate">{nombreCompleto(cuenta, sesion)}</p>
+            <p className="text-xs text-on-dark-muted truncate">{email}</p>
+          </div>
+        </div>
+
+        {pendiente && (
+          <div className="mb-2.5 flex items-start gap-2 rounded-2xl bg-gold/10 border border-gold/30 px-[18px] py-3">
+            <span aria-hidden="true" className="mt-1 w-2 h-2 rounded-full bg-gold shrink-0" />
+            <p className="text-xs leading-snug text-on-dark">{CUENTA_PENDIENTE_NAVBAR}</p>
+          </div>
+        )}
+
+        <Link role="menuitem" to="/mi-cuenta" onClick={alNavegar} className={claseFila}>
+          <UserRound size={16} className="text-gold-nav shrink-0" />
+          <span className={claseEtiqueta}>Mi cuenta</span>
+        </Link>
+        <Link role="menuitem" to="/mi-cuenta/reservas" onClick={alNavegar} className={claseFila}>
+          <Ticket size={16} className="text-gold-nav shrink-0" />
+          <span className={claseEtiqueta}>Mis reservas</span>
+        </Link>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            alNavegar?.()
+            cerrarSesion()
+          }}
+          className={claseFila}
+        >
+          <LogOut size={16} className="text-gold-nav shrink-0" />
+          <span className={claseEtiqueta}>Cerrar sesión</span>
         </button>
-      )}
+      </div>
+    )
+  }
+
+  return (
+    <div ref={raizRef} className="relative" data-cuenta-navbar>
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        aria-label={`Tu cuenta: ${texto}${pendiente ? ` (${CUENTA_PENDIENTE_NAVBAR})` : ''}`}
+        title={texto}
+        className={`inline-flex items-center justify-center gap-2 h-9 2xl:h-10 w-9 xl:w-auto xl:justify-start xl:pl-1 xl:pr-3.5 rounded-full text-[11px] 2xl:text-xs font-semibold transition-colors duration-400 cursor-pointer border ${claseBoton}`}
+      >
+        <span className="relative shrink-0">
+          <Avatar src={avatar} nombre={corto} tamano={28} />
+          {pendiente && <PuntoAviso />}
+        </span>
+        <span data-texto-chip className="hidden xl:inline max-w-[140px] truncate">
+          {texto}
+        </span>
+      </button>
 
       {abierto && (
         <div
           role="menu"
           aria-label="Tu cuenta"
-          style={mobile ? { top: topMenu } : undefined}
-          className={`z-[60] bg-white text-prius-black rounded-2xl border border-hairline shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)] p-2 animate-premium-fade ${
-            mobile ? 'fixed inset-x-4' : `absolute ${alinear === 'derecha' ? 'right-0' : 'left-0'} top-full mt-3 w-72`
-          }`}
+          className={`z-[60] bg-white text-prius-black rounded-2xl border border-hairline shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)] p-2 animate-premium-fade absolute ${
+            alinear === 'derecha' ? 'right-0' : 'left-0'
+          } top-full mt-3 w-72`}
         >
           <div className="flex items-center gap-3 px-3 pt-2 pb-3">
             <span className="relative shrink-0">

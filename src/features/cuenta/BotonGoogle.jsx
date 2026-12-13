@@ -2,7 +2,7 @@
 // logo "G" a cuatro colores sin recolorear, sobre fondo blanco o azul: por eso
 // este es el único botón del cotizador que no es dorado. El dorado de la marca
 // se mantiene para el CTA primario que sigue (Continuar/Siguiente).
-// Forma, tipografía y tamaño sí son los de producción (píldora, Exo 700,
+// Forma, tipografía y tamaño sí son los de producción (píldora, Space Grotesk 700,
 // uppercase, 11-12px).
 
 function LogoGoogle() {
