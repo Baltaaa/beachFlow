@@ -1,0 +1,208 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ChevronDown, House, LogOut, Menu, Sparkles, Ticket, UserRound } from 'lucide-react'
+import '../../../styles/mi-cuenta.css'
+import { useCuentaCliente } from '../useCuentaCliente'
+import { iniciarSesionGoogle, urlDeEstaPagina } from '../auth'
+import { avatarDe, iniciales, nombreCompleto, nombreCorto } from '../datosCuenta'
+
+// Shell de Mi cuenta: réplica 1:1 del diseño de Bolt
+// (referencia-bolt/AccountApp.reference.jsx + src/styles/mi-cuenta.css, todo
+// bajo .prius-account). Lo usan /mi-cuenta y /r/:codigo.
+// Del componente viejo se conserva solo la lógica: useCuentaCliente (sesión,
+// mi_cuenta(), cerrarSesion) e iniciarSesionGoogle.
+
+// Anclas reales de la landing (Bolt usaba /#playa y /#opiniones).
+const NAV = [
+  { label: 'Playa & servicios', to: '/#servicios', icon: House },
+  { label: 'Salón de eventos', to: '/#eventos', icon: Ticket },
+  { label: 'Opiniones', to: '/#testimonios', icon: Sparkles },
+]
+
+/**
+ * Foto de Google dentro del círculo; si no hay o falla, las iniciales sobre el
+ * degradé. `div` como en Bolt (en .guest-row y .popover-user los `span` llevan
+ * otro estilo); `span` solo dentro del botón de la pill.
+ */
+export function AvatarCuenta({ sesion, cuenta, clase = '', enLinea = false }) {
+  const src = avatarDe(sesion)
+  const [fallo, setFallo] = useState(null)
+  const Etiqueta = enLinea ? 'span' : 'div'
+  return (
+    <Etiqueta className={`avatar ${clase}`.trim()} aria-hidden="true">
+      {src && fallo !== src ? (
+        <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFallo(src)} />
+      ) : (
+        iniciales(cuenta, sesion)
+      )}
+    </Etiqueta>
+  )
+}
+
+function TopbarCuenta() {
+  const { sesion, cuenta, cargando, cerrarSesion } = useCuentaCliente()
+  const navigate = useNavigate()
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const [perfilAbierto, setPerfilAbierto] = useState(false)
+  const [yendo, setYendo] = useState(false)
+  const pillRef = useRef(null)
+  const popoverRef = useRef(null)
+
+  useEffect(() => {
+    if (!perfilAbierto) return
+    function afuera(e) {
+      if (!pillRef.current?.contains(e.target) && !popoverRef.current?.contains(e.target)) setPerfilAbierto(false)
+    }
+    function tecla(e) {
+      if (e.key === 'Escape') setPerfilAbierto(false)
+    }
+    document.addEventListener('pointerdown', afuera)
+    window.addEventListener('keydown', tecla)
+    return () => {
+      document.removeEventListener('pointerdown', afuera)
+      window.removeEventListener('keydown', tecla)
+    }
+  }, [perfilAbierto])
+
+  async function ingresar() {
+    setYendo(true)
+    const { ok } = await iniciarSesionGoogle({ volverA: urlDeEstaPagina() })
+    if (!ok) setYendo(false)
+  }
+
+  return (
+    <header className="topbar">
+      <div className="topbar-inner">
+        <Link className="brand" to="/" aria-label="Prius inicio">
+          <img src="/images/prius-logo-white.png" alt="Prius Playa Grande" />
+        </Link>
+        <nav className="desktop-nav" aria-label="Navegación principal">
+          {NAV.map((item) => (
+            <Link key={item.label} to={item.to}>
+              <item.icon size={14} /> {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="topbar-actions">
+          <Link className="reserve-button" to="/#contacto">
+            Reservá
+          </Link>
+          {sesion ? (
+            <button
+              ref={pillRef}
+              className="profile-pill"
+              type="button"
+              onClick={() => setPerfilAbierto((v) => !v)}
+              aria-expanded={perfilAbierto}
+              aria-haspopup="menu"
+              aria-label={`Tu cuenta: ${nombreCompleto(cuenta, sesion)}`}
+              data-perfil-cuenta
+            >
+              <AvatarCuenta sesion={sesion} cuenta={cuenta} enLinea />
+              <span className="profile-name">{nombreCorto(cuenta, sesion)}</span>
+              <ChevronDown size={14} />
+            </button>
+          ) : (
+            !cargando && (
+              <button className="profile-pill" type="button" onClick={ingresar} disabled={yendo} data-ingresar-topbar>
+                <span className="avatar" aria-hidden="true">
+                  <UserRound size={14} />
+                </span>
+                <span className="profile-name">Ingresar</span>
+              </button>
+            )
+          )}
+          <button className="menu-button" type="button" onClick={() => setMenuAbierto((v) => !v)} aria-label="Abrir menú" aria-expanded={menuAbierto}>
+            <Menu size={20} />
+          </button>
+        </div>
+      </div>
+      {menuAbierto && (
+        <div className="mobile-menu">
+          {NAV.map(({ label, to }) => (
+            <Link to={to} key={label} onClick={() => setMenuAbierto(false)}>
+              {label}
+            </Link>
+          ))}
+          {sesion && (
+            <>
+              <Link to="/mi-cuenta/reservas" onClick={() => setMenuAbierto(false)}>
+                Mis reservas
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuAbierto(false)
+                  cerrarSesion()
+                }}
+              >
+                Cerrar sesión
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {sesion && perfilAbierto && (
+        <div ref={popoverRef} className="profile-popover" role="menu" aria-label="Tu cuenta">
+          <div className="popover-user">
+            <AvatarCuenta sesion={sesion} cuenta={cuenta} />
+            <div>
+              <strong>{nombreCompleto(cuenta, sesion)}</strong>
+              <span>{cuenta?.email || sesion.user?.email || ''}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setPerfilAbierto(false)
+              navigate('/mi-cuenta/reservas')
+            }}
+          >
+            <Ticket size={15} /> Mis reservas
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setPerfilAbierto(false)
+              cerrarSesion()
+            }}
+          >
+            <LogOut size={15} /> Cerrar sesión
+          </button>
+        </div>
+      )}
+    </header>
+  )
+}
+
+/**
+ * Topbar + hero oscuro con los dos orbes + contenido + footer, como en Bolt.
+ * `titulo` puede traer <br /> y <em> (la segunda línea en dorado).
+ */
+export default function ShellCuenta({ eyebrow, titulo, bajada, children }) {
+  return (
+    <div className="prius-account app-shell">
+      <TopbarCuenta />
+      <main id="inicio">
+        <section className="hero-account">
+          <div className="hero-inner">
+            <div className="eyebrow">
+              <span /> {eyebrow}
+            </div>
+            <h1>{titulo}</h1>
+            {bajada && <p>{bajada}</p>}
+          </div>
+          <div className="hero-orb orb-one" />
+          <div className="hero-orb orb-two" />
+        </section>
+        <section className="account-content">{children}</section>
+      </main>
+      <footer className="account-footer">
+        <span>PRIUS · PLAYA GRANDE</span>
+        <span>Viví el verano a tu manera.</span>
+      </footer>
+    </div>
+  )
+}

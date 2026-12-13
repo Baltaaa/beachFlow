@@ -227,7 +227,7 @@ export default function Paso4Datos({ state, actions, obtenerToken, cuentaCliente
   if (cargando) {
     return (
       <div className="py-16 flex items-center justify-center">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-prius-black/30 font-display">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-prius-black/30 font-display">
           Cargando…
         </span>
       </div>
@@ -251,7 +251,7 @@ export default function Paso4Datos({ state, actions, obtenerToken, cuentaCliente
           <BotonGoogle onClick={irAGoogle} cargando={yendoAGoogle}>
             {LOGIN_BOTON}
           </BotonGoogle>
-          <p className="text-[10px] text-prius-black/40 font-light text-center max-w-xs">
+          <p className="text-[11px] text-prius-black/40 font-light text-center max-w-xs">
             {LOGIN_USO_DATOS}
           </p>
         </div>
@@ -262,7 +262,7 @@ export default function Paso4Datos({ state, actions, obtenerToken, cuentaCliente
   }
 
   const barraCuenta = (
-    <div className="flex items-center justify-between gap-3 flex-wrap text-[10px] font-light text-prius-black/50 border border-hairline rounded-xl px-3 py-2 bg-neutral-50">
+    <div className="flex items-center justify-between gap-3 flex-wrap text-[11px] font-light text-prius-black/50 border border-hairline rounded-xl px-3 py-2 bg-neutral-50">
       <span className="truncate">{CUENTA_CONECTADO(cuenta?.email ?? sesion.user?.email ?? '')}</span>
       <button
         type="button"
@@ -302,7 +302,7 @@ export default function Paso4Datos({ state, actions, obtenerToken, cuentaCliente
           href={WHATSAPP}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-block text-[10px] font-light text-prius-black/40 hover:text-gold transition-colors underline underline-offset-2"
+          className="inline-block text-[11px] font-light text-prius-black/40 hover:text-gold transition-colors underline underline-offset-2"
         >
           {CUENTA_DATO_MAL}
         </a>
@@ -409,7 +409,7 @@ function Dato({ label, valor }) {
   if (!valor) return null
   return (
     <div>
-      <p className="text-[9px] tracking-wider text-prius-black/50 uppercase font-bold font-display">{label}</p>
+      <p className="text-[11px] tracking-wider text-prius-black/50 uppercase font-bold font-display">{label}</p>
       <p className="text-xs text-prius-black font-medium break-words">{valor}</p>
     </div>
   )
@@ -418,14 +418,14 @@ function Dato({ label, valor }) {
 function Campo({ label, error, ayuda, children }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[9px] tracking-wider text-prius-black/60 uppercase font-bold font-display">
+      <label className="text-[11px] tracking-wider text-prius-black/60 uppercase font-bold font-display">
         {label}
       </label>
       {children}
       {error ? (
         <p className="text-xs text-red-500 font-light mt-0.5">{error}</p>
       ) : ayuda ? (
-        <p className="text-[10px] text-prius-black/40 font-light mt-0.5">{ayuda}</p>
+        <p className="text-[11px] text-prius-black/40 font-light mt-0.5">{ayuda}</p>
       ) : null}
     </div>
   )

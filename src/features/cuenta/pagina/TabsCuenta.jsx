@@ -1,5 +1,5 @@
 import { Link, useOutletContext, useParams } from 'react-router-dom'
-import { CalendarPlus, ChevronLeft, ChevronRight, Coffee, Download, MapPin, MessageCircle, Sparkles, Umbrella } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, CalendarDays, House, SearchX, Sparkles, Ticket, Utensils } from 'lucide-react'
 import { URL_RESERVA } from '../../../lib/reservas-contrato'
 import { useConfigReservas } from '../../reservas/useConfigReservas'
 import { formatoPesos, resumenFechas } from '../../reservas/fechas'
@@ -12,85 +12,88 @@ import {
   unidadesDeHoy,
 } from '../datosCuenta'
 import { BadgeReserva } from './estadoReserva'
-import { useQrReserva } from './useQrReserva'
+import TarjetaQR from './TarjetaQR'
 
-export const VACIO_HOY = 'No tenés nada para hoy'
+export const VACIO_HOY = 'Todavía no tenés actividades programadas para hoy.'
 export const VACIO_PEDIDOS = 'Próximamente: vas a poder pedir del café y el mercado de playa desde tu carpa'
 export const VACIO_ACTIVIDADES = 'Próximamente: actividades recreativas del balneario'
+export const VACIO_UNIDAD = 'Todavía no tenés una unidad asignada'
 
 const MAPS_URL = 'https://www.google.com/maps/place/?q=place_id:ChIJQaFra8rdhJURflMJm96GTPQ'
-const TARJETA = 'bg-white rounded-[24px] border border-hairline'
-const BOTON_DORADO =
-  'inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-gold px-6 text-xs font-bold uppercase tracking-wider text-prius-black hover:bg-gold-hover transition-colors font-display shadow-md'
-const BOTON_BORDE =
-  'inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-hairline px-5 text-xs font-bold uppercase tracking-wider text-prius-black hover:border-gold transition-colors font-display'
 
-function TituloTab({ children }) {
-  return <h2 className="text-lg md:text-xl font-bold uppercase tracking-wide text-prius-black font-display">{children}</h2>
+/** Ícono de WhatsApp (lucide no lo trae), del mismo trazo que el resto. */
+function IconoWhatsapp() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.758.459 3.474 1.33 4.982L2 22l5.176-1.332c1.458.796 3.097 1.215 4.832 1.216h.004c5.507 0 9.99-4.479 9.99-9.985 0-2.667-1.039-5.176-2.927-7.062A9.927 9.927 0 0 0 12.012 2zm0 18.334h-.003c-1.488 0-2.947-.4-4.218-1.155l-.302-.18-3.132.806.835-3.042-.198-.312a8.318 8.318 0 0 1-1.272-4.464c0-4.587 3.733-8.318 8.322-8.318 2.222 0 4.312.866 5.882 2.436a8.27 8.27 0 0 1 2.433 5.883c0 4.588-3.733 8.318-8.322 8.318zm4.562-6.229c-.25-.125-1.48-.73-1.71-.813-.23-.083-.397-.125-.563.125-.166.25-.646.813-.791.979-.145.166-.291.187-.541.062-.25-.125-1.056-.39-2.012-1.242-.744-.663-1.247-1.482-1.393-1.732-.146-.25-.015-.385.11-.51.112-.112.25-.291.375-.437.125-.146.166-.25.25-.417.083-.166.042-.312-.021-.437-.062-.125-.563-1.354-.771-1.854-.203-.488-.41-.422-.563-.43-.145-.007-.312-.01-.479-.01-.167 0-.437.062-.666.312-.229.25-.875.854-.875 2.083 0 1.229.896 2.417 1.021 2.583.125.167 1.763 2.693 4.272 3.776.597.258 1.063.412 1.426.528.599.19 1.144.163 1.575.099.481-.072 1.48-.604 1.688-1.188.208-.583.208-1.083.146-1.188-.063-.104-.229-.166-.479-.291z" />
+    </svg>
+  )
 }
 
-function Vacio({ icono, texto, conReservar = false }) {
+// Contenido de cada tab de /mi-cuenta dentro del .dashboard-panel de Bolt.
+// El título de la tab (.dashboard-heading) lo pone MiCuenta. Los datos son
+// todos los de mi_cuenta(); el .empty-state solo aparece cuando no hay datos.
+
+/** .empty-state de Bolt. Sin `conReservar`, sin botón (Pedidos, Actividades). */
+function Vacio({ icono, titulo, texto, conReservar = false }) {
   const Icono = icono
   return (
-    <div data-vacio className={`${TARJETA} px-6 py-12 flex flex-col items-center text-center`}>
-      <span className="w-12 h-12 rounded-full bg-gold/15 text-prius-black flex items-center justify-center">
-        <Icono size={20} />
-      </span>
-      <p className="mt-4 text-sm text-prius-black/70 max-w-sm leading-relaxed">{texto}</p>
+    <div className="empty-state" data-vacio>
+      <div className="empty-icon">
+        <Icono size={22} strokeWidth={1.8} />
+      </div>
+      <h2>{titulo}</h2>
+      {texto && <p>{texto}</p>}
       {conReservar && (
-        <Link to="/#contacto" className={`mt-5 ${BOTON_DORADO}`}>
-          <CalendarPlus size={14} /> Reservar
+        <Link className="yellow-button" to="/#contacto">
+          <CalendarDays size={16} /> Reservar ahora <ArrowUpRight size={15} />
         </Link>
       )}
     </div>
   )
 }
 
-// Fila de una reserva web: abre su detalle con el QR.
+/** Fila de una reserva web (lenguaje de .lower-cards article): abre su detalle con el QR. */
 function FilaReserva({ reserva }) {
   return (
-    <Link
-      to={`/mi-cuenta/reservas/${reserva.codigo}`}
-      data-reserva={reserva.codigo}
-      className={`${TARJETA} group p-4 md:p-5 flex items-center gap-4 hover:border-gold transition-colors`}
-    >
-      <div className="flex-1 min-w-0">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-base font-bold text-prius-black font-display tracking-widest">{reserva.codigo}</span>
-          <BadgeReserva estado={reserva.estado} />
-        </div>
-        <p className="mt-2 text-sm text-prius-black/70">
-          {etiquetaUnidades(reserva.unidades)}
-          <span className="text-prius-black/30"> · </span>
-          {resumenFechas(reserva.desde, reserva.hasta)}
-        </p>
-        <p className="mt-1 text-xs text-prius-black/50">
-          Total {formatoPesos(reserva.total) ?? '—'}
+    <Link to={`/mi-cuenta/reservas/${reserva.codigo}`} data-reserva={reserva.codigo} className="account-row">
+      <div className="card-icon yellow">
+        <Ticket size={19} />
+      </div>
+      <div className="row-body">
+        <span className="row-label">Reserva</span>
+        <h3>
+          {reserva.codigo} · {etiquetaUnidades(reserva.unidades)}
+        </h3>
+        <p>
+          {resumenFechas(reserva.desde, reserva.hasta)} · Total {formatoPesos(reserva.total) ?? '—'}
           {reserva.saldo > 0 && (
             <>
-              <span className="text-prius-black/30"> · </span>
-              Saldo <span className="font-semibold text-prius-black">{formatoPesos(reserva.saldo)}</span>
+              {' · '}
+              <span className="row-saldo">Saldo {formatoPesos(reserva.saldo)}</span>
             </>
           )}
         </p>
       </div>
-      <ChevronRight size={18} className="shrink-0 text-prius-black/30 group-hover:text-prius-black transition-colors" />
+      <div className="row-end">
+        <BadgeReserva estado={reserva.estado} />
+        <ArrowUpRight size={18} />
+      </div>
     </Link>
   )
 }
 
 function FilaUnidad({ unidad }) {
   return (
-    <div data-unidad={`${unidad.tipo}-${unidad.numero}`} className={`${TARJETA} p-4 md:p-5 flex items-center gap-4`}>
-      <span className="w-12 h-12 shrink-0 rounded-2xl bg-neutral-950 text-gold flex items-center justify-center">
-        <Umbrella size={20} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-base font-bold uppercase text-prius-black font-display tracking-wide">{etiquetaUnidad(unidad)}</p>
-        <p className="text-sm text-prius-black/60">
-          {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler}
-          <span className="text-prius-black/30"> · </span>
-          {resumenFechas(unidad.desde, unidad.hasta)}
+    <div data-unidad={`${unidad.tipo}-${unidad.numero}`} className="account-row">
+      <div className="card-icon blue">
+        <House size={19} />
+      </div>
+      <div className="row-body">
+        <span className="row-label">Unidad</span>
+        <h3>{etiquetaUnidad(unidad)}</h3>
+        <p>
+          {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler} · {resumenFechas(unidad.desde, unidad.hasta)}
         </p>
       </div>
     </div>
@@ -102,21 +105,17 @@ export function TabHoy() {
   const { cuenta, hoy } = useOutletContext()
   const reservas = reservasDeHoy(cuenta?.reservas_web, hoy)
   const unidades = cuenta?.vinculo === 'confirmado' ? unidadesDeHoy(cuenta.unidades_vigentes, hoy, reservas) : []
+  if (reservas.length === 0 && unidades.length === 0) {
+    return <Vacio icono={CalendarDays} titulo="Tu día empieza acá" texto={VACIO_HOY} conReservar />
+  }
   return (
-    <div className="space-y-3">
-      <TituloTab>Hoy</TituloTab>
-      {reservas.length === 0 && unidades.length === 0 ? (
-        <Vacio icono={CalendarPlus} texto={VACIO_HOY} conReservar />
-      ) : (
-        <>
-          {unidades.map((u) => (
-            <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} />
-          ))}
-          {reservas.map((r) => (
-            <FilaReserva key={r.codigo} reserva={r} />
-          ))}
-        </>
-      )}
+    <div className="account-list">
+      {unidades.map((u) => (
+        <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} />
+      ))}
+      {reservas.map((r) => (
+        <FilaReserva key={r.codigo} reserva={r} />
+      ))}
     </div>
   )
 }
@@ -125,18 +124,18 @@ export function TabHoy() {
 export function TabUnidad() {
   const { cuenta } = useOutletContext()
   const unidades = cuenta?.vinculo === 'confirmado' ? cuenta.unidades_vigentes ?? [] : []
-  const texto =
-    cuenta?.vinculo === 'pendiente'
-      ? 'Cuando confirmemos tu cuenta en recepción, acá vas a ver tu unidad.'
-      : 'No tenés una unidad asignada por ahora.'
+  if (unidades.length === 0) {
+    const texto =
+      cuenta?.vinculo === 'pendiente'
+        ? 'Cuando confirmemos tu cuenta en recepción, acá vas a ver tu unidad.'
+        : 'Cuando tengas una unidad asignada, la vas a ver acá.'
+    return <Vacio icono={House} titulo={VACIO_UNIDAD} texto={texto} conReservar />
+  }
   return (
-    <div className="space-y-3">
-      <TituloTab>Mi unidad</TituloTab>
-      {unidades.length === 0 ? (
-        <Vacio icono={Umbrella} texto={texto} />
-      ) : (
-        unidades.map((u) => <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} />)
-      )}
+    <div className="account-list">
+      {unidades.map((u) => (
+        <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} />
+      ))}
     </div>
   )
 }
@@ -145,52 +144,76 @@ export function TabUnidad() {
 export function TabReservas() {
   const { cuenta } = useOutletContext()
   const reservas = cuenta?.reservas_web ?? []
+  if (reservas.length === 0) {
+    return <Vacio icono={Ticket} titulo="Sin reservas próximas" texto="Cuando reserves un espacio, lo vas a ver acá." conReservar />
+  }
   return (
-    <div className="space-y-3">
-      <TituloTab>Reservas</TituloTab>
-      {reservas.length === 0 ? (
-        <Vacio icono={CalendarPlus} texto="Todavía no hiciste reservas online con esta cuenta." conReservar />
-      ) : (
-        reservas.map((r) => <FilaReserva key={r.codigo} reserva={r} />)
-      )}
+    <div className="account-list">
+      {reservas.map((r) => (
+        <FilaReserva key={r.codigo} reserva={r} />
+      ))}
     </div>
   )
 }
 
-function Dato({ label, children }) {
+/**
+ * Detalle con el QR (también lo usa la página pública /r/:codigo). `datos` son
+ * las filas [label, valor] y `acciones` los botones de abajo.
+ */
+export function TarjetaDetalle({ codigo, estado, qr, explicacion, titular, datos, acciones, ...resto }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5 text-sm border-b border-hairline last:border-0">
-      <span className="text-prius-black/50">{label}</span>
-      <span className="font-semibold text-prius-black text-right">{children}</span>
+    <div className="detail-card" {...resto}>
+      <div className="detail-main">
+        <div className="qr-frame">{qr ? <img src={qr} alt={`QR de la reserva ${codigo}`} /> : <div className="qr-loading" />}</div>
+        <div className="detail-info">
+          <BadgeReserva estado={estado} />
+          <div className="detail-code">{codigo}</div>
+          {titular && <p className="detail-titular">{titular}</p>}
+          {explicacion && <p className="detail-note">{explicacion}</p>}
+          <dl className="detail-data">
+            {datos.map(([label, valor]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      <div className="detail-actions">{acciones}</div>
     </div>
   )
 }
 
-/** /mi-cuenta/reservas/:codigo — detalle con el QR. */
+/**
+ * /mi-cuenta/reservas/:codigo — detalle con la misma grilla de 252px + panel:
+ * a la izquierda "Tu pase Prius" con el QR de ESTA reserva y "Descargar QR";
+ * a la derecha los datos, "Compartir por WhatsApp" y "Cómo llegar".
+ */
 export function DetalleReserva() {
   const { codigo } = useParams()
-  const { cuenta } = useOutletContext()
+  const { cuenta, sesion, hoy } = useOutletContext()
   const { config } = useConfigReservas()
   const reserva = cuenta?.reservas_web?.find((r) => r.codigo === codigo) ?? null
-  const qr = useQrReserva(reserva?.codigo)
 
   const volver = (
-    <Link
-      to="/mi-cuenta/reservas"
-      className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-prius-black/60 hover:text-prius-black transition-colors font-display"
-    >
-      <ChevronLeft size={14} /> Todas tus reservas
+    <Link className="copy-button back-link" to="/mi-cuenta/reservas">
+      <ArrowLeft size={14} /> Volver a mis reservas
     </Link>
   )
 
   if (!reserva) {
     return (
-      <div className="space-y-4">
+      <div>
         {volver}
-        <div className={`${TARJETA} px-6 py-10 text-center`}>
-          <p className="text-sm text-prius-black/70">No encontramos esa reserva en tu cuenta.</p>
-          <Link to={`/r/${codigo}`} className={`mt-5 ${BOTON_BORDE}`}>
-            Buscarla por su código
+        <div className="empty-state" data-vacio>
+          <div className="empty-icon">
+            <SearchX size={22} strokeWidth={1.8} />
+          </div>
+          <h2>No encontramos esa reserva en tu cuenta.</h2>
+          <p>Si tenés el código, la podés buscar igual.</p>
+          <Link className="outline-button on-light" to={`/r/${codigo}`}>
+            Buscarla por su código <ArrowUpRight size={15} />
           </Link>
         </div>
       </div>
@@ -199,43 +222,41 @@ export function DetalleReserva() {
 
   const explicacion = textoEstadoReserva(reserva, config)
   const linkWhatsapp = `https://wa.me/?text=${encodeURIComponent(`Mi reserva en Prius Playa Grande: ${URL_RESERVA(reserva.codigo)}`)}`
+  const datos = [
+    ['Unidades', etiquetaUnidades(reserva.unidades)],
+    ['Fechas', resumenFechas(reserva.desde, reserva.hasta)],
+    ...(reserva.total != null ? [['Total', formatoPesos(reserva.total)]] : []),
+    ...(reserva.saldo != null ? [['Saldo', formatoPesos(reserva.saldo)]] : []),
+  ]
 
   return (
-    <div className="space-y-4" data-detalle-reserva={reserva.codigo}>
+    <div data-detalle-reserva={reserva.codigo}>
       {volver}
-      <div className={`${TARJETA} p-6 md:p-8`}>
-        <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-8">
-          <div className="mx-auto md:mx-0 shrink-0 rounded-2xl p-2 border border-hairline">
-            {qr ? (
-              <img src={qr} alt={`QR de la reserva ${reserva.codigo}`} className="w-52 h-52" />
-            ) : (
-              <div className="w-52 h-52 bg-neutral-100 rounded-xl animate-pulse" />
-            )}
-          </div>
-          <div className="flex-1 min-w-0 text-center md:text-left">
+      <div className="account-grid">
+        <TarjetaQR cuenta={cuenta} sesion={sesion} hoy={hoy} reserva={reserva} />
+        <div className="dashboard-panel">
+          <div className="detail-panel">
+            <span className="section-kicker">Tu reserva</span>
+            <h2>{reserva.codigo}</h2>
             <BadgeReserva estado={reserva.estado} />
-            <p className="mt-3 text-2xl font-bold text-prius-black font-display tracking-widest">{reserva.codigo}</p>
-            {explicacion && <p className="mt-2 text-sm text-prius-black/70 leading-relaxed">{explicacion}</p>}
-            <div className="mt-4 text-left">
-              <Dato label="Unidades">{etiquetaUnidades(reserva.unidades)}</Dato>
-              <Dato label="Fechas">{resumenFechas(reserva.desde, reserva.hasta)}</Dato>
-              {reserva.total != null && <Dato label="Total">{formatoPesos(reserva.total)}</Dato>}
-              {reserva.saldo != null && <Dato label="Saldo">{formatoPesos(reserva.saldo)}</Dato>}
-            </div>
+            {explicacion && <p className="detail-note">{explicacion}</p>}
+            <dl className="detail-data">
+              {datos.map(([label, valor]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{valor}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </div>
-        <div className="mt-6 flex flex-col sm:flex-row gap-3">
-          {qr && (
-            <a href={qr} download={`prius-${reserva.codigo}.png`} className={`sm:flex-1 ${BOTON_BORDE}`}>
-              <Download size={14} /> Descargar QR
+          <div className="detail-links">
+            <a className="share-button" href={linkWhatsapp} target="_blank" rel="noopener noreferrer">
+              <IconoWhatsapp /> Compartir por WhatsApp
             </a>
-          )}
-          <a href={linkWhatsapp} target="_blank" rel="noopener noreferrer" className={`sm:flex-1 ${BOTON_BORDE}`}>
-            <MessageCircle size={14} /> Compartir
-          </a>
-          <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className={`sm:flex-1 ${BOTON_BORDE}`}>
-            <MapPin size={14} /> Cómo llegar
-          </a>
+            <a className="map-link" href={MAPS_URL} target="_blank" rel="noopener noreferrer">
+              Cómo llegar <ArrowUpRight size={15} />
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -243,19 +264,9 @@ export function DetalleReserva() {
 }
 
 export function TabPedidos() {
-  return (
-    <div className="space-y-3">
-      <TituloTab>Pedidos</TituloTab>
-      <Vacio icono={Coffee} texto={VACIO_PEDIDOS} />
-    </div>
-  )
+  return <Vacio icono={Utensils} titulo="No hay pedidos activos" texto={VACIO_PEDIDOS} />
 }
 
 export function TabActividades() {
-  return (
-    <div className="space-y-3">
-      <TituloTab>Actividades</TituloTab>
-      <Vacio icono={Sparkles} texto={VACIO_ACTIVIDADES} />
-    </div>
-  )
+  return <Vacio icono={Sparkles} titulo="Descubrí Prius" texto={VACIO_ACTIVIDADES} />
 }

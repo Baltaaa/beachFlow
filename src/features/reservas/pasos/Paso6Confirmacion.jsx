@@ -90,7 +90,7 @@ export default function Paso6Confirmacion({ config, state, onCerrar, onVerEnCuen
       </div>
 
       {EMAIL_RESERVA_ACTIVO && (
-        <p className="text-[10px] text-prius-black/40 font-light mb-3">
+        <p className="text-[11px] text-prius-black/40 font-light mb-3">
           También te lo enviamos a {state.datos.email}
         </p>
       )}

@@ -100,7 +100,7 @@ export default function Paso2FechasPersonas({ config, state, actions, onIrAConsu
       )}
 
       <div className="flex items-center justify-center gap-6 pt-2">
-        <span className="text-[9px] font-bold uppercase tracking-widest text-prius-black/50 font-display">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-prius-black/50 font-display">
           Personas
         </span>
         <div className="flex items-center gap-4">

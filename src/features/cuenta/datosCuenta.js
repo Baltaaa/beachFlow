@@ -134,3 +134,32 @@ export function textoEstadoReserva(reserva, config) {
   }
   return null
 }
+
+// ── Rebranding (12/2026): piezas de Mi cuenta con el diseño de Bolt ───────
+
+/** Iniciales para el avatar sin foto: "Mariana Gómez" → "MG". */
+export function iniciales(cuenta, sesion) {
+  const palabras = nombreCompleto(cuenta, sesion).trim().split(/\s+/).filter(Boolean)
+  const letras = palabras.slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('')
+  return letras || '?'
+}
+
+const MES_CORTO = new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' })
+
+/** Chip de fecha del panel, como en Bolt: "13 dic, 2026". */
+export function fechaChip(hoyISO) {
+  if (!hoyISO) return ''
+  const d = new Date(`${hoyISO}T12:00:00Z`)
+  const mes = MES_CORTO.format(d).replace('.', '')
+  return `${d.getUTCDate()} ${mes}, ${d.getUTCFullYear()}`
+}
+
+/**
+ * Título de la card "Tu estadía": "Carpa 19 · Domingo 27/12" (un día) o
+ * "Carpa 19 · 27/12 al 29/12" (varios), sin la cantidad de días.
+ */
+export function tituloEstadia(reserva) {
+  if (!reserva) return ''
+  const fechas = resumenFechas(reserva.desde, reserva.hasta).split(' · ')[0]
+  return `${etiquetaUnidades(reserva.unidades)} · ${fechas}`
+}
