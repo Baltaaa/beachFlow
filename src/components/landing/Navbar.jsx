@@ -193,7 +193,7 @@ export default function Navbar() {
             <button
               onClick={() => scrollToSection('contacto')}
               data-reserva-navbar
-              className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 shadow-lg active:scale-95"
+              className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 text-[11px] 2xl:text-xs shadow-lg active:scale-95"
             >
               RESERVÁ
             </button>

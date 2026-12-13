@@ -63,7 +63,7 @@ export default function Hero() {
                 {/* Botón Principal: Ver Balneario */}
                 <button 
                   onClick={() => scrollToSection('servicios')}
-                  className="group btn-primary gap-2.5 h-12 3xl:h-14 w-full sm:w-auto py-0 px-7 3xl:px-9 3xl:text-sm active:scale-[0.98]"
+                  className="group btn-primary gap-2.5 h-12 3xl:h-14 w-full sm:w-auto py-0 px-7 3xl:px-9 3xl:text-lg active:scale-[0.98]"
                 >
                   <span>VER BALNEARIO</span>
                   <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -72,7 +72,7 @@ export default function Hero() {
                 {/* Botón Secundario: Salón de Eventos */}
                 <button 
                   onClick={() => scrollToSection('eventos')}
-                  className="group btn-ghost gap-2.5 h-12 3xl:h-14 w-full sm:w-auto py-0 px-7 3xl:px-9 3xl:text-sm active:scale-[0.98]"
+                  className="group btn-ghost gap-2.5 h-12 3xl:h-14 w-full sm:w-auto py-0 px-7 3xl:px-9 3xl:text-lg active:scale-[0.98]"
                 >
                   <span>SALÓN DE EVENTOS</span>
                   <ArrowUpRight size={15} className="text-gold-text transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
