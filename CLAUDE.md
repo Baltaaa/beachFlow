@@ -32,50 +32,71 @@ Este proyecto usa **exclusivamente** `import.meta.env.VITE_*`.
 NUNCA usar `process.env.NEXT_PUBLIC_*` — es un error que se repitió antes con Gemini/Dyad.
 Cualquier código, ejemplo o snippet que toque env vars debe usar la sintaxis de Vite.
 
-## Sistema de diseño (auditado directo del sitio en producción, 07/08/2026)
+## Sistema de diseño (rebranding Bolt, 12/2026)
 
-### Paleta de colores REAL
+⚠️ **Reemplaza al sistema anterior** (Exo + Instrument Sans, dorado `#F2CA50`,
+negro/carbón `rgb(23,23,23)`). No "corregir" el sitio de vuelta a eso: el
+cambio fue pedido y aprobado (rama `rebranding-bolt`). Lo único que
+conserva `#F2CA50` es `src/components/plano/` (copia exacta de priusApp, no
+se edita acá) y `marco/LeyendaPlano.jsx`, que acompaña al plano.
 
-⚠️ Corrección importante: la base **no es navy/azul**, es **negro/carbón puro**. No usar
-azules en el sistema de diseño salvo que se decida agregar como excepción puntual.
+### Dónde vive
+- **Tokens:** `tailwind.config.js` (`theme.extend.colors`) y las mismas
+  variables en `:root` de `src/index.css`. Nada de hex sueltos en componentes
+  de la landing.
+- **Clases de componente** (`@layer components` en `src/index.css`):
+  `.btn-primary`, `.btn-ghost`, `.btn-outline`, `.btn-link` /
+  `.btn-link-dark`, `.nav-link`, `.kicker` / `.kicker-light`, `.h1-hero`,
+  `.h2-section`, `.card`, `.card-hover`, `.icon-tile-soft`, `.chip` /
+  `.chip-gold`, `.hero-overlay`, `.avatar-neutral`. Se aplican sobre los
+  `<button>`/`<a>` existentes sin tocar `onClick`, `href` ni `type`.
+- **4K:** las clases de componente van en `@layer components`, así que las
+  utilidades responsive (`2xl:`, `3xl:`) que se ponen al lado las pisan. Al
+  usar una clase de componente, **conservar siempre** las utilidades de tamaño
+  de 2xl/3xl que tenía el elemento (ej.
+  `h2-section text-2xl md:text-4xl 3xl:text-6xl`).
 
-- **Dorado (único acento de marca):** `#F2CA50` / `rgb(242, 202, 80)`
-- **Base oscura (fondo principal):** `rgb(23, 23, 23)` y `rgb(10, 10, 10)` — negro/carbón,
-  no azul marino
-- **Blancos con opacidad** para texto sobre fondo oscuro, escalonados según jerarquía:
-  `rgba(255,255,255,0.95)` (texto principal) hasta `rgba(255,255,255,0.4)` (texto terciario/disabled)
-- **Negros con opacidad** para texto sobre fondo claro: de `rgba(0,0,0,0.8)` a `rgba(0,0,0,0.4)`
-- Fondos claros puntuales: `rgb(255,255,255)`, `rgb(249,249,249)`, `rgb(229,229,229)`
+### Tipografía
+- **Títulos / display:** Space Grotesk 500/600/700 (`font-display`).
+- **Cuerpo / UI:** DM Sans 400/500/600/700 (`font-sans`). No hay 300: no usar
+  `font-light`.
+- Se cargan desde Google Fonts en `index.html` (`display=swap`).
+- **H1 landing** (`.h1-hero`): 600, `clamp(44px, 7vw, 84px)`, line-height
+  0.98, letter-spacing `-0.04em`, MAYÚSCULAS. El tramo destacado va en `<em>`
+  (gold-text).
+- **H2 de sección** (`.h2-section`): 600, `clamp(28px, 3.6vw, 42px)`,
+  line-height 1.1, letter-spacing `-0.03em`, MAYÚSCULAS.
+- **Kicker** (`.kicker` sobre oscuro, `.kicker-light` sobre claro): 11px, 800,
+  tracking `0.2em`, con una línea de 20×1px antes.
+- **Piso de legibilidad en la landing:** nada visible por debajo de 11px.
 
-⚠️ **Inconsistencia detectada en producción, pendiente de decisión:** la sección de
-testimonios usa `bg-blue-600` / `bg-blue-500` (azules default de Tailwind) en avatares
-con iniciales y un ícono de check tipo "verificado". Esto rompe la regla de dorado como
-único acento. No replicar este patrón en desarrollo nuevo sin confirmar con Balta si es
-intencional (estilo check de verificado) o hay que reemplazarlo por dorado/blanco.
+### Paleta (tokens)
+| Grupo | Tokens |
+|---|---|
+| Base oscura | `ink-950` #0B1116 (hero, footer, secciones oscuras), `ink-900` #101A22 (header, menú mobile), `ink-850` #1D2A34, `ink-700` #34414A, `hero-account` #101011 |
+| Textos | `text-strong` #172029, `text-heading` #18242D, `text-body` #40505A, `text-muted` #79838A, `text-faint` #8C969A, `text-on-dark` #C8D0D5, `text-on-dark-muted` #9FB0BA |
+| Superficies | `surface` #FFFFFF, `canvas` #F6F6F4 (fondo de la página), `chip` #EBECE9, `line` #E7E9E5, `line-soft` #EDF0ED |
+| Dorado | `gold` = `gold-500` #F7C943 (botón primario), `gold-400` #FFD75D (hover), `gold-text` #F4C83F (texto sobre oscuro), `gold-ink` #94741C (links sobre claro), **`gold-on-light` #A87C14** (palabras doradas de títulos sobre claro), `gold-soft` #FFF5D7, `gold-soft-ink` #886A14, `gold-nav` #F9CB45, `star` #F0B429 |
+| Teal (solo Mi cuenta) | `teal-900` #153D4A, `teal-200` #B1C3C6, `teal-soft` #DCEEF1, `teal-icon` #286A7C |
 
-### Tipografía REAL
+Reglas de contraste (medidas con WCAG, solo landing):
+- Texto dorado **sobre canvas o blanco**: siempre `gold-on-light`
+  (3,49:1). `gold-text`/`gold-500` dan 1,45:1 y quedan solo para fondos
+  oscuros y fotos.
+- `.kicker-light` es `#646E74` (4,82:1 sobre canvas).
+- El teal no se usa en la landing: un solo acento, el dorado.
+- Alias que siguen existiendo para no romper código viejo: `hairline` = `line`,
+  `prius.background` = `canvas`, `prius.black` (#000).
 
-- **Headings:** `Exo, sans-serif` — siempre en `UPPERCASE`. Weight varía según jerarquía:
-  `700` (bold) para H1 y headings de mayor impacto, `400` (regular) para algunos H2 de sección
-- **Body/texto general:** `"Instrument Sans", sans-serif`
-- Tamaños de referencia: H1 hero `64px`, H2 de sección `48px`, H2 grande (ej. "El Salón.") `62px`
-
-### Botones / CTAs (patrón muy consistente en todo el sitio)
-
-- **Siempre pill-shape:** `border-radius: 9999px` (nunca esquinas rectas ni levemente
-  redondeadas en botones)
-- Texto: `UPPERCASE`, `font-weight: 700`, tamaño chico (`11px`–`12px`)
-- Padding típico: `14px 28px` (CTA principal), `8px 16px` (filtros/tabs), `0px 28px` (botones compactos)
-- Color de fondo: dorado `#F2CA50` para CTAs primarios
-
-### Border radius (cards y contenedores)
-
-Escala usada en el sitio, de mayor a menor:
-`28px` → `24px` → `16px` → `12px` → `8px` → `2px` (elementos chicos)
-Botones y elementos tipo "pill" usan `9999px` (full round), no esta escala.
+### Botones, cards y radios
+- Botones siempre píldora (`9999px`), MAYÚSCULAS, tracking `0.09em`.
+- Cards: radio 20px, borde `line`, sombra `0 16px 35px #18242D0A`. Hover
+  `translateY(-4px)`.
+- Escala de radios: 20px cards grandes, 16px filas, 12px tiles, 10px íconos.
+- Avatares con iniciales: degradé neutro `#6F7C83 → #25333D`. Nada de
+  `bg-blue-*`.
 
 ### Responsive
-
 - Obligatorio desde **360px** (mobile) hasta **4K / 2560px+**
 - Usar `max-w` containers para que el contenido no se estire feo en pantallas grandes
 
@@ -152,9 +173,9 @@ Esto aplica automáticamente sin que haga falta pedirlo en cada prompt puntual.
 
 ## Navbar sticky
 
-Solución elegida: fondo navy oscuro con `backdrop-blur-lg`, manteniendo siempre visible
-`prius-logo-white.png` (se descartó la lógica de swap dual de logos por ser más compleja
-de mantener y menos consistente con la marca).
+Adaptativo, con `prius-logo-white.png` siempre visible: transparente arriba de
+todo, `ink-900` sobre secciones oscuras y claro (blanco, bordes `line`, textos
+`text-strong`, íconos `gold-ink`) sobre secciones claras.
 
 ## Bug conocido pendiente
 
@@ -242,8 +263,9 @@ consulta) siguen exactamente igual, con el mismo `fetch` al webhook de n8n
 de siempre — nada de su código se tocó.
 
 ### Regla de branding
-Lo que ya está en producción manda (Exo + Instrument Sans, dorado
-`#F2CA50`, botones píldora, radios de la escala real). De Stitch
+Manda el sistema visual del sitio (desde 12/2026, el de Bolt: Space
+Grotesk + DM Sans y los tokens dorados de "Sistema de diseño"; los pasos del
+flujo toman esos tokens). De Stitch
 (`design/stitch/reservas/`) solo se tomó la estructura/disposición de las
 pantallas nuevas — sus colores, fuentes y radios no se usaron donde no
 coincidían con producción. Única excepción: el flujo de reserva entero vive en
@@ -462,8 +484,9 @@ que entre el pago online.
 ### Branding del botón de Google
 Es el **único botón del cotizador que no es dorado**: las brand guidelines de
 Google exigen el logo "G" a cuatro colores sin recolorear sobre fondo blanco o
-azul. Forma y tipografía sí son las de producción (píldora `9999px`, Exo 700,
-uppercase, 12px). El dorado `#F2CA50` queda para el CTA primario que sigue.
+azul. Forma y tipografía sí son las del sitio (píldora `9999px`, Space
+Grotesk 700, uppercase, 11-12px). El dorado queda para el CTA primario que
+sigue. No se re-estiliza con el rebranding (pautas de marca de Google).
 El SVG del logo está embebido en `BotonGoogle.jsx`, sin CDN.
 
 ### Verificación de esta fase
@@ -598,28 +621,32 @@ el mapa tiene que ser el `children` directo del marco). Devuelve `plano`
 **Orden del header.**
 - Desktop (≥768): logo · navegación · RESERVÁ · cuenta. La cuenta es el
   último elemento y su menú se abre alineado a la derecha.
-- Mobile: logo · RESERVÁ · cuenta · burger. RESERVÁ y la cuenta siempre
-  quedan a la vista, afuera del burger. RESERVÁ va compacto (h-10, 10px).
-  La cuenta y el burger miden 44×44.
-- El menú desplegable mobile solo tiene las 3 secciones. Ya no repite
-  RESERVÁ ni WhatsApp.
+- Mobile (rebranding 12/2026): logo · RESERVÁ · burger. RESERVÁ queda a la
+  vista (11px); **la cuenta va adentro del burger**, debajo de las 3
+  secciones, como un bloque "Tu cuenta" con el mismo dibujo de filas
+  (`ChipCuenta variante="menu"`): "Ingresar" sin sesión; con sesión, foto,
+  nombre y email, y Mi cuenta, Mis reservas y Cerrar sesión (cada fila
+  ≥44px, y tocarla cierra el burger). Con vínculo pendiente, el punto dorado
+  va sobre el burger.
+- El menú desplegable mobile no repite RESERVÁ ni WhatsApp.
 - **Se sacó el botón "Contacto" (WhatsApp) del header.** WhatsApp sigue en el
   cotizador, el footer y la sección de contacto.
 
 **Cuenta.**
 - **Sin sesión:** "Ingresar", una píldora secundaria (contorno, no dorada) del
   mismo alto y tipografía que RESERVÁ.
-  - El texto se ve desde `xl` (1280). Por debajo, y en mobile, solo el ícono.
+  - El texto se ve desde `xl` (1280). Por debajo, solo el ícono.
   - Llama a `iniciarSesionGoogle({ volverA: urlDeEstaPagina() })` y vuelve a la
     misma página, sin `?reserva=continuar`.
   - Si vuelve con error y no hay flow de reserva guardado, el navbar muestra el
     mensaje en un aviso (7 s).
 - **Con sesión:** foto de Google (`avatar_url`/`picture`, o la inicial en
-  dorado), nombre y, si hoy tiene una unidad vigente, "Mariana · Carpa 133".
+  dorado), nombre y, si hoy tiene una unidad vigente, "Mariana · Carpa 133"
+  (desktop; en mobile, adentro del burger).
   - Para la unidad se usa cualquier tipo de alquiler, con prioridad
     temporada (`unidadDeHoy`). Sin unidad hoy, solo el nombre.
-  - El nombre se ve desde `xl` (máximo 140px, cortado). Por debajo de `xl` y
-    en mobile, solo la foto.
+  - El nombre se ve desde `xl` (máximo 140px, cortado). Por debajo de `xl`,
+    solo la foto.
   - El menú tiene Mi cuenta (`/mi-cuenta`), Mis reservas
     (`/mi-cuenta/reservas`) y Cerrar sesión.
 - **Pendiente:** nombre de Google (nunca el del cliente existente), punto
@@ -656,25 +683,68 @@ solo corren este spec.
   Site URL. Lo usan "Ingresar" del navbar, `/mi-cuenta` y `/r/:codigo`.
 
 ### Sección Mi cuenta (`/mi-cuenta`, Tarea 5)
-`src/pages/MiCuenta.jsx` + `src/features/cuenta/pagina/`. Misma estructura de
-items que "Mis servicios" de Playapp, con el branding de la landing (cabecera
-negra con logo blanco y "Reservá" dorado, Exo uppercase, tarjetas blancas).
+`src/pages/MiCuenta.jsx` + `src/features/cuenta/pagina/`.
+
+**Diseño: réplica 1:1 de Bolt (rebranding 12/2026).** La fuente de verdad es
+`referencia-bolt/AccountApp.reference.jsx` + `mi-cuenta.reference.css`
+(carpeta en `.gitignore`). El CSS está copiado tal cual en
+`src/styles/mi-cuenta.css`, **todo scopeado bajo `.prius-account`** (clases
+genéricas como `.tabs`, `.avatar` o `.topbar` pisarían la landing). Se importa
+solo desde `pagina/ShellCuenta.jsx`. Los resets genéricos (`box-sizing`,
+`font: inherit` de `a`/`button`, `cursor`, `color` de links) van con
+`:where(.prius-account)`, especificidad cero: con `.prius-account a` le
+ganaban a las utilidades de Tailwind de componentes compartidos (BotonGoogle
+salía a 16px y en 375px se partía). No convertirlo a Tailwind: los valores
+son exactos, y en Mi cuenta se respetan los tamaños de la referencia (hay
+textos de 8–10px a propósito; el piso de 11px es solo de la landing). Lo que
+Bolt no tenía (filas, detalle, QR real, badges por estado) va en la sección
+"Extensiones" al final del mismo CSS.
+- `ShellCuenta.jsx`: topbar de Bolt (logo, nav a `/#servicios`, `/#eventos`,
+  `/#testimonios`, "Reservá" a `/#contacto` como el RESERVÁ de la landing,
+  pill de perfil con popover "Mis reservas" / "Cerrar sesión" que se cierra
+  con click afuera o Escape; sin sesión, la pill "Ingresar"; menú mobile con
+  las anclas y, con sesión, "Mis reservas" y "Cerrar sesión"), hero oscuro
+  con los dos orbes y footer. Avatar: foto de Google con `referrerPolicy="no-referrer"` y
+  fallback a las iniciales sobre el degradé neutro. Lo usan `/mi-cuenta` y
+  `/r/:codigo` (`CabeceraPagina` ya no existe).
+- **Ocultos hasta que existan:** el info-strip de consumos y la card
+  "Recomendado para vos". El `.info-strip` se usa para el aviso de vínculo
+  pendiente (sin botón). "Tu estadía" solo con un dato real. La banda teal
+  "Tu Prius en el bolsillo" solo cuando hay un QR de reserva.
 - **Tabs en la URL:** `/mi-cuenta/hoy` (default), `/unidad`, `/reservas`,
   `/pedidos`, `/actividades`; el detalle con QR en
   `/mi-cuenta/reservas/<codigo>`.
-- **Tarjeta QR** (izquierda; arriba en mobile, `TarjetaQR.jsx`):
-  1. Reserva web activa en curso o la próxima (`reservaParaQR`): su QR (la URL
-     de `/r/<codigo>`), nombre, email y "Mostrá este QR en recepción".
+- **Tarjeta "Tu pase Prius"** (izquierda; arriba en mobile, `TarjetaQR.jsx`):
+  1. Reserva web activa en curso o la próxima (`reservaParaQR`): su QR real
+     (la URL de `/r/<codigo>`) en `.qr-frame`, el código en `.qr-code`, el
+     estado en `.qr-badge` (confirmada en gold-soft; preconfirmada, vencida y
+     cancelada en chip neutro), "Mostrá este QR en recepción" y "Copiar
+     código". **Nunca un QR ni un código inventado.**
   2. Sin reserva web pero con una unidad vigente (solo vínculo confirmado,
      cualquier tipo, hoy y temporada primero): "Carpa 133 · Temporada" sin QR
      y "Tu QR personal para pedidos y actividades llega pronto".
-  3. Sin nada: invitación a reservar.
+  3. Sin nada: el marco con el placeholder y "Reservar".
+  - Debajo, siempre: avatar, nombre y email (no hay "Miembro desde").
 - **Hoy:** reservas web de hoy y la unidad vigente hoy (sin repetir una que ya
   es reserva web). **Mi unidad:** `unidades_vigentes`. **Reservas:**
   `reservas_web` con código, badge (los mismos textos que `/r/`,
   `pagina/estadoReserva.jsx`), unidades, fechas, total y saldo.
-- **Pedidos y Actividades:** solo el estado vacío "Próximamente…", sin datos
-  de ejemplo.
+- **Pedidos y Actividades:** solo el `.empty-state` "Próximamente…", sin
+  botón y sin datos de ejemplo. Mi unidad sin unidad: "Todavía no tenés una
+  unidad asignada".
+- **Estados:** cargando = la misma grilla con skeletons `#EBECE9` (sin
+  spinner); error = `.empty-state` con "No pudimos cargar tu cuenta" y
+  "Reintentar" (`refrescar()`); sin sesión = `.empty-state` "Ingresá a tu
+  cuenta" con `BotonGoogle` (sin re-estilizar). Error y sin sesión van
+  centrados con el mismo ancho que las cards de `/r/:codigo` (`.public-wrap`).
+- **Filas** (reservas y unidades): el lenguaje de `.lower-cards article`, con
+  etiqueta "RESERVA"/"UNIDAD", `h3` "PRIUS-XXXXXX · Carpa 19", detalle en
+  `#8C969A`, saldo en `#94741C` y, a la derecha, badge y flecha. La de reserva
+  es link al detalle.
+- **Detalle** `/mi-cuenta/reservas/:codigo`: "← Volver a mis reservas" y la
+  misma grilla de 252px: a la izquierda "Tu pase Prius" con el QR de ESA
+  reserva y "Descargar QR"; a la derecha los datos, "Compartir por WhatsApp"
+  y "Cómo llegar". Sin tabs.
 - **⚠️ El QR personal rotativo, los pedidos y las actividades son de la fase
   de recreación** (el QR necesita firma del servidor). No inventar nada acá.
 - **Sin sesión:** "Ingresá con Google", que vuelve a la misma pestaña.
@@ -685,7 +755,10 @@ negra con logo blanco y "Reservá" dorado, Exo uppercase, tarjetas blancas).
   `reservas_web` sale siempre de esta cuenta (`codigos_reserva.user_id`,
   priusApp `3c64b68`), también con vínculo `pendiente` y `ninguno`.
 - `e2e/mi-cuenta.spec.js`: cada tab con confirmado con unidad, confirmado sin
-  unidad y pendiente, más sin sesión y la tarjeta de unidad sin QR.
+  unidad y pendiente, más sin sesión y la tarjeta de unidad sin QR. Casos
+  "Bolt ·": con reserva (QR, badge, Copiar código, colores exactos de la
+  referencia), sin reserva, sin sesión, vínculo pendiente y la barra (anclas,
+  popover, menú mobile, Cerrar sesión).
 
 ### `/r/:codigo` y Paso 6 (Tarea 6)
 - **Paso 6:** botón principal "Ver en mi cuenta", que cierra el overlay y
@@ -695,7 +768,7 @@ negra con logo blanco y "Reservá" dorado, Exo uppercase, tarjetas blancas).
   redirige (`replace`) a `/mi-cuenta/reservas/<codigo>` sin consultar nada.
   Si no hay sesión o no es suya, sigue siendo la página pública con datos
   mínimos (`consultar-reserva`; la usan el QR y el link compartido),
-  rediseñada con el branding de la landing. Debajo, "Ingresá para ver todas
+  dentro del mismo shell de Mi cuenta (Bolt, `.detail-card`). Debajo, "Ingresá para ver todas
   tus reservas" (o "Ver mis reservas" si la sesión es de otra cuenta).
 - `/#contacto` desde otra página baja a la sección (`LandingPage.jsx`).
 
