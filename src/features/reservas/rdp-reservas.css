@@ -2,13 +2,13 @@
    acá solo se pisa el acento por el dorado de marca, sin tocar layout.
    Acotado a .rdp-reservas, nunca global. */
 .rdp-reservas .rdp-root {
-  --rdp-accent-color: #f2ca50;
-  --rdp-accent-background-color: rgba(242, 202, 80, 0.15);
-  --rdp-today-color: #f2ca50;
-  font-family: 'Instrument Sans', sans-serif;
+  --rdp-accent-color: var(--gold-500);
+  --rdp-accent-background-color: rgba(247, 201, 67, 0.15);
+  --rdp-today-color: var(--gold-500);
+  font-family: var(--font-body);
 }
 .rdp-reservas .rdp-selected .rdp-day_button {
-  background: #f2ca50;
+  background: var(--gold-500);
   color: #000;
   font-weight: 700;
 }

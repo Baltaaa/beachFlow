@@ -46,9 +46,28 @@ const CASOS = {
 
 const TABS = ['hoy', 'unidad', 'reservas', 'pedidos', 'actividades']
 
+// H1 de Bolt en dos líneas: "Todo lo tuyo," / "en un lugar." (la segunda en <em>).
+const TITULO = /Todo lo tuyo,\s*en un lugar\./
+
 async function abrir(page, ruta) {
   await page.goto(ruta)
-  await expect(page.getByRole('heading', { name: 'Todo lo tuyo, en un lugar' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: TITULO })).toBeVisible()
+}
+
+// Colores de la referencia de Bolt (criterios de aceptación del rebranding).
+async function colores(page) {
+  return page.evaluate(() => {
+    const fondo = (sel) => {
+      const el = document.querySelector(sel)
+      return el ? getComputedStyle(el).backgroundColor : null
+    }
+    return {
+      topbar: fondo('.prius-account .topbar'),
+      tabActiva: fondo('.prius-account .tab.active'),
+      banda: fondo('.prius-account .quick-actions'),
+      reserva: fondo('.prius-account .reserve-button'),
+    }
+  })
 }
 
 for (const [caso, cuenta] of Object.entries(CASOS)) {
@@ -94,7 +113,7 @@ for (const [caso, cuenta] of Object.entries(CASOS)) {
           await expect(contenido.locator('[data-unidad="carpa-133"]')).toContainText('Temporada')
           await expect(contenido.locator('[data-reserva]')).toHaveCount(0)
         } else if (caso === 'confirmado-sin-unidad') {
-          await expect(contenido.getByText('No tenés nada para hoy')).toBeVisible()
+          await expect(contenido.getByText('Todavía no tenés actividades programadas para hoy.')).toBeVisible()
         } else {
           await expect(contenido.locator('[data-reserva="PRIUS-C2D3E4"]')).toBeVisible()
         }
@@ -102,7 +121,7 @@ for (const [caso, cuenta] of Object.entries(CASOS)) {
       if (tab === 'unidad') {
         if (caso === 'confirmado-con-unidad') await expect(contenido.locator('[data-unidad="carpa-133"]')).toBeVisible()
         else if (caso === 'pendiente') await expect(contenido.getByText('Cuando confirmemos tu cuenta en recepción')).toBeVisible()
-        else await expect(contenido.getByText('No tenés una unidad asignada por ahora.')).toBeVisible()
+        else await expect(contenido.getByText('Todavía no tenés una unidad asignada')).toBeVisible()
       }
       if (tab === 'reservas') {
         const filas = contenido.locator('[data-reserva]')
@@ -149,6 +168,9 @@ test('/mi-cuenta confirmado con unidad y sin reservas web: la tarjeta muestra la
   await expect(tarjeta).toContainText('Carpa 133 · Temporada')
   await expect(tarjeta).toContainText('Tu QR personal para pedidos y actividades llega pronto')
   await expect(tarjeta.getByRole('img')).toHaveCount(0)
+  // Sin reserva no hay código que copiar ni botón de reservar en la tarjeta.
+  await expect(tarjeta.getByRole('button', { name: /Copiar código/ })).toHaveCount(0)
+  await expect(tarjeta.getByRole('link', { name: 'Reservar' })).toHaveCount(0)
   await page.screenshot({ path: `test-results/mi-cuenta-${testInfo.project.name}-unidad-sin-qr.png`, fullPage: true })
 })
 
@@ -171,7 +193,9 @@ test('/mi-cuenta sin sesión: "Ingresá con Google" y vuelve a la misma pestaña
 test('menú del navbar: "Mis reservas" lleva a /mi-cuenta/reservas', async ({ page }) => {
   await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'] })
   await page.goto('/')
-  await page.locator('[data-cuenta-navbar] button:visible').first().click()
+  // Desktop: el chip del header. Mobile: la cuenta va adentro del burger.
+  if (page.viewportSize().width < 768) await page.locator('header.md\\:hidden').getByRole('button', { name: 'Menu' }).click()
+  else await page.locator('header.md\\:block [data-cuenta-navbar] > button').click()
   await page.getByRole('menuitem', { name: 'Mis reservas' }).click()
   await expect(page).toHaveURL(/\/mi-cuenta\/reservas$/)
   await expect(page.locator('[data-reserva="PRIUS-A3X9K2"]')).toBeVisible()
@@ -256,4 +280,208 @@ test('Paso 6 → "Ver en mi cuenta" cierra el overlay y abre la reserva en /mi-c
   await expect(page.locator('[data-panel-reserva]')).toHaveCount(0)
   await expect(page).toHaveURL(/\/mi-cuenta\/reservas\/PRIUS-A3X9K2$/)
   await expect(page.locator('[data-detalle-reserva="PRIUS-A3X9K2"]')).toBeVisible()
+})
+
+// ── Rebranding (diseño de Bolt 1:1, 12/2026) ─────────────────────────────
+// Los cuatro estados de la tarjeta "Tu pase Prius" y del panel: con reserva,
+// sin reserva, sin sesión y vínculo pendiente. Nunca un QR ni un código
+// inventado: el QR sale de reservas_web y, sin reserva, no hay ninguno.
+
+test('Bolt · con reserva: QR real, badge, Copiar código, banda teal y "Tu estadía"', async ({ page, context }, testInfo) => {
+  await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'], nombreGoogle: 'Mariana Gómez' })
+  await abrir(page, '/mi-cuenta/hoy')
+  const tarjeta = page.locator('[data-tarjeta-qr="reserva"]')
+  await expect(tarjeta.locator('.qr-frame').getByRole('img', { name: 'QR de la reserva PRIUS-A3X9K2' })).toBeVisible()
+  await expect(tarjeta.locator('.qr-code')).toHaveText('PRIUS-A3X9K2')
+  await expect(tarjeta.locator('[data-badge-reserva="preconfirmada"]')).toHaveText(/Preconfirmada — pagás al llegar/)
+  await expect(tarjeta.locator('.qr-note')).toHaveText('Mostrá este QR en recepción.')
+  // "Miembro desde" no existe: debajo del nombre va el email.
+  await expect(tarjeta.locator('.guest-row')).toContainText('cliente@example.com')
+  await expect(tarjeta).not.toContainText('Miembro desde')
+
+  // Copiar código → el código real al portapapeles.
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await tarjeta.getByRole('button', { name: /Copiar código/ }).click()
+  await expect(tarjeta.getByRole('button', { name: /¡Copiado!/ })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('PRIUS-A3X9K2')
+
+  // Panel: kicker, título de la tab, fecha de hoy y la banda "Tu Prius en el bolsillo".
+  await expect(page.locator('.dashboard-heading')).toContainText('Tu experiencia Prius')
+  await expect(page.locator('.dashboard-heading h2')).toHaveText('Hoy')
+  await expect(page.locator('.date-chip')).toHaveText(/\d{1,2} [a-z]{3}, \d{4}/)
+  await expect(page.locator('.quick-actions')).toContainText('Tu Prius en el bolsillo')
+  await expect(page.locator('.quick-actions').getByRole('button', { name: /Ver mi QR/ })).toBeVisible()
+
+  // "Tu estadía" con datos reales; lo que no existe todavía, oculto.
+  await expect(page.locator('[data-tu-estadia]')).toContainText(/Carpa 19 · /)
+  await expect(page.locator('[data-tu-estadia]')).toHaveAttribute('href', '/mi-cuenta/reservas/PRIUS-A3X9K2')
+  await expect(page.getByText('Recomendado para vos')).toHaveCount(0)
+  await expect(page.getByText('Ver mis consumos')).toHaveCount(0)
+  await expect(page.locator('[data-aviso-pendiente]')).toHaveCount(0)
+
+  // Colores exactos de la referencia.
+  expect(await colores(page)).toEqual({
+    topbar: 'rgb(16, 26, 34)',
+    tabActiva: 'rgb(18, 23, 25)',
+    banda: 'rgb(21, 61, 74)',
+    reserva: 'rgb(247, 201, 67)',
+  })
+  await page.screenshot({ path: `test-results/mi-cuenta-${testInfo.project.name}-bolt-con-reserva.png`, fullPage: true })
+})
+
+test('Bolt · sin reserva: marco sin QR, "Reservar", sin banda ni "Tu estadía"', async ({ page }) => {
+  await prepararPagina(page, { cuenta: CASOS['confirmado-sin-unidad'] })
+  await abrir(page, '/mi-cuenta/reservas')
+  const tarjeta = page.locator('[data-tarjeta-qr="vacia"]')
+  await expect(tarjeta.locator('.qr-frame')).toContainText('Acá aparece el QR de tu próxima reserva')
+  await expect(tarjeta.getByRole('img')).toHaveCount(0)
+  await expect(tarjeta.locator('.qr-code')).toHaveCount(0)
+  await expect(tarjeta.getByRole('button', { name: /Copiar código/ })).toHaveCount(0)
+  await expect(tarjeta.getByRole('link', { name: 'Reservar' })).toHaveAttribute('href', '/#contacto')
+  // Empty state de Bolt con "Reservar ahora".
+  const vacio = page.locator('main [data-vacio]')
+  await expect(vacio).toContainText('Sin reservas próximas')
+  await expect(vacio.getByRole('link', { name: /Reservar ahora/ })).toHaveAttribute('href', '/#contacto')
+  await expect(page.locator('.quick-actions')).toHaveCount(0)
+  await expect(page.locator('[data-tu-estadia]')).toHaveCount(0)
+  // Pedidos y Actividades: "Próximamente…" sin botón.
+  await page.getByRole('navigation', { name: 'Secciones de tu cuenta' }).getByRole('link', { name: 'Pedidos' }).click()
+  await expect(page.locator('.dashboard-heading h2')).toHaveText('Pedidos')
+  await expect(page.locator('main [data-vacio]').getByRole('link')).toHaveCount(0)
+})
+
+test('Bolt · sin sesión: shell completo, empty-state con Google y "Ingresar" en la barra', async ({ page }) => {
+  await prepararPagina(page, { cuenta: null })
+  await abrir(page, '/mi-cuenta')
+  await expect(page.locator('.prius-account .topbar')).toBeVisible()
+  await expect(page.locator('.account-footer')).toContainText('PRIUS · PLAYA GRANDE')
+  const card = page.locator('.empty-state[data-ingresar-cuenta]')
+  await expect(card).toContainText('Ingresá a tu cuenta')
+  await expect(card).toContainText('Con tu cuenta de Google ves tus reservas y tu QR.')
+  // Card angosta y centrada, como las de /r/:codigo (no los 1120px del contenido).
+  const caja = await card.boundingBox()
+  const ancho = page.viewportSize().width
+  expect(caja.width).toBeLessThanOrEqual(520)
+  expect(Math.abs(caja.x + caja.width / 2 - ancho / 2)).toBeLessThanOrEqual(2)
+  // BotonGoogle sin re-estilizar: sus clases de Tailwind mandan (12px) y entra en una línea.
+  const google = card.getByRole('button', { name: /Continuar con Google/ })
+  await expect(google).toBeVisible()
+  await expect(google).toHaveCSS('font-size', '12px')
+  expect((await google.boundingBox()).height).toBe(40)
+  await expect(page.locator('[data-ingresar-topbar]')).toContainText('Ingresar')
+  await expect(page.locator('[data-perfil-cuenta]')).toHaveCount(0)
+  await expect(page.locator('[data-tarjeta-qr]')).toHaveCount(0)
+})
+
+test('Bolt · vínculo pendiente: aviso en el info-strip, sin botón y sin datos del cliente existente', async ({ page }) => {
+  await prepararPagina(page, { cuenta: CASOS.pendiente, nombreGoogle: 'Lucía Pérez' })
+  await abrir(page, '/mi-cuenta/hoy')
+  const aviso = page.locator('.info-strip[data-aviso-pendiente]')
+  await expect(aviso).toContainText('Tu cuenta se confirma en recepción')
+  await expect(aviso.getByRole('button')).toHaveCount(0)
+  await expect(page.locator('[data-perfil-cuenta]')).toContainText('Lucía')
+  // Mi unidad: nada del cliente existente.
+  await page.getByRole('navigation', { name: 'Secciones de tu cuenta' }).getByRole('link', { name: 'Mi unidad' }).click()
+  await expect(page.locator('main [data-unidad]')).toHaveCount(0)
+})
+
+test('Bolt · barra: anclas reales, popover con "Mis reservas" y "Cerrar sesión", menú mobile', async ({ page }) => {
+  await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'], nombreGoogle: 'Mariana Gómez' })
+  await abrir(page, '/mi-cuenta/hoy')
+  const barra = page.locator('.prius-account .topbar')
+  await expect(barra.getByRole('link', { name: 'Reservá' })).toHaveAttribute('href', '/#contacto')
+  if (page.viewportSize().width <= 800) {
+    await barra.getByRole('button', { name: 'Abrir menú' }).click()
+    const menu = barra.locator('.mobile-menu')
+    // Con sesión, además de las anclas: "Mis reservas" y "Cerrar sesión".
+    await expect(menu.getByRole('link')).toHaveText(['Playa & servicios', 'Salón de eventos', 'Opiniones', 'Mis reservas'])
+    await expect(menu.getByRole('link', { name: 'Opiniones' })).toHaveAttribute('href', '/#testimonios')
+    await expect(menu.getByRole('link', { name: 'Mis reservas' })).toHaveAttribute('href', '/mi-cuenta/reservas')
+    await expect(menu.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
+    await barra.getByRole('button', { name: 'Abrir menú' }).click()
+    await expect(menu).toHaveCount(0)
+  } else {
+    const nav = barra.getByRole('navigation', { name: 'Navegación principal' })
+    await expect(nav.getByRole('link', { name: /Playa & servicios/ })).toHaveAttribute('href', '/#servicios')
+    await expect(nav.getByRole('link', { name: /Salón de eventos/ })).toHaveAttribute('href', '/#eventos')
+    await expect(nav.getByRole('link', { name: /Opiniones/ })).toHaveAttribute('href', '/#testimonios')
+  }
+
+  await page.locator('[data-perfil-cuenta]').click()
+  const popover = page.getByRole('menu', { name: 'Tu cuenta' })
+  await expect(popover).toContainText('Mariana Gómez')
+  await expect(popover).toContainText('cliente@example.com')
+  await expect(popover.getByRole('menuitem')).toHaveText(['Mis reservas', 'Cerrar sesión'])
+  await popover.getByRole('menuitem', { name: 'Mis reservas' }).click()
+  await expect(page).toHaveURL(/\/mi-cuenta\/reservas$/)
+  await expect(popover).toHaveCount(0)
+
+  // Cerrar sesión: el mismo signOut del store; la página vuelve a "Ingresá con Google".
+  await page.locator('[data-perfil-cuenta]').click()
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
+  await expect(page.locator('[data-ingresar-cuenta]')).toBeVisible()
+})
+
+test('Bolt · cargando (skeleton en la grilla) y error con "Reintentar"', async ({ page }) => {
+  await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'], nombreGoogle: 'Mariana Gómez' })
+  // mi_cuenta() tarda y falla hasta que se "arregla" el servidor.
+  let falla = true
+  await page.route('**/rest/v1/rpc/mi_cuenta', async (route) => {
+    if (falla) {
+      await new Promise((r) => setTimeout(r, 1500))
+      return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"error"}' })
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(CASOS['confirmado-con-unidad']) })
+  })
+  await abrir(page, '/mi-cuenta/hoy')
+  const cargando = page.locator('[data-cargando-cuenta]')
+  await expect(cargando).toBeVisible()
+  await expect(cargando.locator('.skeleton')).toHaveCount(4)
+  const error = page.locator('.empty-state[data-error-cuenta]')
+  await expect(error).toContainText('No pudimos cargar tu cuenta', { timeout: 15000 })
+  await expect(page.locator('[data-tarjeta-qr]')).toHaveCount(0)
+  falla = false
+  await error.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(page.locator('[data-tarjeta-qr="reserva"]')).toBeVisible()
+  await expect(error).toHaveCount(0)
+})
+
+test('Bolt · tabs por URL: cada ruta abre su tab activa y su título', async ({ page }) => {
+  await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'], nombreGoogle: 'Mariana Gómez' })
+  const RUTAS = { hoy: 'Hoy', unidad: 'Mi unidad', reservas: 'Reservas', pedidos: 'Pedidos', actividades: 'Actividades' }
+  for (const [ruta, label] of Object.entries(RUTAS)) {
+    await abrir(page, `/mi-cuenta/${ruta}`)
+    const tabs = page.getByRole('navigation', { name: 'Secciones de tu cuenta' })
+    await expect(tabs.locator('.tab.active')).toHaveText(label)
+    await expect(tabs.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('.dashboard-heading h2')).toHaveText(label)
+  }
+  // /mi-cuenta sola va a Hoy.
+  await abrir(page, '/mi-cuenta')
+  await expect(page).toHaveURL(/\/mi-cuenta\/hoy$/)
+})
+
+test('Bolt · detalle: QR de esa reserva, Descargar, Compartir por WhatsApp, Cómo llegar y volver', async ({ page }, testInfo) => {
+  await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'], nombreGoogle: 'Mariana Gómez' })
+  // La vencida: el detalle muestra ESA reserva, no la del pase de la portada.
+  await abrir(page, '/mi-cuenta/reservas/PRIUS-B7Y4M8')
+  const detalle = page.locator('[data-detalle-reserva="PRIUS-B7Y4M8"]')
+  const tarjeta = detalle.locator('[data-tarjeta-qr="reserva"]')
+  await expect(tarjeta.getByRole('img', { name: 'QR de la reserva PRIUS-B7Y4M8' })).toBeVisible()
+  await expect(tarjeta.locator('.qr-code')).toHaveText('PRIUS-B7Y4M8')
+  await expect(tarjeta.getByRole('link', { name: 'Descargar QR' })).toHaveAttribute('download', 'prius-PRIUS-B7Y4M8.png')
+  const panel = detalle.locator('.detail-panel')
+  await expect(panel).toContainText('Tu reserva')
+  await expect(panel.locator('h2')).toHaveText('PRIUS-B7Y4M8')
+  await expect(panel.locator('[data-badge-reserva="vencida"]')).toBeVisible()
+  await expect(panel.locator('dt')).toHaveText(['Unidades', 'Fechas', 'Total', 'Saldo'])
+  const whatsapp = detalle.getByRole('link', { name: 'Compartir por WhatsApp' })
+  await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=.*r%2FPRIUS-B7Y4M8/)
+  await expect(detalle.getByRole('link', { name: /Cómo llegar/ })).toHaveAttribute('href', /google\.com\/maps/)
+  // En el detalle no van las tabs: vuelve a la lista.
+  await expect(page.getByRole('navigation', { name: 'Secciones de tu cuenta' })).toHaveCount(0)
+  await page.screenshot({ path: `test-results/mi-cuenta-${testInfo.project.name}-bolt-detalle.png`, fullPage: true })
+  await detalle.getByRole('link', { name: 'Volver a mis reservas' }).click()
+  await expect(page).toHaveURL(/\/mi-cuenta\/reservas$/)
+  await expect(page.locator('[data-reserva]')).toHaveCount(2)
 })

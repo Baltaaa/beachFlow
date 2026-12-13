@@ -5,9 +5,9 @@ import { hoyArgentinaISO } from '../src/features/reservas/fechas'
 // Fase 6B, Tarea 4 — cuenta del cliente en el navbar, con la sesión y
 // mi_cuenta() simulados (ver soporte.js). Cubre los tres estados (sin sesión,
 // confirmado con y sin unidad hoy, pendiente), el menú, que "Ingresar" vuelva
-// a la misma página, que en mobile "RESERVÁ" y la cuenta estén a la vista sin
-// abrir el burger y que ningún elemento del header se pise con otro en ningún
-// ancho. Corre en los 5 proyectos (360, 390, 768, 1024 y 1440). Las capturas
+// a la misma página, que en mobile "RESERVÁ" esté a la vista y la cuenta vaya
+// adentro del burger (rebranding 12/2026) y que ningún elemento del header se
+// pise con otro en ningún ancho. Corre en los 5 proyectos (360, 390, 768, 1024 y 1440). Las capturas
 // del navbar son de no-regresión.
 
 // Un reintento, igual que no-regresion.spec.js: son capturas pixel a pixel y
@@ -30,6 +30,16 @@ const sinUnidadHoy = {
 
 const esDesktop = (page) => page.viewportSize().width >= 768
 const cabecera = (page) => page.locator(esDesktop(page) ? 'header.md\\:block' : 'header.md\\:hidden')
+const menuBurger = (page) => page.locator('div.fixed.inset-0', { hasText: 'Navegación' })
+// Dónde vive la cuenta: el header en desktop; en mobile, el menú burger
+// (lo abre si hace falta).
+async function zonaCuenta(page) {
+  if (esDesktop(page)) return cabecera(page)
+  const burger = cabecera(page).getByRole('button', { name: 'Menu' })
+  if ((await burger.getAttribute('aria-expanded')) !== 'true') await burger.click()
+  await expect(menuBurger(page)).toBeVisible()
+  return menuBurger(page)
+}
 
 async function capturarNavbar(page, nombre) {
   // Arriba de todo (header transparente sobre el hero) y scrolleado.
@@ -51,13 +61,16 @@ test('sin sesión: "Ingresar" lleva a Google y vuelve a la misma página', async
     return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>google</p>' })
   })
   await page.goto('/?utm_source=test')
-  const ingresar = cabecera(page).locator('[data-ingresar-navbar]')
-  await expect(ingresar).toBeVisible()
-  await expect(cabecera(page).locator('[data-cuenta-navbar]')).toHaveCount(0)
-  // El texto se ve desde 1280px; por debajo, y en mobile, solo el ícono.
-  if (page.viewportSize().width >= 1280) await expect(ingresar).toHaveText('Ingresar')
-  else await expect(ingresar.getByText('Ingresar')).toBeHidden()
+  await expect(cabecera(page).locator('[data-reserva-navbar]')).toBeVisible()
+  if (!esDesktop(page)) await expect(cabecera(page).locator('[data-ingresar-navbar], [data-cuenta-navbar]')).toHaveCount(0)
   await capturarNavbar(page, 'sin-sesion')
+  const zona = await zonaCuenta(page)
+  const ingresar = zona.locator('[data-ingresar-navbar]')
+  await expect(ingresar).toBeVisible()
+  await expect(zona.locator('[data-cuenta-navbar]')).toHaveCount(0)
+  // El texto se ve desde 1280px y en el burger; entre 768 y 1279, solo el ícono.
+  if (!esDesktop(page) || page.viewportSize().width >= 1280) await expect(ingresar).toHaveText('Ingresar')
+  else await expect(ingresar.getByText('Ingresar')).toBeHidden()
 
   await ingresar.click()
   await expect.poll(() => authorize.length).toBe(1)
@@ -72,17 +85,21 @@ test('confirmado con unidad hoy: chip "Mariana · Carpa 133" y menú', async ({ 
   await prepararPagina(page, { cuenta: conUnidadHoy })
   await page.route('**/auth/v1/logout**', (route) => route.fulfill({ status: 204, body: '' }))
   await page.goto('/')
-  const chip = cabecera(page).locator('[data-cuenta-navbar] > button')
-  await expect(chip).toHaveAttribute('aria-label', 'Tu cuenta: Mariana · Carpa 133')
-
-  const texto = cabecera(page).locator('[data-texto-chip]')
-  if (page.viewportSize().width >= 1280) await expect(texto).toHaveText('Mariana · Carpa 133')
-  else await expect(texto).toBeHidden() // por debajo de 1280 y en mobile: solo la foto
+  const menu = page.getByRole('menu', { name: 'Tu cuenta' })
+  if (esDesktop(page)) {
+    const chip = cabecera(page).locator('[data-cuenta-navbar] > button')
+    await expect(chip).toHaveAttribute('aria-label', 'Tu cuenta: Mariana · Carpa 133')
+    const texto = cabecera(page).locator('[data-texto-chip]')
+    if (page.viewportSize().width >= 1280) await expect(texto).toHaveText('Mariana · Carpa 133')
+    else await expect(texto).toBeHidden() // por debajo de 1280: solo la foto
+  } else {
+    await expect(cabecera(page).locator('[data-cuenta-navbar], [data-ingresar-navbar]')).toHaveCount(0)
+  }
   await expect(cabecera(page).locator('[data-punto-pendiente]')).toHaveCount(0)
   await capturarNavbar(page, 'confirmado')
 
-  await chip.click()
-  const menu = page.getByRole('menu', { name: 'Tu cuenta' })
+  if (esDesktop(page)) await cabecera(page).locator('[data-cuenta-navbar] > button').click()
+  else await zonaCuenta(page)
   await expect(menu).toBeVisible()
   await expect(menu.getByText('Mariana Gómez')).toBeVisible()
   await expect(menu.getByRole('menuitem', { name: 'Mi cuenta' })).toHaveAttribute('href', '/mi-cuenta')
@@ -94,32 +111,47 @@ test('confirmado con unidad hoy: chip "Mariana · Carpa 133" y menú', async ({ 
   await page.waitForTimeout(500) // fin de la animación de entrada
   await page.screenshot({ path: `test-results/navbar-menu-${test.info().project.name}.png` })
 
-  await page.keyboard.press('Escape')
-  await expect(menu).toHaveCount(0)
-  await chip.click()
+  if (esDesktop(page)) {
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+    await cabecera(page).locator('[data-cuenta-navbar] > button').click()
+  }
   await menu.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
-  await expect(cabecera(page).locator('[data-ingresar-navbar]')).toBeVisible()
+  // En mobile, "Cerrar sesión" también cierra el burger.
+  if (!esDesktop(page)) await expect(menuBurger(page)).toHaveCount(0)
+  await expect((await zonaCuenta(page)).locator('[data-ingresar-navbar]')).toBeVisible()
 })
 
 test('confirmado sin unidad hoy: solo el nombre', async ({ page }) => {
   await prepararPagina(page, { cuenta: sinUnidadHoy })
   await page.goto('/')
-  await expect(cabecera(page).locator('[data-cuenta-navbar] > button')).toHaveAttribute('aria-label', 'Tu cuenta: Mariana')
+  if (esDesktop(page)) {
+    await expect(cabecera(page).locator('[data-cuenta-navbar] > button')).toHaveAttribute('aria-label', 'Tu cuenta: Mariana')
+  } else {
+    const menu = (await zonaCuenta(page)).getByRole('menu', { name: 'Tu cuenta' })
+    await expect(menu.getByText('Mariana Gómez')).toBeVisible()
+    await expect(menu.getByText(/carpa|sombrilla/i)).toHaveCount(0)
+  }
 })
 
 test('pendiente: nombre de Google, punto de aviso y "se confirma en recepción"', async ({ page }) => {
   await prepararPagina(page, { cuenta: CUENTAS.pendiente, nombreGoogle: 'Lucía Pérez' })
   await page.goto('/')
-  const chip = cabecera(page).locator('[data-cuenta-navbar] > button')
-  await expect(chip).toHaveAttribute('aria-label', 'Tu cuenta: Lucía (Tu cuenta se confirma en recepción)')
+  if (esDesktop(page)) {
+    await expect(cabecera(page).locator('[data-cuenta-navbar] > button')).toHaveAttribute('aria-label', 'Tu cuenta: Lucía (Tu cuenta se confirma en recepción)')
+  }
+  // Mobile: el punto de aviso va sobre el burger.
   await expect(cabecera(page).locator('[data-punto-pendiente]')).toBeVisible()
   await capturarNavbar(page, 'pendiente')
-  await chip.click()
-  await expect(page.getByRole('menu', { name: 'Tu cuenta' }).getByText('Tu cuenta se confirma en recepción')).toBeVisible()
+  if (esDesktop(page)) await cabecera(page).locator('[data-cuenta-navbar] > button').click()
+  else await zonaCuenta(page)
+  const menu = page.getByRole('menu', { name: 'Tu cuenta' })
+  await expect(menu.getByText('Tu cuenta se confirma en recepción')).toBeVisible()
+  if (!esDesktop(page)) await expect(menu.getByText('Lucía Pérez')).toBeVisible()
 })
 
 // Los elementos del header visible, en el orden en que se ven: logo, links de
-// la navegación (desktop), RESERVÁ, cuenta y burger (mobile).
+// la navegación (desktop), RESERVÁ, cuenta (desktop) y burger (mobile).
 async function cajasHeader(page) {
   return page.evaluate(() => {
     const h = [...document.querySelectorAll('header')].find((e) => getComputedStyle(e).display !== 'none')
@@ -137,7 +169,7 @@ async function verificarSinSuperposicion(page, etiqueta) {
   const ancho = page.viewportSize().width
   const cajas = await cajasHeader(page)
   expect(cajas.map((c) => c.nombre).filter((n) => !n.startsWith('nav ')), etiqueta).toEqual(
-    ancho >= 768 ? ['logo', 'reservá', 'cuenta'] : ['logo', 'reservá', 'cuenta', 'burger'],
+    ancho >= 768 ? ['logo', 'reservá', 'cuenta'] : ['logo', 'reservá', 'burger'],
   )
   for (const c of cajas) {
     expect(c.width, `${etiqueta}: ${c.nombre} visible`).toBeGreaterThan(0)
@@ -159,13 +191,20 @@ const ESTADOS = [
   { nombre: 'pendiente', cuenta: CUENTAS.pendiente, nombreGoogle: 'Lucía Pérez' },
 ]
 
+// Desktop: espera a que la cuenta esté en el header. Mobile: la cuenta va en
+// el burger, así que espera RESERVÁ y que la cuenta NO esté en el header.
 async function esperarCuenta(page) {
-  await expect(
-    cabecera(page).locator('[data-grupo-derecha] [data-ingresar-navbar], [data-grupo-derecha] [data-cuenta-navbar]'),
-  ).toBeVisible()
+  if (esDesktop(page)) {
+    await expect(
+      cabecera(page).locator('[data-grupo-derecha] [data-ingresar-navbar], [data-grupo-derecha] [data-cuenta-navbar]'),
+    ).toBeVisible()
+  } else {
+    await expect(cabecera(page).locator('[data-reserva-navbar]')).toBeVisible()
+    await expect(cabecera(page).locator('[data-ingresar-navbar], [data-cuenta-navbar]')).toHaveCount(0)
+  }
 }
 
-test('mobile: RESERVÁ y la cuenta a la vista sin abrir el burger', async ({ page }) => {
+test('mobile: RESERVÁ a la vista y la cuenta adentro del burger', async ({ page }) => {
   test.skip(esDesktop(page), 'solo mobile')
   // prepararPagina se puede repetir: la última ruta y el último init script
   // registrados son los que valen, y cada goto arranca la app de cero.
@@ -177,26 +216,41 @@ test('mobile: RESERVÁ y la cuenta a la vista sin abrir el burger', async ({ pag
     await expect(burger).toHaveAttribute('aria-expanded', 'false')
     await expect(header.locator('[data-reserva-navbar]'), estado.nombre).toBeVisible()
     await esperarCuenta(page)
-    const cuenta = header.locator('[data-grupo-derecha] [data-ingresar-navbar], [data-grupo-derecha] [data-cuenta-navbar] > button')
-    const caja = await cuenta.boundingBox()
-    expect(caja.width, `${estado.nombre}: cuenta 44×44`).toBeGreaterThanOrEqual(44)
-    expect(caja.height, `${estado.nombre}: cuenta 44×44`).toBeGreaterThanOrEqual(44)
     for (const y of [0, 1400]) {
       await page.evaluate((yy) => window.scrollTo(0, yy), y)
       await page.waitForTimeout(900)
       await verificarSinSuperposicion(page, `${estado.nombre}, scroll ${y}`)
     }
+    // Adentro del burger: "Ingresar" o el bloque de la cuenta, con filas
+    // táctiles de al menos 44 px de alto.
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const zona = await zonaCuenta(page)
+    const filas = estado.cuenta
+      ? zona.getByRole('menu', { name: 'Tu cuenta' }).getByRole('menuitem')
+      : zona.locator('[data-ingresar-navbar]')
+    await expect(filas.first(), estado.nombre).toBeVisible()
+    await expect(filas, estado.nombre).toHaveCount(estado.cuenta ? 3 : 1)
+    for (const caja of await filas.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+      expect(caja.height, `${estado.nombre}: fila de la cuenta ≥ 44 px`).toBeGreaterThanOrEqual(44)
+      expect(caja.right, `${estado.nombre}: fila dentro de la pantalla`).toBeLessThanOrEqual(page.viewportSize().width)
+    }
+    await burger.click()
+    await expect(menuBurger(page)).toHaveCount(0)
   }
 
-  // El menú desplegable ya no repite RESERVÁ ni WhatsApp/Contacto.
+  // El menú desplegable ya no repite RESERVÁ ni WhatsApp/Contacto. Último
+  // estado = pendiente: las 3 secciones + la cuenta (Mi cuenta, Mis reservas
+  // y Cerrar sesión).
   await page.evaluate(() => window.scrollTo(0, 0))
   await cabecera(page).getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByText('Navegación')).toBeVisible()
   await expect(page.getByText('RESERVÁ TU LUGAR')).toHaveCount(0)
-  const menuMobile = page.locator('div.fixed.inset-0', { hasText: 'Navegación' })
+  const menuMobile = menuBurger(page)
   await expect(menuMobile.getByText(/whatsapp|contacto/i)).toHaveCount(0)
   await expect(menuMobile.locator('a[href*="wa.me"]')).toHaveCount(0)
+  await expect(menuMobile.getByRole('button', { name: /^(Playa & Servicios|Salón de Eventos|Opiniones)$/ })).toHaveCount(3)
   await expect(menuMobile.getByRole('button')).toHaveCount(3) // solo las 3 secciones
+  await expect(menuMobile.getByRole('menuitem')).toHaveText(['Mi cuenta', 'Mis reservas', 'Cerrar sesión'])
   // Con el menú abierto, RESERVÁ sigue en la barra y lleva al cotizador.
   await cabecera(page).locator('[data-reserva-navbar]').click()
   await expect(page.getByText('Navegación')).toHaveCount(0)

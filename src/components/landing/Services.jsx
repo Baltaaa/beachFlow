@@ -179,22 +179,22 @@ function DesktopModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
 
   return (
     <div
-      className="hidden md:flex fixed inset-0 z-[9999] items-center justify-center p-6 bg-neutral-950/85 backdrop-blur-md animate-premium-fade overflow-y-auto"
+      className="hidden md:flex fixed inset-0 z-[9999] items-center justify-center p-6 bg-ink-950/85 backdrop-blur-md animate-premium-fade overflow-y-auto"
       onClick={close}
     >
       <div
-        className="relative w-full max-w-[1200px] 2xl:max-w-[1400px] bg-white rounded-3xl overflow-hidden flex shadow-[0_30px_80px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.06)] animate-premium-slide max-h-[90vh] my-auto"
+        className="relative w-full max-w-[1200px] 2xl:max-w-[1400px] bg-surface rounded-3xl overflow-hidden flex shadow-[0_30px_80px_rgba(11,17,22,0.5),0_0_0_1px_rgba(255,255,255,0.06)] animate-premium-slide max-h-[90vh] my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={close}
-          className="absolute top-4 right-4 z-30 p-2.5 bg-neutral-950/80 hover:bg-gold hover:text-prius-black text-white rounded-full border border-white/15 transition-all duration-200 cursor-pointer"
+          className="absolute top-4 right-4 z-30 p-2.5 bg-ink-950/80 hover:bg-gold hover:text-ink-950 text-white rounded-full border border-white/15 transition-all duration-200 cursor-pointer"
           aria-label="Cerrar"
         >
           <X size={20} />
         </button>
 
-        <div className="w-[65%] bg-neutral-900 relative h-[65vh] md:h-[70vh] 2xl:h-[75vh] flex items-center justify-center p-8 shrink-0">
+        <div className="w-[65%] bg-ink-900 relative h-[65vh] md:h-[70vh] 2xl:h-[75vh] flex items-center justify-center p-8 shrink-0">
           <div
             className="absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-300"
             style={{ opacity: loaded ? 0 : 1 }}
@@ -214,19 +214,19 @@ function DesktopModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
           <button
             onClick={prev}
             aria-label="Anterior"
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2.5 bg-neutral-950/70 hover:bg-gold hover:text-prius-black text-white rounded-full border border-white/15 transition-all duration-200 cursor-pointer"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2.5 bg-ink-950/70 hover:bg-gold hover:text-ink-950 text-white rounded-full border border-white/15 transition-all duration-200 cursor-pointer"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             onClick={next}
             aria-label="Siguiente"
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2.5 bg-neutral-950/70 hover:bg-gold hover:text-prius-black text-white rounded-full border border-white/15 transition-all duration-200 cursor-pointer"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2.5 bg-ink-950/70 hover:bg-gold hover:text-ink-950 text-white rounded-full border border-white/15 transition-all duration-200 cursor-pointer"
           >
             <ChevronRight size={18} />
           </button>
 
-          <span className="absolute bottom-4 left-4 bg-neutral-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-sm text-[10px] 2xl:text-xs uppercase tracking-wider text-gold font-display border border-gold/30">
+          <span className="absolute bottom-4 left-4 bg-ink-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] 2xl:text-xs font-bold uppercase tracking-[0.09em] text-gold-text border border-gold/30">
             {sector.label}
           </span>
 
@@ -241,22 +241,22 @@ function DesktopModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
                   width: i === imageIdx ? 18 : 6,
                   height: 6,
                   borderRadius: 999,
-                  background: i === imageIdx ? '#F2CA50' : 'rgba(255,255,255,0.4)',
+                  background: i === imageIdx ? 'var(--gold-500)' : 'rgba(255,255,255,0.4)',
                 }}
               />
             ))}
           </div>
         </div>
 
-        <div className="w-[35%] p-10 flex flex-col justify-center bg-white overflow-y-auto relative border-l border-hairline">
-          <span className="text-[11px] 2xl:text-xs font-bold uppercase tracking-widest text-gold font-display block mb-3.5">
+        <div className="w-[35%] p-10 flex flex-col justify-center bg-surface overflow-y-auto relative border-l border-line">
+          <span className="kicker flex text-gold-ink 2xl:text-xs mb-3.5">
             Experiencia Prius &middot; {imageIdx + 1} / {sector.images.length}
           </span>
-          <h3 className="text-2xl 2xl:text-[28px] font-bold uppercase tracking-tight text-prius-black font-display leading-tight mb-4">
+          <h3 className="text-2xl 2xl:text-[28px] font-semibold uppercase tracking-[-0.03em] text-heading font-display leading-tight mb-4">
             {image.title}
           </h3>
           <div className="h-[2px] bg-gold/40 w-16 mb-5" />
-          <p className="text-sm 2xl:text-base text-prius-black/70 leading-relaxed font-light">
+          <p className="text-sm 2xl:text-base text-body leading-relaxed">
             {image.desc}
           </p>
         </div>
@@ -283,11 +283,11 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
   }
 
   return (
-    <div className="flex md:hidden fixed inset-0 z-[9999] bg-neutral-950/95 backdrop-blur-md flex-col animate-premium-fade">
+    <div className="flex md:hidden fixed inset-0 z-[9999] bg-ink-950/95 backdrop-blur-md flex-col animate-premium-fade">
       <div
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
-        className="relative w-full flex-1 min-h-0 bg-neutral-900 flex items-center justify-center p-4"
+        className="relative w-full flex-1 min-h-0 bg-ink-900 flex items-center justify-center p-4"
       >
         <div
           className="absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-300"
@@ -308,21 +308,21 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
         <button
           onClick={close}
           aria-label="Cerrar"
-          className="absolute top-4 right-4 p-2.5 bg-neutral-950/80 text-white rounded-full border border-white/15 cursor-pointer"
+          className="absolute top-4 right-4 p-2.5 bg-ink-950/80 text-white rounded-full border border-white/15 cursor-pointer"
         >
           <X size={18} />
         </button>
         <button
           onClick={prev}
           aria-label="Anterior"
-          className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 bg-neutral-950/70 text-white rounded-full border border-white/15 cursor-pointer"
+          className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 bg-ink-950/70 text-white rounded-full border border-white/15 cursor-pointer"
         >
           <ChevronLeft size={16} />
         </button>
         <button
           onClick={next}
           aria-label="Siguiente"
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 bg-neutral-950/70 text-white rounded-full border border-white/15 cursor-pointer"
+          className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 bg-ink-950/70 text-white rounded-full border border-white/15 cursor-pointer"
         >
           <ChevronRight size={16} />
         </button>
@@ -335,7 +335,7 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
                 width: i === imageIdx ? 16 : 5,
                 height: 5,
                 borderRadius: 999,
-                background: i === imageIdx ? '#F2CA50' : 'rgba(255,255,255,0.4)',
+                background: i === imageIdx ? 'var(--gold-500)' : 'rgba(255,255,255,0.4)',
                 transition: 'all .25s',
               }}
             />
@@ -343,15 +343,15 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
         </div>
       </div>
 
-      <div className="shrink-0 max-h-[40vh] bg-white rounded-t-3xl -mt-4 p-6 flex flex-col overflow-y-auto shadow-[0_-8px_24px_rgba(0,0,0,0.2)] animate-premium-slide">
-        <div className="w-9 h-1 rounded-full bg-hairline mx-auto mb-[18px]" />
-        <span className="text-[10px] font-bold uppercase tracking-widest text-gold font-display block mb-2.5">
+      <div className="shrink-0 max-h-[40vh] bg-surface rounded-t-3xl -mt-4 p-6 flex flex-col overflow-y-auto shadow-[0_-8px_24px_rgba(0,0,0,0.2)] animate-premium-slide">
+        <div className="w-9 h-1 rounded-full bg-line mx-auto mb-[18px]" />
+        <span className="kicker flex text-gold-ink mb-2.5">
           {sector.label} &middot; {imageIdx + 1} / {sector.images.length}
         </span>
-        <h3 className="text-lg font-bold uppercase tracking-tight text-prius-black font-display leading-tight mb-2.5">
+        <h3 className="text-lg font-semibold uppercase tracking-[-0.02em] text-heading font-display leading-tight mb-2.5">
           {image.title}
         </h3>
-        <p className="text-[13px] text-prius-black/70 leading-relaxed font-light">
+        <p className="text-[13px] text-body leading-relaxed">
           {image.desc}
         </p>
       </div>
@@ -388,13 +388,13 @@ export default function Services() {
   }, [selectedIdx])
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-center py-16 md:py-24 2xl:py-32 px-margin-mobile md:px-8 bg-prius-background border-t border-hairline" id="servicios">
+    <section className="relative min-h-screen flex flex-col justify-center py-16 md:py-24 2xl:py-32 px-margin-mobile md:px-8 bg-canvas border-t border-line" id="servicios">
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: `
-      radial-gradient(ellipse 80% 50% at 90% 0%, rgba(242,202,80,0.5), transparent 90%),
-      radial-gradient(ellipse 100% 60% at 50% 100%, rgba(242,202,80,0.35), transparent 80%)
+      radial-gradient(ellipse 80% 50% at 90% 0%, rgba(247,201,67,0.5), transparent 90%),
+      radial-gradient(ellipse 100% 60% at 50% 100%, rgba(247,201,67,0.35), transparent 80%)
     `
         }}
       />
@@ -403,15 +403,15 @@ export default function Services() {
 
         <div className="max-w-[1200px] mx-auto md:px-6 mb-10 2xl:mb-14 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <span className="text-[9px] md:text-[11px] 2xl:text-xs font-bold uppercase tracking-[0.3em] text-prius-black/40 block mb-1.5 font-display">
+            <span className="kicker-light flex 2xl:text-xs mb-2">
               Estilo de Vida Prius
             </span>
-            <h2 className="text-2xl md:text-4xl 2xl:text-4xl 3xl:text-6xl font-normal tracking-tight text-prius-black uppercase font-display leading-none">
-              Servicios <span className="text-gold font-bold">Exclusivos</span>
+            <h2 className="h2-section text-2xl md:text-4xl 3xl:text-6xl text-strong leading-none">
+              Servicios <span className="text-gold-on-light font-bold">Exclusivos</span>
             </h2>
           </div>
           <div className='max-w-sm'>
-            <p className="text-prius-black/70 text-xs md:text-sm 2xl:text-base leading-relaxed font-light">
+            <p className="text-body text-xs md:text-sm 2xl:text-base leading-relaxed">
               Minimalismo estructural y confort absoluto diseñado al detalle para una experiencia de playa incomparable.
             </p>
           </div>
@@ -432,7 +432,7 @@ export default function Services() {
               key={sector.id}
               onClick={() => openSector(i)}
               style={{ gridArea: SECTOR_AREA[sector.id] }}
-              className="group relative w-full h-full bg-neutral-950 rounded-2xl 2xl:rounded-3xl overflow-hidden shadow-[0_10px_25px_-8px_rgba(0,0,0,0.15)] hover:shadow-[0_20px_60px_-6px_rgba(242,202,80,0.35),0_8px_28px_-4px_rgba(242,202,80,0.25)] hover:border-gold/50 transition-all duration-500 ease-out cursor-pointer"
+              className="group card-hover relative w-full h-full bg-ink-950 rounded-[20px] 2xl:rounded-3xl overflow-hidden shadow-[0_16px_35px_#18242D0A] cursor-pointer"
             >
               <img
                 alt={sector.label}
@@ -448,32 +448,32 @@ export default function Services() {
               <div
                 className="absolute inset-0 transition-opacity duration-300"
                 style={{
-                  background: `linear-gradient(to top, rgba(10,10,10,0.97) 0%, rgba(10,10,10,0.9) 22%, rgba(10,10,10,0.62) 45%, transparent ${sector.id === 'carpas' || sector.id === 'gastronomia-eventos' ? 82 : 74}%)`,
+                  background: `linear-gradient(to top, rgba(11,17,22,0.97) 0%, rgba(11,17,22,0.9) 22%, rgba(11,17,22,0.62) 45%, transparent ${sector.id === 'carpas' || sector.id === 'gastronomia-eventos' ? 82 : 74}%)`,
                 }}
               />
 
               <button
                 onClick={(e) => { e.stopPropagation(); openSector(i) }}
-                className="absolute top-4 right-4 z-10 p-2.5 bg-neutral-950/60 backdrop-blur-md text-white hover:bg-gold hover:text-prius-black rounded-full border border-white/15 transition-all duration-200 cursor-pointer shadow-md"
+                className="absolute top-4 right-4 z-10 p-2.5 bg-ink-950/60 backdrop-blur-md text-white hover:bg-gold hover:text-ink-950 rounded-full border border-white/15 transition-all duration-200 cursor-pointer shadow-md"
                 title="Ampliar vista"
               >
                 <Maximize2 size={13} />
               </button>
 
               <div className="absolute inset-x-0 bottom-0 p-7 2xl:p-8 z-10 flex flex-col justify-end">
-                <h4 className="text-lg 2xl:text-xl font-bold text-white uppercase tracking-tight font-display mb-1.5 leading-snug drop-shadow-sm">
+                <h4 className="text-lg 2xl:text-xl font-semibold text-white uppercase tracking-[-0.02em] font-display mb-1.5 leading-snug drop-shadow-sm">
                   {sector.label}
                 </h4>
-                <p className="text-xs 2xl:text-sm text-white/75 font-light leading-relaxed mb-4 drop-shadow-sm">
+                <p className="text-xs 2xl:text-sm text-on-dark leading-relaxed mb-4 drop-shadow-sm">
                   {sector.tagline}
                 </p>
 
                 <div className="pt-3 border-t border-white/15 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] 2xl:text-xs font-bold text-gold uppercase tracking-widest font-display transition-transform duration-300 group-hover:translate-x-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] 2xl:text-xs font-extrabold text-gold-text uppercase tracking-[0.09em] transition-transform duration-300 group-hover:translate-x-1">
                     <span>VER GALERÍA</span>
                     <ArrowRight size={13} />
                   </span>
-                  <span className="text-[10px] text-white/50 font-semibold">{sector.images.length} fotos</span>
+                  <span className="text-[11px] text-on-dark-muted font-semibold">{sector.images.length} fotos</span>
                 </div>
               </div>
             </div>
@@ -487,7 +487,7 @@ export default function Services() {
               key={sector.id}
               onClick={() => openSector(i)}
               style={{ height: 176 }}
-              className="relative w-full rounded-[16px] overflow-hidden bg-neutral-950 shadow-md active:scale-[0.98] transition-transform duration-150 cursor-pointer"
+              className="relative w-full rounded-[20px] overflow-hidden bg-ink-950 shadow-[0_16px_35px_#18242D0A] active:scale-[0.98] transition-transform duration-150 cursor-pointer"
             >
               <img
                 alt={sector.label}
@@ -499,28 +499,28 @@ export default function Services() {
                     : 'w-full h-full object-cover'
                 }
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
 
               <button
                 onClick={(e) => { e.stopPropagation(); openSector(i) }}
-                className="absolute top-2.5 right-2.5 z-10 p-1.5 bg-neutral-950/60 backdrop-blur-md text-white rounded-full border border-white/15"
+                className="absolute top-2.5 right-2.5 z-10 p-1.5 bg-ink-950/60 backdrop-blur-md text-white rounded-full border border-white/15"
               >
                 <Maximize2 size={11} />
               </button>
 
               <div className="absolute inset-x-0 bottom-0 p-3.5">
-                <h4 className="text-sm font-bold text-white uppercase font-display mb-1 leading-tight truncate">
+                <h4 className="text-sm font-semibold text-white uppercase tracking-[-0.01em] font-display mb-1 leading-tight truncate">
                   {sector.label}
                 </h4>
-                <p className="text-[10.5px] text-white/75 font-light leading-snug mb-2 line-clamp-2">
+                <p className="text-[11px] text-on-dark leading-snug mb-2 line-clamp-2">
                   {sector.tagline}
                 </p>
                 <div className="flex items-center justify-between pt-2 border-t border-white/15">
-                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-gold uppercase tracking-widest font-display">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-gold-text uppercase tracking-[0.09em]">
                     <span>VER GALERÍA</span>
                     <ArrowRight size={10} />
                   </span>
-                  <span className="text-[8.5px] text-white/50 font-semibold">{sector.images.length} fotos</span>
+                  <span className="text-[11px] text-on-dark-muted font-semibold">{sector.images.length} fotos</span>
                 </div>
               </div>
             </div>
@@ -541,7 +541,7 @@ export default function Services() {
               key={sector.id}
               onClick={() => openSector(i)}
               style={{ gridArea: SECTOR_AREA[sector.id] }}
-              className="relative w-full h-full rounded-[20px] overflow-hidden bg-neutral-950 shadow-md active:scale-[0.98] transition-transform duration-150 cursor-pointer"
+              className="relative w-full h-full rounded-[20px] overflow-hidden bg-ink-950 shadow-[0_16px_35px_#18242D0A] active:scale-[0.98] transition-transform duration-150 cursor-pointer"
             >
               <img
                 alt={sector.label}
@@ -553,28 +553,28 @@ export default function Services() {
                     : 'w-full h-full object-cover'
                 }
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/35 to-transparent" />
 
               <button
                 onClick={(e) => { e.stopPropagation(); openSector(i) }}
-                className="absolute top-3.5 right-3.5 p-2 bg-neutral-950/60 backdrop-blur-md text-white rounded-full border border-white/15"
+                className="absolute top-3.5 right-3.5 p-2 bg-ink-950/60 backdrop-blur-md text-white rounded-full border border-white/15"
               >
                 <Maximize2 size={12} />
               </button>
 
               <div className="absolute inset-x-0 bottom-0 p-[18px]">
-                <h4 className="text-base font-bold text-white uppercase font-display mb-1 leading-tight">
+                <h4 className="text-base font-semibold text-white uppercase tracking-[-0.01em] font-display mb-1 leading-tight">
                   {sector.label}
                 </h4>
-                <p className="text-[11.5px] text-white/75 font-light leading-tight mb-2.5">
+                <p className="text-[11.5px] text-on-dark leading-tight mb-2.5">
                   {sector.tagline}
                 </p>
                 <div className="flex items-center justify-between pt-2.5 border-t border-white/15">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-gold uppercase tracking-widest font-display">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-gold-text uppercase tracking-[0.09em]">
                     <span>VER GALERÍA</span>
                     <ArrowRight size={11} />
                   </span>
-                  <span className="text-[9px] text-white/50 font-semibold">{sector.images.length} fotos</span>
+                  <span className="text-[11px] text-on-dark-muted font-semibold">{sector.images.length} fotos</span>
                 </div>
               </div>
             </div>

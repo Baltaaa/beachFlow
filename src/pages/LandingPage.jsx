@@ -46,7 +46,7 @@ export default function LandingPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-white font-sans text-prius-black selection:bg-gold selection:text-prius-black">
+    <div className="min-h-screen bg-canvas font-sans text-strong selection:bg-gold selection:text-ink-950">
       <Navbar />
       <main className="relative z-20 overflow-x-clip">
         {/* El Hero ya inicia animado directamente para dar feedback inmediato */}

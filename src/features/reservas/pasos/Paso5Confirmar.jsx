@@ -154,7 +154,7 @@ export default function Paso5Confirmar({ config, state, actions, obtenerToken, o
       </div>
 
       <div className="space-y-2">
-        <span className="text-[9px] font-bold uppercase tracking-wider text-prius-black/50 font-display block">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-prius-black/50 font-display block">
           Elegí cómo vas a pagar
         </span>
         {precios === null ? (
@@ -172,7 +172,7 @@ export default function Paso5Confirmar({ config, state, actions, obtenerToken, o
               <span className="text-xs font-bold text-prius-black font-display flex items-center gap-2">
                 {m.label}
                 {i === 0 && (
-                  <span className="text-[8px] bg-gold text-prius-black px-1.5 py-0.5 rounded-full font-bold uppercase">
+                  <span className="text-[11px] bg-gold text-prius-black px-1.5 py-0.5 rounded-full font-bold uppercase">
                     Mejor tarifa
                   </span>
                 )}

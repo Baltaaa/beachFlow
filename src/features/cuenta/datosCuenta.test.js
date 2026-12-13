@@ -4,11 +4,14 @@ import {
   avatarDe,
   etiquetaUnidad,
   etiquetaUnidades,
+  fechaChip,
+  iniciales,
   nombreCompleto,
   nombreCorto,
   reservaParaQR,
   reservasDeHoy,
   textoChip,
+  tituloEstadia,
   unidadDeHoy,
   unidadParaTarjeta,
   unidadesDeHoy,
@@ -120,5 +123,21 @@ describe('/mi-cuenta', () => {
   it('etiquetas', () => {
     expect(etiquetaUnidades([{ tipo: 'carpa', numero: 19 }, { tipo: 'carpa', numero: 20 }])).toBe('Carpa 19 + Carpa 20')
     expect(TIPO_ALQUILER_LABEL.temporada).toBe('Temporada')
+  })
+})
+
+describe('Mi cuenta (diseño Bolt)', () => {
+  it('iniciales: nombre y apellido, o "?" sin nada', () => {
+    expect(iniciales(null, sesion)).toBe('BB')
+    expect(iniciales({ vinculo: 'confirmado', cliente: { nombre: 'mariana', apellido: 'gómez' } }, sesion)).toBe('MG')
+    expect(iniciales(null, { user: { email: '', user_metadata: {} } })).toBe('?')
+  })
+  it('fechaChip: "13 dic, 2026"', () => {
+    expect(fechaChip('2026-12-13')).toBe('13 dic, 2026')
+    expect(fechaChip('2027-01-05')).toBe('5 ene, 2027')
+  })
+  it('tituloEstadia: unidades y fechas sin la cantidad de días', () => {
+    expect(tituloEstadia({ unidades: [{ tipo: 'carpa', numero: 107 }], desde: '2027-12-26', hasta: '2027-12-26' })).toBe('Carpa 107 · Domingo 26/12')
+    expect(tituloEstadia({ unidades: [{ tipo: 'carpa', numero: 19 }], desde: '2027-01-10', hasta: '2027-01-12' })).toBe('Carpa 19 · 10/1 al 12/1')
   })
 })
