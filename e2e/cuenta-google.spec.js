@@ -69,9 +69,12 @@ test('el flow sobrevive a una recarga completa con ?reserva=continuar', async ({
   await page.goto('/?reserva=continuar')
 
   await expect(page.getByText('PASO 5 DE 6')).toBeVisible({ timeout: 10000 })
-  await expect(page.getByText('Carpa 19')).toBeVisible()
-  await expect(page.getByText('Mariana Gómez')).toBeVisible()
-  await expect(page.getByText('4', { exact: true })).toBeVisible()
+  // Dentro del overlay: el chip del navbar (detrás, "Mariana · Carpa 19")
+  // también nombra la unidad y hacía ambiguo el locator.
+  const panel = page.locator('[data-panel-reserva]')
+  await expect(panel.getByText('Carpa 19', { exact: true })).toBeVisible()
+  await expect(panel.getByText('Mariana Gómez')).toBeVisible()
+  await expect(panel.getByText('4', { exact: true })).toBeVisible()
 
   // El parámetro se limpia de la URL para que un refresh no reabra el flujo.
   await expect.poll(() => new URL(page.url()).searchParams.get('reserva')).toBeNull()
