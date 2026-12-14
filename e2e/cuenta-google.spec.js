@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test'
-import { CLAVE_AUTH, CLAVE_FLOW, CUENTAS, UNIDAD, prepararPagina } from './soporte'
+import { CUENTAS, prepararPagina } from './soporte'
 
-// Fase 5B — login con Google en el Paso 4. Helpers compartidos (sesión
-// simulada, flow guardado, mocks) en ./soporte.js.
+// Login con Google en "Tus datos" de /reservar/confirmar (antes, el Paso 4).
+// Sesión simulada y llamadas interceptadas (soporte.js): nunca un login real.
+
+const confirmar = (page) => page.locator('[data-confirmar-reserva]')
+const tusDatos = (page) => page.locator('[data-tus-datos]')
 
 for (const [nombre, cuenta] of [
   ['sin-sesion', null],
@@ -10,20 +13,19 @@ for (const [nombre, cuenta] of [
   ['ninguno', CUENTAS.ninguno],
   ['pendiente', CUENTAS.pendiente],
 ]) {
-  test(`Paso 4 — estado ${nombre}`, async ({ page }, testInfo) => {
+  test(`Tus datos — estado ${nombre}`, async ({ page }, testInfo) => {
     await prepararPagina(page, { cuenta })
-    await page.goto('/?reserva=continuar')
-
-    await expect(page.getByText('PASO 4 DE 6')).toBeVisible({ timeout: 10000 })
+    await page.goto('/reservar/confirmar?reserva=continuar')
+    await expect(tusDatos(page)).toBeVisible({ timeout: 10000 })
 
     if (nombre === 'sin-sesion') {
       await expect(page.getByRole('button', { name: /Continuar con Google/i })).toBeVisible()
-      await expect(
-        page.getByText('Para reservar y pagar necesitamos identificarte', { exact: false }),
-      ).toBeVisible()
+      await expect(page.getByText('Para reservar y pagar necesitamos identificarte', { exact: false })).toBeVisible()
       await expect(page.getByText('Usamos tu nombre y email de Google', { exact: false })).toBeVisible()
-      // Sin sesión no se ve ningún campo de datos.
-      await expect(page.locator('input:not([type="hidden"])')).toHaveCount(0)
+      // Sin sesión no hay ningún campo de datos y no se puede confirmar.
+      await expect(tusDatos(page).locator('input')).toHaveCount(0)
+      await page.locator('.rv-condiciones input[type="checkbox"]').check()
+      await expect(confirmar(page)).toBeDisabled()
     }
 
     if (nombre === 'confirmado') {
@@ -32,56 +34,44 @@ for (const [nombre, cuenta] of [
       await expect(page.getByText('Conectado como cliente@example.com')).toBeVisible()
       await expect(page.getByRole('link', { name: /Algún dato está mal/i })).toBeVisible()
       // La web nunca edita los datos de un cliente existente.
-      // (se excluye el input oculto que monta Turnstile)
-      await expect(page.locator('input:not([disabled]):not([type="hidden"])')).toHaveCount(0)
+      await expect(tusDatos(page).locator('input')).toHaveCount(0)
     }
 
     if (nombre === 'ninguno') {
-      // Nombre y apellido precargados desde Google.
-      await expect(page.locator('input[type="text"]').first()).toHaveValue('Lucas')
-      await expect(page.locator('input[type="text"]').nth(1)).toHaveValue('Fernández')
-      // El email de Google se muestra pero no se edita.
-      const email = page.locator('input[type="email"]')
+      await expect(tusDatos(page).locator('input[type="text"]').first()).toHaveValue('Lucas')
+      await expect(tusDatos(page).locator('input[type="text"]').nth(1)).toHaveValue('Fernández')
+      const email = tusDatos(page).locator('input[type="email"]')
       await expect(email).toHaveValue('nuevo@example.com')
       await expect(email).toBeDisabled()
+      // Sin completar los datos no se confirma.
+      await page.locator('.rv-condiciones input[type="checkbox"]').check()
+      await expect(confirmar(page)).toBeDisabled()
     }
 
     if (nombre === 'pendiente') {
       await expect(page.getByText('Encontramos un registro con esos datos', { exact: false })).toBeVisible()
       await expect(page.getByText('Conectado como pendiente@example.com')).toBeVisible()
-      await expect(page.locator('input:not([type="hidden"])')).toHaveCount(0)
+      await expect(tusDatos(page).locator('input')).toHaveCount(0)
     }
 
-    // Siempre: la opción de cambiar de cuenta cuando hay sesión.
     if (cuenta) await expect(page.getByRole('button', { name: /Cambiar cuenta/i })).toBeVisible()
-
-    await page.screenshot({
-      path: `test-results/paso4-${nombre}-${testInfo.project.name}.png`,
-      fullPage: false,
-    })
+    await page.screenshot({ path: `test-results/tus-datos-${nombre}-${testInfo.project.name}.png`, fullPage: true })
   })
 }
 
 test('el flow sobrevive a una recarga completa con ?reserva=continuar', async ({ page }) => {
-  // Restaurado en el Paso 5: es el único que muestra fechas, personas, unidad
-  // y contacto juntos, así que sirve de prueba de que no se perdió nada.
-  await prepararPagina(page, { cuenta: CUENTAS.confirmado, paso: 5 })
-  await page.goto('/?reserva=continuar')
-
-  await expect(page.getByText('PASO 5 DE 6')).toBeVisible({ timeout: 10000 })
-  // Dentro del overlay: el chip del navbar (detrás, "Mariana · Carpa 19")
-  // también nombra la unidad y hacía ambiguo el locator.
-  const panel = page.locator('[data-panel-reserva]')
-  await expect(panel.getByText('Carpa 19', { exact: true })).toBeVisible()
-  await expect(panel.getByText('Mariana Gómez')).toBeVisible()
-  await expect(panel.getByText('4', { exact: true })).toBeVisible()
-
-  // El parámetro se limpia de la URL para que un refresh no reabra el flujo.
+  await prepararPagina(page, { cuenta: CUENTAS.confirmado })
+  await page.goto('/reservar/confirmar?reserva=continuar')
+  const resumen = page.locator('[data-resumen-reserva]')
+  await expect(resumen.getByText('Carpa 19', { exact: true })).toBeVisible({ timeout: 10000 })
+  await expect(resumen.getByText('4', { exact: true })).toBeVisible()
+  await expect(page.getByText('Mariana Gómez')).toBeVisible()
+  await page.reload()
+  await expect(resumen.getByText('Carpa 19', { exact: true })).toBeVisible({ timeout: 10000 })
   await expect.poll(() => new URL(page.url()).searchParams.get('reserva')).toBeNull()
 })
 
-// Bug de la prueba real: Google/Supabase vuelven con el error en la query y
-// en el fragmento, y el Paso 4 quedaba mudo con la URL sucia.
+// Google/Supabase vuelven con el error en la query y en el fragmento.
 for (const { nombre, error, codigo, descripcion, mensaje } of [
   {
     nombre: 'signup_disabled',
@@ -105,35 +95,29 @@ for (const { nombre, error, codigo, descripcion, mensaje } of [
     mensaje: 'No pudimos iniciar sesión con Google. Probá de nuevo.',
   },
 ]) {
-  test(`vuelta de Google con error ${nombre}: aviso en el Paso 4 y URL limpia`, async ({ page }) => {
+  test(`vuelta de Google con error ${nombre}: aviso en Tus datos y URL limpia`, async ({ page }) => {
     await prepararPagina(page, { cuenta: null })
     const params = new URLSearchParams({ error, error_description: descripcion })
     if (codigo) params.set('error_code', codigo)
-    await page.goto(`/?reserva=continuar&${params}#${params}`)
+    await page.goto(`/reservar/confirmar?reserva=continuar&${params}#${params}`)
 
-    // El flow guardado se restaura en el Paso 4 con el mensaje a la vista.
-    await expect(page.getByText('PASO 4 DE 6')).toBeVisible({ timeout: 10000 })
-    await expect(page.getByText(mensaje, { exact: true })).toBeVisible()
+    await expect(page.getByText(mensaje, { exact: true })).toBeVisible({ timeout: 10000 })
     await expect(page.getByRole('button', { name: /Continuar con Google/i })).toBeVisible()
-
-    // Ni query ni fragmento: un refresh no repite el error ni reabre el flujo.
     await expect.poll(() => new URL(page.url()).search).toBe('')
     await expect.poll(() => new URL(page.url()).hash).toBe('')
 
-    // El flow restaurado sigue entero: volver lleva al plano con la unidad.
-    await page.getByRole('button', { name: 'Volver', exact: true }).click()
-    await expect(page.getByText('PASO 3 DE 6')).toBeVisible()
+    // El flow sigue entero: "Cambiar" vuelve al plano con la unidad elegida.
+    await page.locator('[data-cambiar-lugar]').click()
+    await expect(page).toHaveURL(/\/reservar\/lugar$/)
+    await expect(page.locator('[data-cuerpo-marco] [data-celda="carpa-19"]')).toHaveAttribute('data-estado', 'elegida')
   })
 }
 
-// Bug de la prueba real con la cuenta B: alta con el teléfono de otro cliente,
-// "Cargando…" y de vuelta al mismo form, en bucle. La respuesta de
-// completar_cuenta() es la cuenta nueva: se usa directo, sin volver a pedir
-// mi_cuenta() ni redibujar el form en silencio.
+// Alta: la respuesta de completar_cuenta() es la cuenta nueva. Se usa directo,
+// sin volver a pedir mi_cuenta() ni redibujar el form en silencio.
 async function prepararAlta(page, respuestaCompletar) {
   await prepararPagina(page, { cuenta: CUENTAS.ninguno })
   const llamadas = { miCuenta: 0, completar: [], leads: [] }
-  // Las rutas registradas después tienen prioridad sobre las de prepararPagina.
   await page.route('**/rest/v1/rpc/mi_cuenta', (route) => {
     llamadas.miCuenta += 1
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(CUENTAS.ninguno) })
@@ -151,54 +135,43 @@ async function prepararAlta(page, respuestaCompletar) {
     if (/Turnstile has not been loaded/i.test(m.text())) avisosTurnstile.push(m.text())
   })
 
-  await page.goto('/?reserva=continuar')
-  await expect(page.getByText('PASO 4 DE 6')).toBeVisible({ timeout: 10000 })
-  await expect(page.locator('input[type="text"]').first()).toHaveValue('Lucas')
-
-  // Los datos de la prueba real: el teléfono es el del cliente A.
-  await page.locator('input[type="tel"]').fill('+5492235000001')
-  await page.locator('input[inputmode="numeric"]').fill('44123457')
+  await page.goto('/reservar/confirmar?reserva=continuar')
+  await expect(tusDatos(page).locator('input[type="text"]').first()).toHaveValue('Lucas', { timeout: 10000 })
+  await tusDatos(page).locator('input[type="tel"]').fill('+5492235000001')
+  await tusDatos(page).locator('input[inputmode="numeric"]').fill('44123457')
   return { llamadas, avisosTurnstile }
 }
 
-const continuar = (page) => page.getByRole('button', { name: 'Continuar', exact: true })
+const guardar = (page) => page.getByRole('button', { name: 'Guardar mis datos' })
 
-test('alta → pendiente: mensaje de pendiente y sigue al Paso 5', async ({ page }) => {
+test('alta → pendiente: aviso de pendiente, lead y reserva con token de Turnstile', async ({ page }) => {
   const { llamadas, avisosTurnstile } = await prepararAlta(page, CUENTAS.pendiente)
-  await continuar(page).click()
+  await guardar(page).click()
 
   await expect(page.getByText('Encontramos un registro con esos datos', { exact: false })).toBeVisible()
-  await expect(page.locator('input:not([type="hidden"])')).toHaveCount(0)
-  expect(llamadas.completar).toHaveLength(1)
-  expect(llamadas.completar[0]).toEqual({
-    p: { nombre: 'Lucas', apellido: 'Fernández', telefono_e164: '+5492235000001', dni: '44123457' },
-  })
+  await expect(tusDatos(page).locator('input')).toHaveCount(0)
+  expect(llamadas.completar).toEqual([
+    { p: { nombre: 'Lucas', apellido: 'Fernández', telefono_e164: '+5492235000001', dni: '44123457' } },
+  ])
 
-  await continuar(page).click()
-  await expect(page.getByText('PASO 5 DE 6')).toBeVisible()
-
-  // Turnstile: el lead salió con un token (el widget estaba montado) y nunca
-  // se le pidió nada a un widget sin cargar.
   await expect.poll(() => llamadas.leads.length, { timeout: 20000 }).toBeGreaterThan(0)
   expect(llamadas.leads[0].turnstile_token).toBeTruthy()
+  expect(llamadas.leads[0].motivo).toBe('form_abandonado')
 
-  // Y crear-reserva-publica también sale con token: el widget se reseteó
-  // después del lead y se volvió a ejecutar. (La clave de prueba de
-  // Cloudflare devuelve siempre el mismo token dummy: no se compara.)
   const reservas = []
   await page.route('**/functions/v1/crear-reserva-publica', (route) => {
     reservas.push(route.request().postDataJSON())
-    return route.fulfill({
-      status: 429,
-      contentType: 'application/json',
-      body: JSON.stringify({ ok: false, error: 'rate_limited' }),
-    })
+    return route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'rate_limited' }) })
   })
-  await page.locator('input[type="checkbox"]').check()
-  await page.getByRole('button', { name: /Confirmar Reserva/i }).click()
+  await page.locator('.rv-condiciones input[type="checkbox"]').check()
+  await confirmar(page).click()
   await expect(page.getByText('Probá de nuevo en unos minutos.')).toBeVisible({ timeout: 20000 })
   expect(reservas).toHaveLength(1)
   expect(reservas[0].turnstile_token).toBeTruthy()
+  // El cliente nunca manda precios; el email lo toma el servidor del JWT.
+  expect(reservas[0]).not.toHaveProperty('total')
+  expect(reservas[0].cliente.email).toBeNull()
+  expect(reservas[0].unidad_ids).toEqual(['11111111-1111-4111-8111-111111111111'])
   expect(avisosTurnstile).toEqual([])
 })
 
@@ -210,28 +183,18 @@ test('alta → respuesta de completar_cuenta usada directo, sin volver al form',
     unidades_vigentes: [],
   })
   const miCuentaAntes = llamadas.miCuenta
-  await continuar(page).click()
-
+  await guardar(page).click()
   await expect(page.getByText('Hola, Lucas')).toBeVisible()
-  await expect(page.getByText('Completá tus datos')).toHaveCount(0)
-  await expect(page.getByText('Cargando…')).toHaveCount(0)
-  // No se volvió a pedir mi_cuenta(): la caché se reemplazó con la respuesta.
+  await expect(page.getByText('Completá tus datos', { exact: true })).toHaveCount(0)
   expect(llamadas.miCuenta).toBe(miCuentaAntes)
-
-  await continuar(page).click()
-  await expect(page.getByText('PASO 5 DE 6')).toBeVisible()
 })
 
 test('alta → completar_cuenta sigue en "ninguno" (conflicto): avisa, no vuelve en silencio', async ({ page }) => {
   await prepararAlta(page, CUENTAS.ninguno)
-  await continuar(page).click()
-
-  await expect(
-    page.getByText('No pudimos vincular tu cuenta con esos datos. Escribinos por WhatsApp y te ayudamos.'),
-  ).toBeVisible()
-  // Lo cargado sigue ahí.
-  await expect(page.locator('input[type="tel"]')).toHaveValue('+5492235000001')
-  await expect(continuar(page)).toBeEnabled()
+  await guardar(page).click()
+  await expect(page.getByText('No pudimos vincular tu cuenta con esos datos. Escribinos por WhatsApp y te ayudamos.')).toBeVisible()
+  await expect(tusDatos(page).locator('input[type="tel"]')).toHaveValue('+5492235000001')
+  await expect(guardar(page)).toBeEnabled()
 })
 
 for (const { error, respuesta, texto } of [
@@ -247,11 +210,7 @@ for (const { error, respuesta, texto } of [
   },
   {
     error: 'cuenta_personal',
-    respuesta: {
-      ok: false,
-      error: 'cuenta_personal',
-      mensaje: 'Esta cuenta es del personal del balneario: no se vincula como cliente.',
-    },
+    respuesta: { ok: false, error: 'cuenta_personal', mensaje: 'Esta cuenta es del personal del balneario: no se vincula como cliente.' },
     texto: 'Esta cuenta es del personal del balneario: no se vincula como cliente.',
   },
   {
@@ -262,12 +221,50 @@ for (const { error, respuesta, texto } of [
 ]) {
   test(`alta → ok:false ${error}: muestra el error y no vuelve en silencio`, async ({ page }) => {
     await prepararAlta(page, respuesta)
-    await continuar(page).click()
-
+    await guardar(page).click()
     await expect(page.getByText(texto, { exact: true })).toBeVisible()
     if (error === 'datos_invalidos') await expect(page.getByText('El teléfono no es válido')).toBeVisible()
-    await expect(page.getByText('Completá tus datos')).toBeVisible()
-    await expect(page.locator('input[type="tel"]')).toHaveValue('+5492235000001')
-    await expect(continuar(page)).toBeEnabled()
+    await expect(page.getByText('Completá tus datos', { exact: true })).toBeVisible()
+    await expect(tusDatos(page).locator('input[type="tel"]')).toHaveValue('+5492235000001')
+    await expect(guardar(page)).toBeEnabled()
   })
 }
+
+// Errores de crear-reserva-publica (los mismos mapeos de api.js).
+async function confirmarCon(page, status, body) {
+  await prepararPagina(page, { cuenta: CUENTAS.confirmado })
+  await page.route('**/functions/v1/crear-reserva-publica', (route) =>
+    route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) }),
+  )
+  await page.goto('/reservar/confirmar')
+  await expect(page.getByText('Hola, Mariana')).toBeVisible({ timeout: 10000 })
+  await page.locator('.rv-condiciones input[type="checkbox"]').check()
+  await confirmar(page).click()
+}
+
+test('sesión vencida (401 login_requerido): vuelve a Tus datos con el aviso, sin perder nada', async ({ page }) => {
+  await confirmarCon(page, 401, { ok: false, error: 'login_requerido' })
+  await expect(page.locator('[data-aviso-sesion]')).toHaveText('Tu sesión venció, iniciá sesión de nuevo')
+  await expect(page).toHaveURL(/\/reservar\/confirmar$/)
+  await expect(page.locator('[data-resumen-reserva]')).toContainText('Carpa 19')
+  await expect(page.locator('.rv-condiciones input[type="checkbox"]')).toBeChecked()
+})
+
+test('límite por cuenta: su texto y la consulta', async ({ page }) => {
+  await confirmarCon(page, 200, { ok: false, error: 'limite_por_cuenta' })
+  const error = page.locator('.rv-error-confirmar')
+  await expect(error).toContainText('Ya tenés el máximo de reservas activas con tu cuenta.')
+  await error.getByRole('button', { name: 'Consultar' }).click()
+  await expect(page.locator('input[name="nombre"]')).toBeVisible()
+})
+
+test('cuenta del personal al confirmar: su texto', async ({ page }) => {
+  await confirmarCon(page, 200, { ok: false, error: 'cuenta_personal' })
+  await expect(page.locator('.rv-error-confirmar')).toContainText('Esa cuenta es del personal del balneario.')
+})
+
+test('lugar tomado al confirmar: vuelve a Lugar con el aviso', async ({ page }) => {
+  await confirmarCon(page, 200, { ok: false, error: 'unidad_no_disponible' })
+  await expect(page).toHaveURL(/\/reservar\/lugar$/)
+  await expect(page.getByText('Alguien reservó esa unidad recién.')).toBeVisible()
+})
