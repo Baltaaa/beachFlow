@@ -164,7 +164,7 @@ export default function Navbar() {
               src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
               alt="Prius Playa Grande"
               className="w-auto object-contain transition-all duration-500 ease-out"
-              style={{ height: scrolled ? 34 : 62 }}
+              style={{ height: scrolled ? 44 : 80 }}
             />
           </button>
 
@@ -219,7 +219,7 @@ export default function Navbar() {
               src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
               alt="Prius Playa Grande"
               className="w-auto object-contain transition-all duration-500 ease-out"
-              style={{ height: scrolled ? 36 : 58 }}
+              style={{ height: scrolled ? 36 : 64 }}
             />
           </button>
 
