@@ -4,8 +4,10 @@ import SelectorFechas from '../marco/SelectorFechas'
 import SelectorPersonas from '../marco/SelectorPersonas'
 import { ContextoPieMarco } from '../marco/contextoMarco'
 import '../marco/plano-claro.css'
+import { elegirPorMi } from '../elegirPorMi'
+import { LUGAR_ELEGI_POR_MI, MENSAJE_ELEGI_SIN_LUGAR, MENSAJE_SIN_VECINA } from '../mensajes'
 import { unidadesNecesarias, useReservar } from './useFlowReservar'
-import { usePlanoLugar } from './usePlanoLugar'
+import { ESCALA_COMODA, usePlanoLugar } from './usePlanoLugar'
 
 const AVISO_MS = 5000
 const ID_FUENTE = 'fuente-manrope-marco'
@@ -71,6 +73,52 @@ export default function PasoLugar() {
     actions.setPersonas(personas)
   }
 
+  // Acerca el mapa a la casilla elegida si se ve más chica que la escala
+  // cómoda (la misma del primer toque).
+  function acercarA(unidad) {
+    requestAnimationFrame(() => {
+      const mapa = mapaRef.current
+      const nodo = document.querySelector(`[data-paso-lugar] [data-cuerpo-marco] [data-celda="${unidad.tipo}-${unidad.numero}"]`)
+      if (!mapa || !nodo) return
+      const { escala, escalaMax } = mapa.estado()
+      const comoda = ESCALA_COMODA[amplia ? 'amplia' : 'compacta']
+      if (escala >= comoda - 0.01) return
+      const caja = nodo.getBoundingClientRect()
+      mapa.acercarEn(caja.left + caja.width / 2, caja.top + caja.height / 2, Math.min(escalaMax, comoda) / escala)
+    })
+  }
+
+  // "Elegí por mí" (decisión de Balta: el orden del plano): la primera libre
+  // del tipo en el orden de disponibilidad_publica y, si hacen falta dos, la
+  // vecina. Queda marcada (elegida y sugerida) y se puede cambiar tocando otra.
+  function elegirPorMiAhora() {
+    if (!plano.datosAlDia) return
+    const tipo = tipoFiltro === 'carpas' ? 'carpa' : tipoFiltro === 'sombrillas' ? 'sombrilla' : (state.tipo ?? 'carpa')
+    const r = elegirPorMi({ unidades: plano.unidades, tipo, personas: state.personas, maxUnidades: config.max_unidades_por_reserva })
+    if (r.error === 'sin_lugar') {
+      plano.setAviso(MENSAJE_ELEGI_SIN_LUGAR)
+      return
+    }
+    if (r.error === 'grupo_grande') {
+      irAConsulta('grupo_grande')
+      return
+    }
+    plano.setAviso(null)
+    if (r.error === 'sin_vecina') {
+      actions.setUnidadPrincipal(r.principal)
+      plano.setAviso(MENSAJE_SIN_VECINA)
+    } else {
+      actions.setUnidades({ principal: r.principal, sugerida: r.sugerida })
+    }
+    acercarA(r.principal)
+  }
+
+  const botonElegiPorMi = (
+    <button type="button" className="rv-elegi-por-mi" onClick={elegirPorMiAhora} disabled={!plano.datosAlDia} data-elegi-por-mi>
+      {LUGAR_ELEGI_POR_MI}
+    </button>
+  )
+
   const toastMarco = avisoMarco && (
     <div
       role="status"
@@ -119,7 +167,7 @@ export default function PasoLugar() {
         >
           {plano.plano}
         </MarcoPlanoClaro>
-        {plano.pie(null)}
+        {plano.pie(botonElegiPorMi)}
       </ContextoPieMarco.Provider>
     </div>
   )
