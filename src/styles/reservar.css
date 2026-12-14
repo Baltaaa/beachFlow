@@ -1,0 +1,174 @@
+/* /reservar (12/2026): la reserva online en 3 pasos con el lenguaje de Mi
+ * cuenta (mi-cuenta.css). Todo scopeado bajo .prius-account, igual que Mi
+ * cuenta; se importa solo desde src/pages/Reservar.jsx. Las piezas que ya
+ * existen (.tabs, .qr-card, .lower-cards article, .card-icon, .yellow-button,
+ * .detail-panel…) se reutilizan; acá van solo las que el flujo suma. */
+
+/* ---------- Hero bajo (solo en Fechas): 60% del de Mi cuenta ---------- */
+.prius-account .hero-account.hero-bajo .hero-inner { padding: 34px 0 36px; }
+.prius-account .hero-account.hero-bajo h1 { margin: 10px 0 6px; font-size: clamp(28px, 3.2vw, 40px); }
+.prius-account .hero-account.hero-bajo p { font-size: 14px; }
+
+/* ---------- Stepper (.tabs de Mi cuenta) ---------- */
+.prius-account .rv-stepper { margin: 0 auto 22px; }
+.prius-account .rv-stepper .tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; font-size: 11px; }
+.prius-account .rv-paso-numero { width: 18px; height: 18px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; color: #5c676c; background: #ebece9; font-size: 10px; }
+.prius-account .tab.active .rv-paso-numero { color: #1b2328; background: #f7c943; }
+.prius-account .rv-paso-hecho { color: #2c3940; }
+.prius-account .rv-paso-hecho:hover { background: #f4f5f2; }
+.prius-account .rv-paso-hecho .rv-paso-numero { color: #886a14; background: #fff5d7; }
+.prius-account .rv-paso-siguiente { opacity: .55; cursor: default; }
+.prius-account .rv-stepper-compacto { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 44px; margin-bottom: 8px; color: #79838a; font-size: 12px; }
+.prius-account .rv-stepper-compacto strong { min-width: 0; overflow: hidden; color: #18242d; font: 600 15px 'Space Grotesk'; white-space: nowrap; text-overflow: ellipsis; }
+.prius-account .rv-volver { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid #e7e9e5; border-radius: 50%; color: #18242d; background: #fff; }
+.prius-account .rv-de { font-weight: 700; white-space: nowrap; }
+
+/* ---------- Paso 1: Fechas ---------- */
+.prius-account .rv-card { max-width: 720px; padding: 26px; margin: 0 auto; border: 1px solid #e7e9e5; border-radius: 20px; background: #fff; box-shadow: 0 16px 35px #18242d0a; }
+.prius-account .rv-bloque + .rv-bloque { padding-top: 22px; margin-top: 24px; border-top: 1px solid #edf0ed; }
+.prius-account .rv-bloque h2, .prius-account .rv-seccion h2 { margin: 0; color: #18242d; font: 700 18px 'Space Grotesk'; }
+.prius-account .rv-bloque-titulo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.prius-account .rv-segmented .tab { font-size: 11px; }
+.prius-account .rv-ayuda { margin: 6px 0 0; color: #79838a; font-size: 12px; line-height: 1.5; }
+.prius-account .rv-calendario { display: flex; justify-content: center; margin-top: 14px; }
+.prius-account .rv-resumen-fechas { min-height: 36px; display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 6px; color: #18242d; font: 600 14px 'Space Grotesk'; }
+.prius-account .rv-flecha { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #e7e9e5; border-radius: 50%; color: #2c3940; background: #fff; }
+.prius-account .rv-flecha:hover:not(:disabled) { border-color: #f7c943; }
+.prius-account .rv-flecha:disabled { opacity: .35; cursor: default; }
+.prius-account .rv-error { margin: 8px 0 0; color: #b42318; font-size: 12px; text-align: center; }
+.prius-account .rv-personas { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.prius-account .rv-contador { display: flex; align-items: center; gap: 16px; }
+.prius-account .rv-contador button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #e7e9e5; border-radius: 50%; color: #2c3940; background: #fff; }
+.prius-account .rv-contador button:hover:not(:disabled) { border-color: #f7c943; }
+.prius-account .rv-contador button:disabled { opacity: .35; cursor: default; }
+.prius-account .rv-contador span { min-width: 28px; color: #18242d; font: 700 22px 'Space Grotesk'; text-align: center; }
+.prius-account .rv-tipos { margin-top: 14px; }
+.prius-account .rv-tipo-wrap { display: flex; flex-direction: column; }
+/* flex: 1 (no height: 100%): con el aviso de grupo grande debajo, la card
+   no se tiene que estirar encima de él. */
+.prius-account .rv-tipo { width: 100%; flex: 1; padding: 0; border: 0; border-radius: 16px; background: transparent; text-align: left; }
+.prius-account .rv-tipo article { height: 100%; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.prius-account .rv-tipo:hover:not(:disabled) article { transform: translateY(-2px); box-shadow: 0 16px 35px #18242d0a; }
+.prius-account .rv-tipo.activa article { border-color: #f7c943; background: #fffcf2; box-shadow: 0 0 0 1px #f7c943; }
+.prius-account .rv-tipo:disabled { cursor: not-allowed; }
+.prius-account .rv-tipo:disabled article { opacity: .55; }
+.prius-account .rv-tipo h3 { font-size: 14px; }
+.prius-account .rv-tipo p { font-size: 12px; }
+.prius-account .rv-tipo p strong { color: #18242d; }
+.prius-account .rv-aviso-tipo { margin: 8px 2px 0; color: #79838a; font-size: 12px; line-height: 1.5; }
+.prius-account .rv-aviso-tipo button { padding: 0; border: 0; color: #94741c; background: transparent; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.prius-account .rv-acciones { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+.prius-account .rv-link { min-height: 44px; padding: 0; border: 0; color: #94741c; background: transparent; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.prius-account .rv-link:hover { color: #4e3d08; }
+.prius-account .rv-cta { min-height: 44px; padding: 14px 22px; font-size: 11px; }
+.prius-account .yellow-button:disabled { opacity: .45; cursor: not-allowed; transform: none; background: #f7c943; }
+
+/* ---------- Paso 2: Lugar (el plano de priusApp a todo el alto) ---------- */
+.prius-account.app-shell.rv-modo-lugar { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.prius-account.rv-modo-lugar > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.prius-account.rv-modo-lugar .account-content { flex: 1; min-height: 0; width: min(1440px, calc(100% - 32px)); display: flex; flex-direction: column; padding: 14px 0 12px; }
+.prius-account.rv-modo-lugar .account-footer { display: none; }
+.prius-account.rv-modo-lugar .rv-stepper { flex-shrink: 0; margin-bottom: 12px; }
+.prius-account .rv-lugar { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px 16px 4px; border: 1px solid #e7e9e5; border-radius: 20px; color: #000; background: #fff; box-shadow: 0 16px 35px #18242d0a; }
+/* Manrope solo en el marco, como el overlay y la vista clientes del CRM. */
+.prius-account .rv-marco,
+.prius-account .rv-marco .font-display,
+.prius-account .rv-marco .font-sans { font-family: 'Manrope', 'DM Sans', sans-serif; }
+.prius-account .rv-pie-resumen { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.prius-account .rv-pie-resumen strong { overflow: hidden; color: #000; font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; text-overflow: ellipsis; }
+.prius-account .rv-pie-resumen span { color: #6b6b6b; font-size: 12px; line-height: 16px; }
+.prius-account .rv-pie-acciones { display: flex; align-items: center; gap: 8px; }
+.prius-account .rv-pie-acciones button { font-family: 'DM Sans', sans-serif; }
+.prius-account .rv-pie-acciones .yellow-button { height: 44px; padding: 0 20px; font-size: 11px; white-space: nowrap; }
+.prius-account .rv-elegi-por-mi { height: 44px; padding: 0 16px; border: 1px solid #d9ddd9; border-radius: 999px; color: #2c3940; background: #fff; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+.prius-account .rv-elegi-por-mi:hover:not(:disabled) { border-color: #f7c943; }
+.prius-account .rv-elegi-por-mi:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 767px) {
+  /* Mobile: sin topbar; stepper compacto + el marco compacto a pantalla
+     completa con las safe areas, como el plano mobile del CRM. */
+  .prius-account.rv-modo-lugar .topbar { display: none; }
+  .prius-account.rv-modo-lugar .account-content {
+    width: 100%;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px, env(safe-area-inset-left));
+  }
+  .prius-account .rv-lugar { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .prius-account .rv-pie-resumen span { display: none; }
+  .prius-account .rv-pie-acciones .yellow-button, .prius-account .rv-elegi-por-mi { padding: 0 12px; font-size: 10px; letter-spacing: .06em; }
+}
+
+/* ---------- Paso 3: Confirmar ---------- */
+.prius-account .rv-confirmar { align-items: start; }
+.prius-account .rv-resumen { position: sticky; top: 24px; }
+.prius-account .rv-resumen-unidades { margin: 18px 0 14px; font-size: 16px; letter-spacing: .06em; }
+.prius-account .rv-resumen-datos { display: grid; gap: 10px; margin: 0; text-align: left; }
+.prius-account .rv-resumen-datos div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.prius-account .rv-resumen-datos dt { display: flex; align-items: center; gap: 6px; color: #8c969a; }
+.prius-account .rv-resumen-datos dd { margin: 0; color: #2c3940; font-weight: 700; text-align: right; }
+.prius-account .rv-resumen .copy-button { margin-top: 0; min-height: 32px; }
+.prius-account .rv-seccion { padding: 22px 24px; border: 1px solid #e7e9e5; border-radius: 20px; background: #fff; box-shadow: 0 16px 35px #18242d0a; }
+.prius-account .rv-seccion + .rv-seccion { margin-top: 14px; }
+.prius-account .rv-login { margin-top: 10px; text-align: center; }
+.prius-account .rv-login h3 { margin: 0; color: #28343a; font: 600 16px 'Space Grotesk'; }
+.prius-account .rv-login > p { max-width: 420px; margin: 6px auto 0; color: #79838a; font-size: 12px; line-height: 1.5; }
+.prius-account .rv-login .google-slot { display: flex; justify-content: center; margin: 18px 0 10px; }
+.prius-account .rv-letra-chica { color: #8c969a; font-size: 11px; line-height: 1.5; }
+.prius-account .rv-conectado { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; margin: 12px 0; border: 1px solid #edf0ed; border-radius: 12px; color: #79838a; background: #f6f6f4; font-size: 12px; }
+.prius-account .rv-conectado span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.prius-account .rv-conectado button { min-height: 32px; display: inline-flex; align-items: center; gap: 5px; border: 0; color: #94741c; background: transparent; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.prius-account .rv-datos-cliente { padding: 16px; border: 1px solid #f7c943; border-radius: 16px; background: #fffcf2; }
+.prius-account .rv-datos-cliente h3 { margin: 0; color: #18242d; font: 600 16px 'Space Grotesk'; }
+.prius-account .rv-datos-cliente .detail-data { margin-top: 6px; }
+.prius-account .rv-datos-cliente .detail-data div { border-color: #f3e6bb; }
+.prius-account .rv-unidad-vigente { padding-top: 10px; margin: 6px 0 0; border-top: 1px solid #f3e6bb; color: #18242d; font-size: 12px; font-weight: 700; }
+.prius-account .rv-link-chico { display: inline-block; margin-top: 10px; color: #79838a; font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
+.prius-account .rv-nota { padding: 12px 14px; margin: 10px 0; border-radius: 12px; color: #40505a; background: #f6f6f4; font-size: 12px; line-height: 1.5; }
+.prius-account .rv-error-caja { padding: 12px 14px; margin: 10px 0; border: 1px solid #f3c7c3; border-radius: 12px; color: #b42318; background: #fef3f2; font-size: 12px; line-height: 1.5; }
+.prius-account .rv-error-confirmar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+.prius-account .rv-error-confirmar button, .prius-account .rv-error-confirmar a { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; border: 0; color: #912018; background: transparent; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.prius-account .rv-subtitulo { margin: 4px 0 0; color: #18242d; font: 600 15px 'Space Grotesk'; }
+.prius-account .rv-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.prius-account .rv-campo { display: flex; flex-direction: column; gap: 5px; }
+.prius-account .rv-campo.ancho { grid-column: 1 / -1; }
+.prius-account .rv-campo > span { color: #646e74; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prius-account .rv-campo input { height: 44px; padding: 0 12px; border: 1px solid #e1e4e0; border-radius: 12px; color: #18242d; background: #fff; font-size: 14px; }
+.prius-account .rv-campo input:focus { outline: none; border-color: #f7c943; box-shadow: 0 0 0 3px #f7c94333; }
+.prius-account .rv-campo input[aria-invalid="true"] { border-color: #f04438; }
+.prius-account .rv-campo input:disabled { color: #8c969a; background: #f6f6f4; }
+.prius-account .rv-campo small { color: #8c969a; font-size: 11px; }
+.prius-account .rv-campo small.rv-error { margin: 0; text-align: left; }
+.prius-account .rv-guardar { margin-top: 16px; }
+.prius-account .rv-metodos { display: grid; gap: 8px; margin-top: 14px; }
+.prius-account .rv-metodo { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid #e6e8e4; border-radius: 16px; color: #2c3940; background: #fff; font-size: 13px; text-align: left; transition: border-color .2s; }
+.prius-account .rv-metodo:hover { border-color: #f3dc8f; }
+.prius-account .rv-metodo.activa { border-color: #f7c943; background: #fffcf2; box-shadow: 0 0 0 1px #f7c943; }
+.prius-account .rv-metodo-nombre { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.prius-account .rv-metodo .qr-badge { margin: 0; }
+.prius-account .rv-metodo strong { color: #18242d; font: 700 14px 'Space Grotesk'; white-space: nowrap; }
+.prius-account .rv-condiciones p { margin: 0 0 12px; color: #40505a; font-size: 12px; line-height: 1.6; }
+.prius-account .rv-condiciones label { display: flex; align-items: flex-start; gap: 10px; color: #2c3940; font-size: 12px; line-height: 1.5; cursor: pointer; }
+.prius-account .rv-condiciones input { width: 18px; height: 18px; flex-shrink: 0; margin: 1px 0 0; accent-color: #f7c943; }
+.prius-account .rv-confirmar-accion { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+.prius-account .rv-confirmar-accion .rv-ayuda { margin: 0; }
+.prius-account .rv-sk-datos { height: 120px; margin-top: 14px; }
+.prius-account .rv-sk-paso { max-width: 720px; height: 520px; margin: 0 auto; }
+.prius-account .rv-turnstile { position: absolute; }
+
+/* ---------- Listo ---------- */
+.prius-account .rv-listo-panel .qr-badge { margin: 4px 0 0; }
+.prius-account .rv-listo-texto { margin: 14px 0 0; color: #40505a; font-size: 13px; line-height: 1.6; }
+.prius-account .rv-listo-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.prius-account .rv-listo-acciones a { min-height: 44px; }
+.prius-account .rv-pausadas-acciones { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+
+@media (max-width: 800px) {
+  .prius-account .rv-resumen { position: static; }
+}
+@media (max-width: 520px) {
+  .prius-account .rv-card, .prius-account .rv-seccion { padding: 18px; }
+  .prius-account .rv-campos { grid-template-columns: 1fr; }
+  .prius-account .rv-acciones { flex-direction: column-reverse; align-items: stretch; }
+  .prius-account .rv-cta { justify-content: center; }
+  .prius-account .rv-confirmar-accion .rv-cta { width: 100%; }
+  .prius-account .rv-stepper .tab { padding: 9px 12px; }
+}

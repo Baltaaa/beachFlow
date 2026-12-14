@@ -86,7 +86,7 @@ export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = 
               {etiquetaUnidad(unidad)} · {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler}
             </div>
           ) : (
-            <Link className="yellow-button" to="/#contacto">
+            <Link className="yellow-button" to="/reservar">
               <CalendarDays size={16} /> Reservar
             </Link>
           )}

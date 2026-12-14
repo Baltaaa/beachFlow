@@ -94,6 +94,7 @@ export const CUENTA_EMAIL_FIJO = 'Es el email de tu cuenta de Google y no se pue
 export const CUENTA_NO_VINCULADA =
   'No pudimos vincular tu cuenta con esos datos. Escribinos por WhatsApp y te ayudamos.'
 
+// Overlay viejo de 6 pasos (se borra junto con la ventana).
 export const TOTAL_PASOS = 6
 export const TITULOS_PASO = {
   2: 'Fechas y personas',
@@ -102,6 +103,75 @@ export const TITULOS_PASO = {
   5: 'Confirmá tu reserva',
   6: 'Reserva preconfirmada',
 }
+
+// ── /reservar en 3 pasos (12/2026) ────────────────────────────────────────
+export const RESERVAR_EYEBROW = 'Reservá online'
+export const RESERVAR_TITULO = 'Tu lugar en la playa,'
+export const RESERVAR_TITULO_DESTACADO = 'en tres pasos.'
+export const RESERVAR_BAJADA = 'Elegí las fechas, tu lugar en el plano y confirmá.'
+
+export const PASOS_RESERVAR = [
+  { id: 'fechas', label: 'Fechas', titulo: 'Elegí tus fechas', ruta: '/reservar' },
+  { id: 'lugar', label: 'Lugar', titulo: 'Elegí tu lugar', ruta: '/reservar/lugar' },
+  { id: 'confirmar', label: 'Confirmar', titulo: 'Confirmá tu reserva', ruta: '/reservar/confirmar' },
+]
+
+export const FECHAS_TITULO = '¿Cuándo venís?'
+export const FECHAS_MODO = { dia: 'Día', periodo: 'Período' }
+export const FECHAS_AYUDA = {
+  dia: 'Elegí el día. Con las flechas te movés de a un día.',
+  periodo: 'Tocá el primer día y después el último.',
+}
+export const FECHAS_FALTA_HASTA = 'Elegí el último día'
+export const FECHAS_MINIMO_PERIODO = 'Un período es de 2 días o más. Para un solo día, elegí "Día".'
+export const FECHAS_ERROR_CONSULTA = 'No pudimos consultar esas fechas. Probá de nuevo.'
+export const PERSONAS_TITULO = 'Personas'
+export const TIPO_TITULO = '¿Carpa o sombrilla?'
+export const TIPO_NOMBRE = { carpa: 'Carpa', sombrilla: 'Sombrilla' }
+export const TIPO_ELEGI_FECHAS = 'Elegí las fechas para ver el precio'
+export const TIPO_CONSULTANDO = 'Consultando precio…'
+export const TIPO_UNIDAD = {
+  carpa: (capacidad) => `Carpa · hasta ${capacidad} personas`,
+  sombrilla: (capacidad) => `Sombrilla · hasta ${capacidad} personas`,
+}
+export const TIPO_SIN_TARIFA = 'Sin tarifa online'
+export const TIPO_PRECIO_EFECTIVO = 'en efectivo'
+export const TIPO_POR_UNIDADES = (cantidad, tipo) => `por ${cantidad} ${tipo === 'carpa' ? 'carpas' : 'sombrillas'}`
+export const TIPO_GRUPO_GRANDE = (max, tipo) =>
+  `Para tantas personas hacen falta más de ${max} ${tipo === 'carpa' ? 'carpas' : 'sombrillas'}.`
+export const TIPO_CONSULTAR = 'Consultanos'
+export const FECHAS_CTA = 'Ver lugares libres'
+
+export const LUGAR_ELEGI = 'Elegí tu lugar en el plano'
+export const LUGAR_ELEGI_POR_MI = 'Elegí por mí'
+export const LUGAR_CONTINUAR = 'Continuar'
+export const LUGAR_PRECIO_ESTIMADO = (precio) => `${precio} estimado en efectivo`
+export const MENSAJE_ELEGI_SIN_LUGAR = 'No quedan lugares libres para esas fechas'
+
+export const CONFIRMAR_RESUMEN = 'Tu reserva'
+export const CONFIRMAR_CAMBIAR = 'Cambiar'
+export const CONFIRMAR_DATOS = 'Tus datos'
+export const CONFIRMAR_PAGO = 'Cómo pagás'
+export const CONFIRMAR_PAGO_AYUDA = 'Pagás en la recepción del balneario.'
+export const CONFIRMAR_CALCULANDO = 'Calculando precios…'
+export const CONFIRMAR_MEJOR_TARIFA = 'Mejor tarifa'
+export const CONFIRMAR_BOTON = 'Confirmar reserva'
+export const CONFIRMAR_ENVIANDO = 'Confirmando…'
+export const CONFIRMAR_FALTA_SESION = 'Ingresá con Google para confirmar.'
+export const CONFIRMAR_FALTA_DATOS = 'Completá tus datos para confirmar.'
+export const RESUMEN_PERSONAS = 'Personas'
+export const CUENTA_GUARDAR = 'Guardar mis datos'
+export const CUENTA_GUARDANDO = 'Guardando…'
+
+export const LISTO_EYEBROW = 'Reserva preconfirmada'
+export const LISTO_VER_EN_CUENTA = 'Ver en mi cuenta'
+export const LISTO_VOLVER = 'Volver al inicio'
+export const LISTO_A_ABONAR = 'A abonar en recepción'
+export const LISTO_EMAIL = (email) => `También te lo enviamos a ${email}`
+
+export const PAUSADAS_TITULO = 'Reservas online pausadas'
+export const DEJAR_CONSULTA = 'Dejar mi consulta'
+export const CONSULTAR = 'Consultar'
 
 // Estados de CeldaClara (src/components/plano) en el orden de la leyenda.
 export const LEYENDA_PLANO = [

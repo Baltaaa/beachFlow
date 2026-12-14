@@ -45,7 +45,7 @@ function Vacio({ icono, titulo, texto, conReservar = false }) {
       <h2>{titulo}</h2>
       {texto && <p>{texto}</p>}
       {conReservar && (
-        <Link className="yellow-button" to="/#contacto">
+        <Link className="yellow-button" to="/reservar">
           <CalendarDays size={16} /> Reservar ahora <ArrowUpRight size={15} />
         </Link>
       )}
