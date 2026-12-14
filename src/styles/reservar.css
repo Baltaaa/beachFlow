@@ -167,8 +167,34 @@
 .prius-account .rv-listo-acciones a { min-height: 44px; }
 .prius-account .rv-pausadas-acciones { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 
+/* ---------- Simulador de pago (VITE_PAGO_ONLINE_MODO=simulado) ---------- */
+.prius-account .rv-franja-simulacion { position: sticky; top: 0; z-index: 20; padding: 10px 16px; margin: -38px 0 22px; border-bottom: 1px solid #f3dc8f; color: #6b5310; background: #fff5d7; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-align: center; }
+.prius-account .rv-chip-simulacion { margin: 0; }
+.prius-account .rv-aviso-simulacion { margin: 0 !important; color: #6b5310 !important; font-weight: 600; }
+.prius-account .rv-metodo-online { border-style: dashed; }
+.prius-account .rv-metodo-online.activa { border-style: solid; }
+.prius-account .rv-pago { max-width: 720px; margin: 0 auto; }
+.prius-account .rv-pago-encabezado { margin-bottom: 6px; }
+.prius-account .rv-pago-encabezado h2 { margin-top: 6px !important; }
+.prius-account .rv-pago .detail-data dd { max-width: 70%; }
+.prius-account .rv-pago-monto { color: #18242d !important; font: 700 20px 'Space Grotesk', sans-serif; }
+.prius-account .rv-pago-acciones { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.prius-account .rv-pago-acciones .outline-button { min-height: 44px; }
+.prius-account .rv-pago-total { color: #646e74; font-size: 13px; }
+.prius-account .rv-pago-total strong { margin-left: 4px; color: #18242d; font: 700 16px 'Space Grotesk', sans-serif; }
+.prius-account .rv-cuotas { margin-top: 16px; }
+.prius-account .rv-cuotas-titulo { display: block; margin-bottom: 8px; color: #646e74; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prius-account .rv-titular { flex-shrink: 0; color: #8c969a; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.prius-account .rv-pago-procesando { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; border: 0; border-radius: 0; color: #18242d; background: rgba(246, 246, 244, .94); box-shadow: none; font: 600 16px 'Space Grotesk', sans-serif; }
+.prius-account .rv-pago-procesando p { margin: 0; }
+.prius-account .rv-spinner { color: #94741c; animation: rv-girar 1s linear infinite; }
+@keyframes rv-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .prius-account .rv-spinner { animation-duration: 3s; } }
+.prius-account .rv-icono-rechazo { color: #b42318; background: #fef3f2; }
+
 @media (max-width: 800px) {
   .prius-account .rv-resumen { position: static; }
+  .prius-account .rv-franja-simulacion { margin-top: -26px; }
 }
 @media (max-width: 520px) {
   .prius-account .rv-card, .prius-account .rv-seccion { padding: 18px; }
@@ -177,4 +203,7 @@
   .prius-account .rv-cta { justify-content: center; }
   .prius-account .rv-confirmar-accion .rv-cta { width: 100%; }
   .prius-account .rv-stepper .tab { padding: 9px 12px; }
+  .prius-account .rv-pago-acciones { flex-direction: column-reverse; align-items: stretch; }
+  .prius-account .rv-pago-acciones .rv-cta, .prius-account .rv-pago-acciones .outline-button { justify-content: center; }
+  .prius-account .rv-pago .detail-data dd { max-width: 62%; }
 }

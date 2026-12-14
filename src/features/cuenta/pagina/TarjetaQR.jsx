@@ -22,9 +22,11 @@ export const ID_PASE = 'pase-prius'
 // Debajo, siempre el avatar, el nombre y el email de la cuenta.
 // `reserva`: en el detalle (/mi-cuenta/reservas/:codigo) la tarjeta muestra
 // ESA reserva y suma "Descargar QR".
-export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = null }) {
-  const reserva = reservaFija ?? reservaParaQR(cuenta?.reservas_web, hoy)
-  const unidad = reserva ? null : unidadParaTarjeta(cuenta, hoy)
+// `simulacion` ({ placeholder, badge }): el Listo del pago simulado. Sin QR ni
+// código (no existe ninguna reserva): el marco con el placeholder y el badge.
+export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = null, simulacion = null }) {
+  const reserva = simulacion ? null : (reservaFija ?? reservaParaQR(cuenta?.reservas_web, hoy))
+  const unidad = reserva || simulacion ? null : unidadParaTarjeta(cuenta, hoy)
   const qr = useQrReserva(reserva?.codigo)
   const email = cuenta?.email || sesion?.user?.email || ''
   const [copiado, setCopiado] = useState(false)
@@ -45,7 +47,7 @@ export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = 
   }
 
   return (
-    <aside id={ID_PASE} className="qr-card" data-tarjeta-qr={reserva ? 'reserva' : unidad ? 'unidad' : 'vacia'}>
+    <aside id={ID_PASE} className="qr-card" data-tarjeta-qr={simulacion ? 'simulacion' : reserva ? 'reserva' : unidad ? 'unidad' : 'vacia'}>
       <div className="qr-heading">
         <div className="mini-mark">
           <Sparkles size={14} strokeWidth={2.5} />
@@ -53,7 +55,19 @@ export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = 
         <span>Tu pase Prius</span>
       </div>
 
-      {reserva ? (
+      {simulacion ? (
+        <>
+          <div className="qr-frame">
+            <div className="qr-placeholder">
+              <QrCode size={38} strokeWidth={1.25} />
+              <span>{simulacion.placeholder}</span>
+            </div>
+          </div>
+          <span className="qr-badge" data-badge-simulacion>
+            <Check size={12} /> {simulacion.badge}
+          </span>
+        </>
+      ) : reserva ? (
         <>
           <div className="qr-frame">
             {reservaFija ? (

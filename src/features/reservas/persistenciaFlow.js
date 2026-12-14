@@ -13,6 +13,7 @@ export const CLAVE_FLOW_V1 = 'prius_reserva_v1'
 export const PARAM_CONTINUAR = 'reserva'
 export const VALOR_CONTINUAR = 'continuar'
 export const PASOS_FLOW = ['fechas', 'lugar', 'confirmar']
+export const METODO_PAGO_ONLINE = 'pago_online'
 
 // Un ida y vuelta por Google son segundos. Más de una hora es un flow
 // abandonado: mejor arrancar limpio que revivir fechas viejas.
@@ -25,14 +26,16 @@ const PASO_V1 = { 2: 'fechas', 3: 'lugar', 4: 'confirmar', 5: 'confirmar' }
 // creada no se restaura nunca) y menos los avisos efímeros.
 function serializable(state, paso) {
   return {
-    paso: PASOS_FLOW.includes(paso) ? paso : 'fechas',
+    // El checkout simulado (/reservar/pago) vuelve a Confirmar al recargar.
+    paso: PASOS_FLOW.includes(paso) ? paso : paso === 'pago' ? 'confirmar' : 'fechas',
     fechas: state.fechas,
     personas: state.personas,
     tipo: state.tipo ?? state.unidades?.principal?.tipo ?? null,
     unidades: state.unidades,
     datos: state.datos,
     leadId: state.leadId,
-    metodoPago: state.metodoPago,
+    // El pago online simulado no se guarda: al recargar se elige de nuevo.
+    metodoPago: state.metodoPago === METODO_PAGO_ONLINE ? null : state.metodoPago,
     aceptaCondiciones: state.aceptaCondiciones,
     estado: state.estado,
     motivoConsulta: state.motivoConsulta,

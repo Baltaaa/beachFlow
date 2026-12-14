@@ -21,10 +21,17 @@ import {
   FECHAS_MODO,
   MENSAJE_SUJETO_A_DISPONIBILIDAD,
   MENSAJE_UNIDAD_TOMADA,
+  PAGO_AVISO_CONFIRMAR,
+  PAGO_BOTON,
+  PAGO_CHIP_SIMULACION,
+  PAGO_CONCEPTO,
+  PAGO_OPCION,
   SESION_VENCIDA,
   TIPO_NOMBRE,
   mensajeDeError,
 } from '../mensajes'
+import { pagoOnlineSimulado } from '../../pagos/proveedorPagos'
+import { METODO_PAGO_ONLINE } from '../persistenciaFlow'
 import TusDatos from './TusDatos'
 import { useReservar } from './useFlowReservar'
 
@@ -106,7 +113,8 @@ export default function PasoConfirmar() {
         if (cancelado) return
         const disponibles = resultados.filter(Boolean).sort((a, b) => a.precio - b.precio)
         setPrecios(disponibles)
-        if (disponibles.length > 0 && !disponibles.some((m) => m.id === metodo)) actions.setMetodoPago(disponibles[0].id)
+        const valido = disponibles.some((m) => m.id === metodo) || (metodo === METODO_PAGO_ONLINE && pagoOnlineSimulado)
+        if (disponibles.length > 0 && !valido) actions.setMetodoPago(disponibles[0].id)
       })
       .catch(() => !cancelado && setPrecios([]))
     return () => {
@@ -176,6 +184,25 @@ export default function PasoConfirmar() {
   const hora = config?.hora_corte_noshow?.slice(0, 5) ?? '12:00'
   const puedeConfirmar = datosListos && state.aceptaCondiciones && !!metodo && !enviando
 
+  // Pago online simulado (VITE_PAGO_ONLINE_MODO=simulado): el monto es el de
+  // cotizar con el método `mercado_pago`; si no hubiera tarifa para ese
+  // método, el de transferencia. No crea reserva, no pide Turnstile y no
+  // llama a ninguna Edge Function: solo abre el checkout simulado.
+  const precioOnline = pagoOnlineSimulado
+    ? (precios?.find((m) => m.id === 'mercado_pago')?.precio ?? precios?.find((m) => m.id === 'transferencia')?.precio ?? null)
+    : null
+  const pagaOnline = pagoOnlineSimulado && metodo === METODO_PAGO_ONLINE && precioOnline != null
+  const puedePagar = datosListos && pagaOnline
+
+  function pagarOnline() {
+    if (!puedePagar) return
+    const unidades = [principal, sugerida].filter(Boolean).map(nombreUnidad).join(' + ')
+    const fechas = resumenFechas(desde, hasta).split(' · ')[0]
+    const personas = `${state.personas} persona${state.personas === 1 ? '' : 's'}`
+    actions.iniciarPago({ monto: precioOnline, concepto: PAGO_CONCEPTO(unidades, fechas, personas), referencia: 'SIMULACION' })
+    irA('pago')
+  }
+
   return (
     <div className="account-grid rv-confirmar" data-paso-confirmar>
       <aside className="qr-card rv-resumen" data-resumen-reserva>
@@ -233,21 +260,47 @@ export default function PasoConfirmar() {
                   <strong>{formatoPesos(m.precio)}</strong>
                 </button>
               ))}
+              {precioOnline != null && (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={metodo === METODO_PAGO_ONLINE}
+                  onClick={() => actions.setMetodoPago(METODO_PAGO_ONLINE)}
+                  className={`rv-metodo rv-metodo-online${metodo === METODO_PAGO_ONLINE ? ' activa' : ''}`}
+                  data-metodo={METODO_PAGO_ONLINE}
+                >
+                  <span className="rv-metodo-nombre">
+                    {PAGO_OPCION}
+                    <span className="qr-badge neutral rv-chip-simulacion" data-chip-simulacion>
+                      {PAGO_CHIP_SIMULACION}
+                    </span>
+                  </span>
+                  <strong>{formatoPesos(precioOnline)}</strong>
+                </button>
+              )}
             </div>
           )}
         </section>
 
-        <section className="rv-seccion rv-condiciones">
-          <p>{MENSAJE_SUJETO_A_DISPONIBILIDAD(hora)}</p>
-          <label>
-            <input
-              type="checkbox"
-              checked={state.aceptaCondiciones}
-              onChange={(e) => actions.setAceptaCondiciones(e.target.checked)}
-            />
-            <span>{CHECKBOX_SUJETO_A_DISPONIBILIDAD}</span>
-          </label>
-        </section>
+        {pagaOnline ? (
+          <section className="rv-seccion rv-condiciones">
+            <p className="rv-aviso-simulacion" data-aviso-simulacion>
+              {PAGO_AVISO_CONFIRMAR}
+            </p>
+          </section>
+        ) : (
+          <section className="rv-seccion rv-condiciones">
+            <p>{MENSAJE_SUJETO_A_DISPONIBILIDAD(hora)}</p>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.aceptaCondiciones}
+                onChange={(e) => actions.setAceptaCondiciones(e.target.checked)}
+              />
+              <span>{CHECKBOX_SUJETO_A_DISPONIBILIDAD}</span>
+            </label>
+          </section>
+        )}
 
         {errorMsg && (
           <div className="rv-error-caja rv-error-confirmar" role="alert">
@@ -268,9 +321,15 @@ export default function PasoConfirmar() {
           {!datosListos && !cuentaCliente.cargando && (
             <p className="rv-ayuda">{sesion ? CONFIRMAR_FALTA_DATOS : CONFIRMAR_FALTA_SESION}</p>
           )}
-          <button type="button" className="yellow-button rv-cta" onClick={confirmar} disabled={!puedeConfirmar} data-confirmar-reserva>
-            {enviando ? CONFIRMAR_ENVIANDO : CONFIRMAR_BOTON}
-          </button>
+          {pagaOnline ? (
+            <button type="button" className="yellow-button rv-cta" onClick={pagarOnline} disabled={!puedePagar} data-pagar-online>
+              {PAGO_BOTON(formatoPesos(precioOnline))}
+            </button>
+          ) : (
+            <button type="button" className="yellow-button rv-cta" onClick={confirmar} disabled={!puedeConfirmar} data-confirmar-reserva>
+              {enviando ? CONFIRMAR_ENVIANDO : CONFIRMAR_BOTON}
+            </button>
+          )}
         </div>
       </div>
     </div>
