@@ -51,8 +51,8 @@ export const AYUDA_EMAIL = 'Te enviamos tu código de reserva acá'
 export const LINK_CONSULTA_TEMPORADA = '¿Temporada completa? Consultanos'
 
 // ── Cuenta de cliente / login con Google (Fase 5B) ────────────────────────
-// Los pasos 2 y 3 siguen siendo anónimos: el login se pide recién acá, antes
-// de confirmar y pagar.
+// Fechas y Lugar siguen siendo anónimos: el login se pide recién en
+// Confirmar, antes de confirmar y pagar.
 export const LOGIN_TITULO = 'Identificate para reservar'
 export const LOGIN_EXPLICACION =
   'Para reservar y pagar necesitamos identificarte. Si ya sos cliente del balneario, te reconocemos automáticamente.'
@@ -68,7 +68,7 @@ export const LOGIN_ERROR_ALTA_DESHABILITADA =
   'No pudimos crear tu cuenta en este momento. Escribinos por WhatsApp y te ayudamos.'
 export const LOGIN_CANCELADO = 'Cancelaste el inicio de sesión con Google. Podés intentarlo de nuevo.'
 
-/** Mensaje para el Paso 4 según el error con el que volvió el login. */
+/** Mensaje para "Tus datos" según el error con el que volvió el login. */
 export function mensajeDeErrorOAuth({ error, codigo } = {}) {
   if (codigo === 'signup_disabled') return LOGIN_ERROR_ALTA_DESHABILITADA
   // Google devuelve access_denied cuando el cliente cancela en su pantalla.
@@ -93,16 +93,6 @@ export const CUENTA_EMAIL_FIJO = 'Es el email de tu cuenta de Google y no se pue
 // al form en silencio.
 export const CUENTA_NO_VINCULADA =
   'No pudimos vincular tu cuenta con esos datos. Escribinos por WhatsApp y te ayudamos.'
-
-// Overlay viejo de 6 pasos (se borra junto con la ventana).
-export const TOTAL_PASOS = 6
-export const TITULOS_PASO = {
-  2: 'Fechas y personas',
-  3: 'Elegí tu lugar',
-  4: 'Tus datos',
-  5: 'Confirmá tu reserva',
-  6: 'Reserva preconfirmada',
-}
 
 // ── /reservar en 3 pasos (12/2026) ────────────────────────────────────────
 export const RESERVAR_EYEBROW = 'Reservá online'

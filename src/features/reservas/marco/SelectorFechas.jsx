@@ -24,7 +24,7 @@ function etiqueta({ desde, hasta }) {
 // MarcoPlanoClaro). Mismo dibujo que pide PORTABILIDAD.md: pill de 40px con
 // fondo negro al 6% y ‹ fecha › con botones de 32px. Las flechas mueven un día
 // y solo aparecen con alquiler por día; tocar la fecha abre el calendario para
-// elegir un día o un período. Valida igual que el Paso 2 (reglasFechas.js)
+// elegir un día o un período. Valida igual que Fechas (reglasFechas.js)
 // antes de avisar el cambio: `onCambiar` solo recibe fechas válidas.
 // `onError(texto)`: el error de las flechas, que no tienen dónde mostrarlo.
 export default function SelectorFechas({ fechas, config, bloqueado = false, amplia, onCambiar, onError }) {
