@@ -7,6 +7,7 @@ import PasoFechas from './features/reservas/pagina/PasoFechas'
 import PasoLugar from './features/reservas/pagina/PasoLugar'
 import PasoConfirmar from './features/reservas/pagina/PasoConfirmar'
 import PasoListo from './features/reservas/pagina/PasoListo'
+import PasoPago from './features/reservas/pagina/PasoPago'
 import {
   DetalleReserva,
   TabActividades,
@@ -28,6 +29,9 @@ export default function App() {
           <Route path="lugar" element={<PasoLugar />} />
           <Route path="confirmar" element={<PasoConfirmar />} />
           <Route path="listo" element={<PasoListo />} />
+          {/* Checkout simulado (VITE_PAGO_ONLINE_MODO=simulado). */}
+          <Route path="pago" element={<PasoPago />} />
+          <Route path="pago/:etapa" element={<PasoPago />} />
           <Route path="*" element={<Navigate to="/reservar" replace />} />
         </Route>
         <Route path="/mi-cuenta" element={<MiCuenta />}>

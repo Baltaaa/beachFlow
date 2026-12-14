@@ -266,3 +266,17 @@ test.describe('Listo', () => {
     await expect(page).toHaveURL(/\/mi-cuenta\/reservas$/)
   })
 })
+
+// Sin VITE_PAGO_ONLINE_MODO (como en producción) el simulador de pago no
+// existe: ni la opción, ni el chip, ni /reservar/pago.
+test('sin VITE_PAGO_ONLINE_MODO no hay pago online', async ({ page }) => {
+  await prepararPagina(page, { cuenta: CUENTAS.confirmado, paso: 'confirmar' })
+  await page.goto('/reservar/confirmar')
+  await expect(page.locator('[data-metodo="efectivo"]')).toBeVisible({ timeout: 10000 })
+  await expect(page.locator('[data-metodo="pago_online"]')).toHaveCount(0)
+  await expect(page.locator('[data-chip-simulacion]')).toHaveCount(0)
+  await expect(page.getByText(/Pagar online/)).toHaveCount(0)
+  await page.goto('/reservar/pago')
+  await expect(page).toHaveURL(/\/reservar\/confirmar$/)
+  await expect(page.locator('[data-franja-simulacion]')).toHaveCount(0)
+})

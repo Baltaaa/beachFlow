@@ -23,6 +23,10 @@ export const ESTADO_INICIAL = {
   // vencida) y el de Lugar (lo elegido se ocupó).
   avisoSesion: null,
   avisoLugar: null,
+  // Simulador de pago online (VITE_PAGO_ONLINE_MODO=simulado): solo en
+  // memoria, nunca en prius_reserva_v2. { monto, concepto, referencia, medio,
+  // cuotas, escenario, procesando, respuesta } o null.
+  pago: null,
 }
 
 // Al montar se restaura lo guardado en la pestaña (vuelta de Google, refresh).
@@ -73,6 +77,10 @@ function reducer(state, action) {
       return { ...state, avisoSesion: action.aviso ?? null }
     case 'SET_AVISO_LUGAR':
       return { ...state, avisoLugar: action.aviso ?? null }
+    case 'INICIAR_PAGO':
+      return { ...state, pago: { medio: null, cuotas: 1, escenario: null, procesando: false, respuesta: null, ...action.pago } }
+    case 'SET_PAGO':
+      return state.pago ? { ...state, pago: { ...state.pago, ...action.pago } } : state
     case 'RESET':
       return ESTADO_INICIAL
     default:
@@ -104,6 +112,8 @@ export function useFlowReservar(avisoInicial = null) {
       setEstado: (estado, motivo) => dispatch({ type: 'SET_ESTADO', estado, motivo }),
       setAvisoSesion: (aviso) => dispatch({ type: 'SET_AVISO_SESION', aviso }),
       setAvisoLugar: (aviso) => dispatch({ type: 'SET_AVISO_LUGAR', aviso }),
+      iniciarPago: (pago) => dispatch({ type: 'INICIAR_PAGO', pago }),
+      setPago: (pago) => dispatch({ type: 'SET_PAGO', pago }),
       reset: () => {
         limpiarFlow()
         dispatch({ type: 'RESET' })

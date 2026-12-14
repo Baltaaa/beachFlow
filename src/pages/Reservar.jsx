@@ -11,6 +11,7 @@ import { hoyArgentinaISO, resumenFechas } from '../features/reservas/fechas'
 import {
   DEJAR_CONSULTA,
   MENSAJE_RESERVAS_PAUSADAS,
+  PAGO_FRANJA,
   PAUSADAS_TITULO,
   PASOS_RESERVAR,
   RESERVAR_BAJADA,
@@ -22,6 +23,7 @@ import {
 import ShellCuenta from '../features/cuenta/pagina/ShellCuenta'
 import StepperReserva, { StepperCompacto } from '../features/reservas/pagina/StepperReserva'
 import { ContextoReservar, useFlowReservar } from '../features/reservas/pagina/useFlowReservar'
+import { pagoOnlineSimulado } from '../features/pagos/proveedorPagos'
 import '../styles/reservar.css'
 
 export const ASUNTO_CONSULTA_RESERVA = 'Reserva de carpas / sombrillas'
@@ -44,12 +46,14 @@ function armarMensajeContexto(motivo, { fechas, personas }) {
 
 const RUTA = Object.fromEntries(PASOS_RESERVAR.map((p) => [p.id, p.ruta]))
 RUTA.listo = '/reservar/listo'
+RUTA.pago = '/reservar/pago'
 
 function pasoDeRuta(pathname) {
   const limpio = pathname.replace(/\/+$/, '')
   if (limpio === '/reservar/lugar') return 'lugar'
   if (limpio === '/reservar/confirmar') return 'confirmar'
   if (limpio === '/reservar/listo') return 'listo'
+  if (limpio.startsWith('/reservar/pago')) return 'pago'
   return 'fechas'
 }
 
@@ -146,8 +150,11 @@ export default function Reservar() {
   const fechasOk = !!desde && !!hasta && !!tipoAlquiler && desde >= hoyArgentinaISO()
   if (paso === 'listo' && !state.resultado) return <Navigate to="/mi-cuenta/reservas" replace />
   if (!pausado && paso !== 'listo' && !state.resultado) {
-    if ((paso === 'lugar' || paso === 'confirmar') && (!fechasOk || !state.tipo)) return <Navigate to="/reservar" replace />
+    if ((paso === 'lugar' || paso === 'confirmar' || paso === 'pago') && (!fechasOk || !state.tipo)) return <Navigate to="/reservar" replace />
     if (paso === 'confirmar' && !state.unidades.principal) return <Navigate to="/reservar/lugar" replace />
+    // El checkout simulado vive en memoria: recargado (o con el modo apagado)
+    // vuelve a Confirmar.
+    if (paso === 'pago' && (!pagoOnlineSimulado || !state.pago)) return <Navigate to="/reservar/confirmar" replace />
   }
 
   const enLugar = paso === 'lugar' && !pausado && !cargandoConfig
@@ -182,7 +189,12 @@ export default function Reservar() {
         <div className="rv-turnstile" aria-hidden="true">
           {widget}
         </div>
-        {!pausado && paso !== 'listo' && (enLugar && !amplia ? <StepperCompacto paso={paso} /> : <StepperReserva paso={paso} />)}
+        {!pausado && paso === 'pago' && (
+          <div className="rv-franja-simulacion" role="note" data-franja-simulacion>
+            {PAGO_FRANJA}
+          </div>
+        )}
+        {!pausado && paso !== 'listo' && paso !== 'pago' && (enLugar && !amplia ? <StepperCompacto paso={paso} /> : <StepperReserva paso={paso} />)}
         {contenido}
       </ShellCuenta>
     </ContextoReservar.Provider>

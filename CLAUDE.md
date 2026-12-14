@@ -273,9 +273,11 @@ navegador vuelve un paso:
    (`MarcoPlanoClaro` + `PlanoClaro` + `CeldaClara`) a todo el alto debajo de
    la topbar y el stepper. En mobile (<768) se oculta la topbar y queda el
    stepper compacto ("← · 2 de 3 · Elegí tu lugar") con el marco compacto a
-   pantalla completa. Los chips arrancan en el tipo elegido; fechas y personas
+   pantalla completa. Los chips arrancan en "Todo" (con el tipo del Paso 1 prendido, el aro de
+   `resaltada` tapaba la diferencia de la vecina sugerida); fechas y personas
    se cambian desde el header; sin `onCerrar`. Pie: resumen, precio estimado,
-   "Elegí por mí" y "Continuar".
+   "Elegí por mí" y "Continuar". En mobile el resumen va en dos líneas (las
+   unidades y "$ X · efectivo"; fechas y personas ya están en las pills).
 3. **`/reservar/confirmar` — Confirmar** (`pagina/PasoConfirmar.jsx` +
    `pagina/TusDatos.jsx`): grilla de Mi cuenta (resumen a la izquierda con
    "Cambiar"; a la derecha Tus datos, Cómo pagás, el checkbox obligatorio y
@@ -333,6 +335,36 @@ una preconfirmada que **vence por `vence_at`** no dispara ningún evento; lo
 nada; `unidad_no_disponible` → Lugar con el aviso; `sin_tarifa` → Fechas;
 `reservas_desactivadas` → pausadas; `limite_por_telefono` /
 `limite_por_cuenta` → su texto y "Consultar"; el resto, su texto y WhatsApp.
+
+### Simulador de pago con Mercado Pago (`VITE_PAGO_ONLINE_MODO`)
+Maqueta funcional del pago 100% online, **solo** con
+`VITE_PAGO_ONLINE_MODO=simulado` (en Cloudflare Pages, solo Preview). Sin la
+variable vale `off` y el flujo queda exactamente igual.
+- **No cobra, no llama a Mercado Pago, no crea ninguna reserva** (nada de
+  `crear-reserva-publica`, Turnstile ni Edge Functions desde que se elige la
+  opción). El preview usa la misma base que el CRM: una reserva "pagada" sin
+  pago real bloquearía lugares y sería un dato falso en Caja. El lead
+  `form_abandonado` de "Tus datos" sigue saliendo como siempre, al entrar a
+  Confirmar con sesión.
+- En Confirmar: "Pagar online con Mercado Pago" con el chip "SIMULACIÓN" y
+  el monto de `cotizar` con el método `mercado_pago` (si no hubiera, el de
+  transferencia). El checkbox se cambia por el aviso de simulación y el botón
+  dice "Pagar $ X".
+- **`/reservar/pago`** (`pagina/PasoPago.jsx`): resumen, medio y resultado a
+  simular (los códigos de las tarjetas de prueba: APRO, CONT, OTHE, FUND,
+  SECU y CALL; sin ningún campo de tarjeta). Después, procesando 2 s y el
+  resultado: Listo simulado (`TarjetaQR` con `simulacion`, sin QR ni código),
+  pendiente o rechazado con "Probar con otro medio". La franja "Modo
+  simulación" va en todas las pantallas. Cada etapa es una ruta; recargado,
+  vuelve a Confirmar.
+- **Código:** `src/features/pagos/` (`proveedorPagos.js`, la interfaz;
+  `simulador.js`; `mercadoPago.js`, el esqueleto). El estado del pago vive en
+  memoria, nunca en `prius_reserva_v2`.
+- **Pago real:** plan en `docs/pagos-mercadopago.md` (es trabajo de priusApp
+  más el front).
+- **Tests:** `e2e/pago-simulado.spec.js` corre solo en los proyectos
+  `simulado-*`, contra un segundo dev server con la variable (puerto
+  `E2E_PORT + 1`).
 
 ### Tests y `check:plano`
 `e2e/reservar.spec.js` (Fechas, guardas, atrás, entradas, login, migración,
@@ -438,6 +470,7 @@ los dos:
 | `VITE_SUPABASE_ANON_KEY` | Sí | anon key del mismo proyecto |
 | `VITE_N8N_WEBHOOK_URL` | Sí (para que el form de contacto mande de verdad) | sin ella, `ContactSection.jsx` solo simula éxito en consola, no llega nada a n8n |
 | `VITE_TURNSTILE_SITE_KEY` | Sí | hoy la clave de prueba `1x00000000000000000000AA`; reemplazar por la real antes de activar reservas |
+| `VITE_PAGO_ONLINE_MODO` | No | `off` (o sin cargar) \| `simulado`. **Solo en Preview**, con `simulado`; en Production no se carga. Ver "Simulador de pago". |
 
 Si falta `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` o
 `VITE_TURNSTILE_SITE_KEY`, el flujo de reserva cae solo a "pausadas" (ver

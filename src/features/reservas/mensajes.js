@@ -136,6 +136,7 @@ export const LUGAR_ELEGI = 'Elegí tu lugar en el plano'
 export const LUGAR_ELEGI_POR_MI = 'Elegí por mí'
 export const LUGAR_CONTINUAR = 'Continuar'
 export const LUGAR_PRECIO_ESTIMADO = (precio) => `${precio} estimado en efectivo`
+export const LUGAR_PRECIO_CORTO = (precio) => `${precio} · efectivo`
 export const MENSAJE_ELEGI_SIN_LUGAR = 'No quedan lugares libres para esas fechas'
 
 export const CONFIRMAR_RESUMEN = 'Tu reserva'
@@ -158,6 +159,71 @@ export const LISTO_VER_EN_CUENTA = 'Ver en mi cuenta'
 export const LISTO_VOLVER = 'Volver al inicio'
 export const LISTO_A_ABONAR = 'A abonar en recepción'
 export const LISTO_EMAIL = (email) => `También te lo enviamos a ${email}`
+
+// ── Simulador de pago online con Mercado Pago (VITE_PAGO_ONLINE_MODO) ────
+// Es una simulación: no se cobra nada y la reserva no se guarda. Por eso
+// tampoco acá se usa "confirmada", "garantizada" ni "asegurada".
+export const PAGO_OPCION = 'Pagar online con Mercado Pago'
+export const PAGO_CHIP_SIMULACION = 'Simulación'
+export const PAGO_AVISO_CONFIRMAR = 'Esto es una simulación: no se cobra nada y la reserva no se guarda.'
+export const PAGO_FRANJA = 'Modo simulación · No se cobra nada y la reserva no se guarda.'
+export const PAGO_BOTON = (monto) => `Pagar ${monto}`
+export const PAGO_ETAPAS = { resumen: 'Resumen del pago', medio: 'Medio de pago', escenario: 'Resultado a simular' }
+export const PAGO_ETAPA_DE = (n, total) => `Paso ${n} de ${total}`
+export const PAGO_CONCEPTO = (unidades, fechas, personas) => `Reserva ${unidades} · ${fechas} · ${personas}`
+export const PAGO_CONCEPTO_LABEL = 'Concepto'
+export const PAGO_TOTAL = 'Total'
+export const PAGO_PAGAS_CON = 'Pagás con Mercado Pago'
+export const PAGO_CONTINUAR = 'Continuar'
+export const PAGO_VOLVER = 'Volver'
+export const PAGO_MEDIOS = {
+  credit_card: 'Tarjeta de crédito',
+  debit_card: 'Tarjeta de débito',
+  account_money: 'Dinero en cuenta de Mercado Pago',
+}
+export const PAGO_CUOTAS = 'Cuotas'
+export const PAGO_CUOTA = (n) => (n === 1 ? '1 cuota' : `${n} cuotas`)
+export const PAGO_CUOTAS_AYUDA = 'Solo para ver cómo sería: el monto no cambia.'
+export const PAGO_ESCENARIO_AYUDA =
+  'En las pruebas de Mercado Pago, el nombre del titular de la tarjeta de prueba define el resultado. Acá no se carga ningún dato de tarjeta: elegí qué querés simular.'
+export const PAGO_ESCENARIOS = {
+  APRO: 'Pago aprobado',
+  CONT: 'Pago pendiente',
+  OTHE: 'Rechazado por error general',
+  FUND: 'Rechazado por saldo insuficiente',
+  SECU: 'Rechazado por código de seguridad',
+  CALL: 'Requiere autorización del banco',
+}
+export const PAGO_TITULAR = (codigo) => `Titular de prueba: ${codigo}`
+export const PAGO_PROCESANDO = 'Procesando tu pago…'
+export const PAGO_OPERACION = 'Operación'
+export const PAGO_APROBADO_BADGE = 'Pago aprobado · Simulación'
+export const PAGO_APROBADO_TITULO = 'Pago aprobado (simulación)'
+export const PAGO_APROBADO_TEXTO =
+  'Así se vería tu reserva pagada online. Como es una simulación, no se cobró nada y la reserva no se guardó.'
+export const PAGO_QR_PLACEHOLDER = 'Simulación: acá va el QR de tu reserva'
+export const PAGO_PENDIENTE_TITULO = 'Tu pago está en revisión'
+export const PAGO_PENDIENTE_TEXTO =
+  'Mercado Pago está revisando el pago y avisa el resultado en unos minutos. En la versión real, tu lugar queda apartado hasta entonces.'
+export const PAGO_RECHAZADO_TITULO = 'No se pudo completar el pago'
+// Un texto por status_detail, sin culpar al cliente.
+export const PAGO_RECHAZOS = {
+  cc_rejected_other_reason: 'Mercado Pago no pudo procesar este pago. Podés probar de nuevo con otro medio.',
+  cc_rejected_insufficient_amount: 'El medio de pago no tiene saldo disponible para este monto. Podés probar con otro medio.',
+  cc_rejected_bad_filled_security_code: 'No se pudo validar el código de seguridad de la tarjeta. Podés revisarlo o probar con otro medio.',
+  cc_rejected_call_for_authorize: 'El banco necesita autorizar este pago. Podés autorizarlo con tu banco y volver a intentar, o probar con otro medio.',
+}
+export const PAGO_PROBAR_OTRO = 'Probar con otro medio'
+export const PAGO_SIMULAR_OTRA_VEZ = 'Simular otra vez'
+export const PAGO_SIMULAR_OTRA_RESERVA = 'Simular otra reserva'
+export const PAGO_RESUMEN = {
+  unidades: 'Unidades',
+  fechas: 'Fechas',
+  personas: 'Personas',
+  medio: 'Medio',
+  cuotas: 'Cuotas',
+  monto: 'Monto',
+}
 
 export const PAUSADAS_TITULO = 'Reservas online pausadas'
 export const DEJAR_CONSULTA = 'Dejar mi consulta'
