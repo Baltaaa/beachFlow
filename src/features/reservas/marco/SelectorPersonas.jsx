@@ -4,7 +4,7 @@ import Desplegable from './Desplegable'
 
 // Pill de personas al lado del selector de fechas (mismo dibujo). El número se
 // arma en el desplegable y se aplica con "Aplicar": las reglas de capacidad,
-// vecina y grupo grande corren recién ahí (ReservaFlow / Paso 3), no en cada
+// vecina y grupo grande corren recién ahí (PasoLugar / usePlanoLugar), no en cada
 // toque de + o −.
 export default function SelectorPersonas({ personas, bloqueado = false, amplia, onCambiar }) {
   const [abierto, setAbierto] = useState(false)

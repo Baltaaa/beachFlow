@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react'
 
 // Desplegable de las pills del header (fechas y personas). En desktop es un
 // popover debajo de la pill; en mobile, una hoja desde abajo. Escape y click
-// afuera lo cierran sin cerrar el marco: Escape se toma en captura y se marca
-// con preventDefault, que PanelReserva respeta.
+// afuera lo cierran (Escape se toma en captura y se marca con preventDefault).
 export default function Desplegable({ abierto, onCerrar, amplia, anclaRef, titulo, children }) {
   const panelRef = useRef(null)
 

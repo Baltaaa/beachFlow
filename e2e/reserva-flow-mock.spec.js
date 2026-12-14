@@ -1,15 +1,9 @@
 import { test, expect } from '@playwright/test'
 import { tocarCelda } from './soporte'
 
-// Recorrido visual de los Pasos 2 a 4 con activo y cotizar() simulados del
-// lado del cliente (vía page.route) — la DB real sigue con activo=false y
-// sin tarifas, así que esto no se puede probar end-to-end todavía. Nunca
-// llama a crear-reserva-publica: esa prueba real queda para cuando
-// priusApp confirme activo=true con tarifas E2E cargadas (ver CLAUDE.md).
-//
-// Fase 5B: el recorrido anónimo termina en el Paso 4, que ahora exige login
-// con Google. Los cuatro estados del Paso 4 y el Paso 5 con sesión se cubren
-// en cuenta-google.spec.js, con la sesión simulada.
+// Recorrido anónimo de /reservar con la disponibilidad REAL y config/tarifas
+// simuladas del lado del cliente (activo forzado, cotizar = 45000). Nunca
+// llama a crear-reserva-publica: sin sesión, Confirmar pide Google.
 async function mockearConfigYTarifas(page) {
   await page.route('**/rest/v1/config_reservas_publicas**', async (route) => {
     const res = await route.fetch()
@@ -17,43 +11,33 @@ async function mockearConfigYTarifas(page) {
     const mocked = Array.isArray(body) ? body.map((r) => ({ ...r, activo: true })) : { ...body, activo: true }
     await route.fulfill({ response: res, json: mocked })
   })
-  await page.route('**/rest/v1/rpc/cotizar', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', body: '45000' })
-  })
+  await page.route('**/rest/v1/rpc/cotizar', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '45000' }))
 }
 
-test('Pasos 2 a 4 se recorren sin errores (disponibilidad real, tarifas simuladas)', async ({ page }) => {
+test('Fechas → Lugar → Confirmar sin errores (disponibilidad real, tarifas simuladas)', async ({ page }) => {
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   page.on('console', (m) => {
     if (m.type() === 'error') errores.push(m.text())
   })
-
   await mockearConfigYTarifas(page)
 
-  await page.goto('/#contacto')
-  await page.evaluate(() => document.querySelector('#contacto')?.scrollIntoView())
-  await page.getByRole('button', { name: /Carpas & Sombrillas/ }).click()
-  await expect(page.getByText('PASO 2 DE 6')).toBeVisible({ timeout: 5000 })
-  await page.screenshot({ path: 'test-results/paso2.png' })
+  await page.goto('/reservar')
+  await page.locator('.rv-calendario button.rdp-day_button:not([disabled])').nth(5).click()
+  await page.locator('[data-tipo="carpa"]').click()
+  await page.locator('[data-ver-lugares]').click()
 
-  await page.locator('.rdp-reservas button.rdp-day_button:not([disabled])').nth(5).click()
-  const hoja = page.locator('[data-panel-reserva]')
-  await hoja.locator('button.bg-gold', { hasText: 'Siguiente' }).click()
+  await expect(page).toHaveURL(/\/reservar\/lugar$/)
+  const libre = page.locator('[data-cuerpo-marco] [data-celda][data-estado="libre"]').first()
+  await expect(libre).toBeVisible({ timeout: 10000 })
+  await tocarCelda(page, libre)
+  await page.locator('[data-continuar-lugar]').click()
 
-  await expect(page.getByText('PASO 3 DE 6')).toBeVisible({ timeout: 5000 })
-  await page.waitForTimeout(1500) // disponibilidad_publica real
-  await page.screenshot({ path: 'test-results/paso3.png' })
-
-  await tocarCelda(page, hoja.locator('[data-celda][data-estado="libre"]').first())
-  await hoja.locator('button.bg-gold', { hasText: 'Siguiente' }).click()
-
-  await expect(page.getByText('PASO 4 DE 6')).toBeVisible({ timeout: 5000 })
-  await page.screenshot({ path: 'test-results/paso4.png' })
-
-  // Fase 5B: sin sesión el Paso 4 no muestra ningún campo, solo el login.
+  await expect(page).toHaveURL(/\/reservar\/confirmar$/)
+  // Sin sesión: solo el login, ningún campo de datos, sin poder confirmar.
   await expect(page.getByRole('button', { name: /Continuar con Google/i })).toBeVisible()
-  await expect(page.locator('input:not([type="hidden"])')).toHaveCount(0)
+  await expect(page.locator('[data-tus-datos] input')).toHaveCount(0)
+  await expect(page.locator('[data-confirmar-reserva]')).toBeDisabled()
 
   expect(errores).toEqual([])
 })

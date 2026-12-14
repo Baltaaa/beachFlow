@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Menu,
   X,
@@ -22,6 +23,7 @@ const SECTIONS = [
 ]
 
 export default function Navbar() {
+  const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [theme, setTheme] = useState('dark')
@@ -191,7 +193,8 @@ export default function Navbar() {
 
           <div className="justify-self-end flex items-center gap-3" data-grupo-derecha>
             <button
-              onClick={() => scrollToSection('contacto')}
+              // RESERVÁ lleva a /reservar (la reserva online en 3 pasos).
+              onClick={() => navigate('/reservar')}
               data-reserva-navbar
               className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 text-[11px] 2xl:text-xs shadow-lg active:scale-95"
             >
@@ -226,7 +229,8 @@ export default function Navbar() {
           {/* RESERVÁ siempre a la vista; la cuenta va adentro del burger. */}
           <div className="flex items-center gap-2 shrink-0" data-grupo-derecha>
             <button
-              onClick={() => scrollToSection('contacto')}
+              // RESERVÁ lleva a /reservar (la reserva online en 3 pasos).
+              onClick={() => navigate('/reservar')}
               data-reserva-navbar
               className="btn-primary h-10 py-0 px-4 min-[380px]:px-5 text-[11px] shadow-lg active:scale-95"
             >

@@ -256,12 +256,9 @@ test('/r/:codigo con sesión pero de otra cuenta: sigue pública, con link a sus
   await expect(page.getByRole('link', { name: /Ver mis reservas/ })).toHaveAttribute('href', '/mi-cuenta/reservas')
 })
 
-test('Paso 6 → "Ver en mi cuenta" cierra el overlay y abre la reserva en /mi-cuenta', async ({ page }) => {
+test('Listo → "Ver en mi cuenta" abre la reserva recién creada en /mi-cuenta', async ({ page }) => {
   // La reserva recién creada ya viene en mi_cuenta() (se refresca al crearla).
-  await prepararPagina(page, {
-    cuenta: { ...CUENTAS.confirmado, reservas_web: [RESERVA_PROXIMA] },
-    paso: 5,
-  })
+  await prepararPagina(page, { cuenta: { ...CUENTAS.confirmado, reservas_web: [RESERVA_PROXIMA] } })
   await page.route('**/functions/v1/crear-reserva-publica', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, codigo: 'PRIUS-A3X9K2', total: 45000 }) }),
   )
@@ -269,15 +266,14 @@ test('Paso 6 → "Ver en mi cuenta" cierra el overlay y abre la reserva en /mi-c
   page.on('request', (r) => {
     if (r.url().includes('/rpc/mi_cuenta')) lecturas++
   })
-  await page.goto('/?reserva=continuar')
-  await expect(page.getByText('Paso 5 de 6')).toBeVisible({ timeout: 10000 })
-  await page.locator('input[type="checkbox"]').check()
-  await page.getByRole('button', { name: /Confirmar Reserva/i }).click()
-  await expect(page.getByText('Paso 6 de 6')).toBeVisible({ timeout: 20000 })
+  await page.goto('/reservar/confirmar')
+  await expect(page.getByText('Hola, Mariana')).toBeVisible({ timeout: 10000 })
+  await page.locator('.rv-condiciones input[type="checkbox"]').check()
+  await page.locator('[data-confirmar-reserva]').click()
+  await expect(page).toHaveURL(/\/reservar\/listo$/, { timeout: 20000 })
   // Al confirmar se vuelve a pedir la cuenta.
   await expect.poll(() => lecturas).toBeGreaterThanOrEqual(2)
-  await page.locator('[data-pie-marco]').getByRole('button', { name: /Ver en mi cuenta/ }).click()
-  await expect(page.locator('[data-panel-reserva]')).toHaveCount(0)
+  await page.locator('[data-ver-en-cuenta]').click()
   await expect(page).toHaveURL(/\/mi-cuenta\/reservas\/PRIUS-A3X9K2$/)
   await expect(page.locator('[data-detalle-reserva="PRIUS-A3X9K2"]')).toBeVisible()
 })
@@ -337,11 +333,11 @@ test('Bolt · sin reserva: marco sin QR, "Reservar", sin banda ni "Tu estadía"'
   await expect(tarjeta.getByRole('img')).toHaveCount(0)
   await expect(tarjeta.locator('.qr-code')).toHaveCount(0)
   await expect(tarjeta.getByRole('button', { name: /Copiar código/ })).toHaveCount(0)
-  await expect(tarjeta.getByRole('link', { name: 'Reservar' })).toHaveAttribute('href', '/#contacto')
+  await expect(tarjeta.getByRole('link', { name: 'Reservar' })).toHaveAttribute('href', '/reservar')
   // Empty state de Bolt con "Reservar ahora".
   const vacio = page.locator('main [data-vacio]')
   await expect(vacio).toContainText('Sin reservas próximas')
-  await expect(vacio.getByRole('link', { name: /Reservar ahora/ })).toHaveAttribute('href', '/#contacto')
+  await expect(vacio.getByRole('link', { name: /Reservar ahora/ })).toHaveAttribute('href', '/reservar')
   await expect(page.locator('.quick-actions')).toHaveCount(0)
   await expect(page.locator('[data-tu-estadia]')).toHaveCount(0)
   // Pedidos y Actividades: "Próximamente…" sin botón.
@@ -389,7 +385,7 @@ test('Bolt · barra: anclas reales, popover con "Mis reservas" y "Cerrar sesión
   await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'], nombreGoogle: 'Mariana Gómez' })
   await abrir(page, '/mi-cuenta/hoy')
   const barra = page.locator('.prius-account .topbar')
-  await expect(barra.getByRole('link', { name: 'Reservá' })).toHaveAttribute('href', '/#contacto')
+  await expect(barra.getByRole('link', { name: 'Reservá' })).toHaveAttribute('href', '/reservar')
   if (page.viewportSize().width <= 800) {
     await barra.getByRole('button', { name: 'Abrir menú' }).click()
     const menu = barra.locator('.mobile-menu')

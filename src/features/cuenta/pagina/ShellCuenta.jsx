@@ -39,7 +39,7 @@ export function AvatarCuenta({ sesion, cuenta, clase = '', enLinea = false }) {
   )
 }
 
-function TopbarCuenta() {
+function TopbarCuenta({ sinReservar = false }) {
   const { sesion, cuenta, cargando, cerrarSesion } = useCuentaCliente()
   const navigate = useNavigate()
   const [menuAbierto, setMenuAbierto] = useState(false)
@@ -84,9 +84,13 @@ function TopbarCuenta() {
           ))}
         </nav>
         <div className="topbar-actions">
-          <Link className="reserve-button" to="/#contacto">
-            Reservá
-          </Link>
+          {/* Lleva a /reservar, como el RESERVÁ de la landing. En /reservar no
+              se muestra. */}
+          {!sinReservar && (
+            <Link className="reserve-button" to="/reservar">
+              Reservá
+            </Link>
+          )}
           {sesion ? (
             <button
               ref={pillRef}
@@ -180,36 +184,42 @@ function TopbarCuenta() {
 /**
  * Topbar + hero (foto del balneario, capas de sombra y los dos orbes de
  * Bolt) + contenido + footer.
- * `titulo` puede traer <br /> y <em> (la segunda línea en dorado).
+ * `titulo` puede traer <br /> y <em> (la segunda línea en dorado). Sin
+ * `titulo` no hay hero (/reservar en Lugar y Confirmar).
+ * `heroBajo`: el hero de /reservar (60% del alto). `sinReservar`: sin el
+ * "Reservá" de la topbar. `modo="lugar"`: la página a todo el alto para el
+ * plano (sin footer; en mobile, sin topbar).
  */
-export default function ShellCuenta({ eyebrow, titulo, bajada, children }) {
+export default function ShellCuenta({ eyebrow, titulo, bajada, heroBajo = false, sinReservar = false, modo = null, children }) {
   return (
-    <div className="prius-account app-shell">
-      <TopbarCuenta />
+    <div className={`prius-account app-shell${modo === 'lugar' ? ' rv-modo-lugar' : ''}`}>
+      <TopbarCuenta sinReservar={sinReservar} />
       <main id="inicio">
-        <section className="hero-account">
-          {/* Foto del hero de la landing (decorativa) + capas de sombra en el
-              ink de la landing: lateral para leer el texto, vertical para el
-              fade. Orden: foto → capas → orbes → texto. */}
-          <img
-            className="hero-photo"
-            src="/images/prius-home-desktop.webp"
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            fetchPriority="high"
-          />
-          <div className="hero-shade" aria-hidden="true" />
-          <div className="hero-inner">
-            <div className="eyebrow">
-              <span /> {eyebrow}
+        {titulo && (
+          <section className={`hero-account${heroBajo ? ' hero-bajo' : ''}`}>
+            {/* Foto del hero de la landing (decorativa) + capas de sombra en el
+                ink de la landing: lateral para leer el texto, vertical para el
+                fade. Orden: foto → capas → orbes → texto. */}
+            <img
+              className="hero-photo"
+              src="/images/prius-home-desktop.webp"
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              fetchPriority="high"
+            />
+            <div className="hero-shade" aria-hidden="true" />
+            <div className="hero-inner">
+              <div className="eyebrow">
+                <span /> {eyebrow}
+              </div>
+              <h1>{titulo}</h1>
+              {bajada && <p>{bajada}</p>}
             </div>
-            <h1>{titulo}</h1>
-            {bajada && <p>{bajada}</p>}
-          </div>
-          <div className="hero-orb orb-one" />
-          <div className="hero-orb orb-two" />
-        </section>
+            <div className="hero-orb orb-one" />
+            <div className="hero-orb orb-two" />
+          </section>
+        )}
         <section className="account-content">{children}</section>
       </main>
       <footer className="account-footer">

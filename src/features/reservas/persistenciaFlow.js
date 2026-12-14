@@ -1,25 +1,34 @@
-// Persistencia del flujo de reserva durante el redirect de OAuth (Fase 5B).
-// El login con Google saca al cliente de la landing y lo trae de vuelta con
-// una recarga completa de la página: sin esto se pierde todo lo que cargó en
-// los pasos 2 a 4. Clave única y versionada; todo con try/catch porque
-// sessionStorage tira en modo privado de algunos browsers y con cookies de
-// terceros bloqueadas.
+// Persistencia del flujo de reserva (/reservar, 12/2026).
+// El login con Google saca al cliente de la página y lo trae de vuelta con
+// una recarga completa: sin esto se pierde todo lo que cargó. Desde
+// /reservar además se guarda en cada cambio (sessionStorage es de la
+// pestaña), así un refresh no tira las fechas ni el lugar. Clave única y
+// versionada; todo con try/catch porque sessionStorage tira en modo privado
+// de algunos browsers y con cookies de terceros bloqueadas.
 
-export const CLAVE_FLOW = 'prius_reserva_v1'
+export const CLAVE_FLOW = 'prius_reserva_v2'
+// La del flujo viejo (overlay de 6 pasos). Si un cliente salió a Google antes
+// del deploy, al volver se migra a v2 y se borra.
+export const CLAVE_FLOW_V1 = 'prius_reserva_v1'
 export const PARAM_CONTINUAR = 'reserva'
 export const VALOR_CONTINUAR = 'continuar'
+export const PASOS_FLOW = ['fechas', 'lugar', 'confirmar']
 
 // Un ida y vuelta por Google son segundos. Más de una hora es un flow
 // abandonado: mejor arrancar limpio que revivir fechas viejas.
 const TTL_MS = 60 * 60 * 1000
 
+// Paso numérico del flujo viejo → paso de /reservar.
+const PASO_V1 = { 2: 'fechas', 3: 'lugar', 4: 'confirmar', 5: 'confirmar' }
+
 // Qué se guarda: todo el estado del flow menos `resultado` (una reserva ya
 // creada no se restaura nunca) y menos los avisos efímeros.
-function serializable(state) {
+function serializable(state, paso) {
   return {
-    paso: state.paso,
+    paso: PASOS_FLOW.includes(paso) ? paso : 'fechas',
     fechas: state.fechas,
     personas: state.personas,
+    tipo: state.tipo ?? state.unidades?.principal?.tipo ?? null,
     unidades: state.unidades,
     datos: state.datos,
     leadId: state.leadId,
@@ -30,31 +39,47 @@ function serializable(state) {
   }
 }
 
-export function guardarFlow(state) {
+export function guardarFlow(state, paso = state?.paso) {
   try {
     sessionStorage.setItem(
       CLAVE_FLOW,
-      JSON.stringify({ v: 1, guardadoEn: Date.now(), state: serializable(state) }),
+      JSON.stringify({ v: 2, guardadoEn: Date.now(), state: serializable(state, paso) }),
     )
     return true
   } catch {
-    // Sin sessionStorage el login igual funciona: el cliente vuelve al
-    // cotizador desde cero en vez de a su paso 4.
+    // Sin sessionStorage el login igual funciona: el cliente vuelve a
+    // /reservar desde cero en vez de a Confirmar.
     return false
   }
 }
 
+function leerClave(clave, version) {
+  const crudo = sessionStorage.getItem(clave)
+  if (!crudo) return null
+  const guardado = JSON.parse(crudo)
+  if (guardado?.v !== version || !guardado.state) return null
+  if (Date.now() - (guardado.guardadoEn ?? 0) > TTL_MS) {
+    sessionStorage.removeItem(clave)
+    return null
+  }
+  return guardado
+}
+
+/** v1 (paso 2..5 del overlay) → v2. Mismos campos; `tipo` sale de la unidad elegida. */
+export function migrarV1(stateV1) {
+  return serializable({ ...stateV1, tipo: stateV1.unidades?.principal?.tipo ?? null }, PASO_V1[stateV1.paso] ?? 'fechas')
+}
+
 export function leerFlow() {
   try {
-    const crudo = sessionStorage.getItem(CLAVE_FLOW)
-    if (!crudo) return null
-    const guardado = JSON.parse(crudo)
-    if (guardado?.v !== 1 || !guardado.state) return null
-    if (Date.now() - (guardado.guardadoEn ?? 0) > TTL_MS) {
-      limpiarFlow()
-      return null
-    }
-    return guardado.state
+    const v2 = leerClave(CLAVE_FLOW, 2)
+    if (v2) return v2.state
+    const v1 = leerClave(CLAVE_FLOW_V1, 1)
+    if (!v1) return null
+    const migrado = migrarV1(v1.state)
+    sessionStorage.removeItem(CLAVE_FLOW_V1)
+    sessionStorage.setItem(CLAVE_FLOW, JSON.stringify({ v: 2, guardadoEn: v1.guardadoEn, state: migrado }))
+    return migrado
   } catch {
     return null
   }
@@ -63,6 +88,7 @@ export function leerFlow() {
 export function limpiarFlow() {
   try {
     sessionStorage.removeItem(CLAVE_FLOW)
+    sessionStorage.removeItem(CLAVE_FLOW_V1)
   } catch {
     // nada que hacer
   }
@@ -130,7 +156,7 @@ export function limpiarUrlRetorno() {
   }
 }
 
-/** URL a la que Google tiene que devolver al cliente. */
+/** URL a la que Google tiene que devolver al cliente que está reservando. */
 export function urlDeRetorno() {
-  return `${window.location.origin}/?${PARAM_CONTINUAR}=${VALOR_CONTINUAR}`
+  return `${window.location.origin}/reservar/confirmar?${PARAM_CONTINUAR}=${VALOR_CONTINUAR}`
 }

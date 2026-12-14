@@ -1,6 +1,6 @@
-// Reglas de qué fechas se pueden reservar online. Las usan el Paso 2 ("Fechas
-// y personas", solo la primera vez) y el selector de fechas del header del
-// marco (Fase 6B), así las dos entradas validan exactamente igual.
+// Reglas de qué fechas se pueden reservar online. Las usan Fechas de
+// /reservar y el selector de fechas del header del plano, así las dos
+// entradas validan exactamente igual.
 import { useMemo } from 'react'
 import { cotizar } from './api'
 import { dateAIso, horaArgentinaActual, hoyArgentinaISO, sumarDiasISO } from './fechas'

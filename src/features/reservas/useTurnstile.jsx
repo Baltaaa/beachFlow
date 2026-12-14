@@ -14,11 +14,11 @@ const ESPERA_WIDGET_MS = 15000
 // Cuánto se espera la respuesta del challenge una vez ejecutado.
 const ESPERA_TOKEN_MS = 30000
 
-// Widget invisible, montado una sola vez por ReservaFlow. El token es de un
+// Widget invisible, montado una sola vez por /reservar. El token es de un
 // solo uso: cada llamada a obtenerToken() espera a que el widget esté
 // montado, ejecuta el challenge, espera el resultado y resetea el widget para
-// la próxima. Las llamadas se encolan (el lead del Paso 4 y la reserva del
-// Paso 5 pueden pisarse). Nunca rechaza: sin token devuelve null y la Edge
+// la próxima. Las llamadas se encolan (el lead de "Tus datos" y la reserva de
+// Confirmar pueden pisarse). Nunca rechaza: sin token devuelve null y la Edge
 // Function responde captcha_invalido, que el paso muestra como error.
 export function useTurnstile() {
   const widgetRef = useRef(null)

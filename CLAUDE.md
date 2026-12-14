@@ -198,7 +198,8 @@ dentro del viewport por mal manejo del array en el loop infinito.
 - Fuente de verdad de reglas de negocio y datos: el CLAUDE.md de priusApp.
 
 ### Qué puede hacer la anon key (contrato)
-- Ejecutar `disponibilidad_publica(desde, hasta)`, `cotizar(tipo_unidad, tipo_alquiler, metodo, desde, hasta)` y `buscar_unidad_vecina(unidad_id, desde, hasta)`.
+- Ejecutar `disponibilidad_publica(desde, hasta)` y `cotizar(tipo_unidad, tipo_alquiler, metodo, desde, hasta)`.
+- ⚠️ **`buscar_unidad_vecina` ya no está disponible para la web** (12/2026): arranca con `fn_exigir_personal()` y `anon` no tiene EXECUTE; solo la usa el personal del CRM (un cliente con sesión también recibe 401). La vecina se calcula en el cliente con `src/features/reservas/vecina.js`, que replica exactamente su SQL sobre lo que ya devolvió `disponibilidad_publica` (mismo tipo, libre, distinta de la elegida; orden: misma fila primero, menor `|orden − orden_base|` con null como 0, `fila` y `orden` ascendentes con null al final; `contigua` = misma fila y `|Δorden| = 1`). Buscar la vecina no hace ninguna llamada de red.
 - Leer `config_reservas_publicas`.
 - Insertar en `leads` (form de contacto, comportamiento heredado).
 - Nada más: nunca lee `reservas`, `clientes` ni `pagos`.
@@ -213,16 +214,11 @@ dentro del viewport por mal manejo del array en el loop infinito.
 - El componente visual del plano se porta desde priusApp, en la fase 4, como componente puramente presentacional (recibe unidades y devuelve la grilla). Los dos repos usan Tailwind v3, así que las clases se copian tal cual.
 
 ### Form step-by-step (/reservar)
-1. Fechas y tipo de alquiler, solo los de `config.tipos_alquiler_web`. Para temporada se ofrece contacto, que genera un lead.
-2. Cantidad de personas.
-3. Carpa o sombrilla.
-4. Plano.
-5. Datos de contacto.
-6. Resumen con el precio por cada método de pago.
-7. Confirmar → QR.
+Plan original de 7 pasos; lo implementado hoy son 3 (Fechas, Lugar,
+Confirmar) más Listo: ver "Reserva online en `/reservar`".
 
 Reglas del form:
-- Capacidad: carpa 6, sombrilla 4 (dato de `unidades.capacidad`). Si las personas superan la capacidad, se marca una segunda unidad vecina (`buscar_unidad_vecina`) que el cliente puede cambiar por otra libre. Máximo `config.max_unidades_por_reserva`; si se necesitan más, se ofrece contacto con administración.
+- Capacidad: carpa 6, sombrilla 4 (dato de `unidades.capacidad`). Si las personas superan la capacidad, se marca una segunda unidad vecina (`vecina.js`, la regla de `buscar_unidad_vecina` calculada en el cliente) que el cliente puede cambiar por otra libre. Máximo `config.max_unidades_por_reserva`; si se necesitan más, se ofrece contacto con administración.
 - Si `config.activo = false`, el form muestra que las reservas online no están disponibles y ofrece contacto.
 - Sin tarifa (cotizar devuelve null), esas fechas no se pueden reservar online.
 
@@ -252,13 +248,106 @@ Reglas del form:
 - **Columnas reales de `leads`** (confirmadas por MCP): `id, created_at, nombre, telefono, email, asunto, mensaje, origen, estado, notas_crm, motivo, datos_form`. `estado` ∈ `nuevo|contactado|convertido|descartado` (default `nuevo`). `motivo` ∈ `contacto|form_abandonado|grupo_grande|temporada|sin_disponibilidad` (default `contacto`). `datos_form` es `jsonb`, nullable.
 - No existe la herramienta `generate_typescript_types` en el MCP de este repo (scope `features=database,docs`, sin el grupo `development`). `src/lib/reservas-contrato.ts` quedó escrito a mano a partir del schema real en vez de derivarse de un `src/types/supabase.ts` generado — si se necesita ese archivo, hay que ampliar el scope del MCP desde priusApp/Supabase o generarlo con la CLI de Supabase (no instalada en este entorno).
 
+## Reserva online en `/reservar` (12/2026, rama `reservar-v2`)
+
+⚠️ **Reemplaza al overlay de 6 pasos** (Fases 4B a 6B, más abajo: lo que
+dicen de `ReservaFlow`, `PanelReserva`, `BarraPaso` y `pasos/Paso2..6` es
+histórico; esos archivos ya no existen). **Ninguna regla de negocio cambió:**
+cambiaron el recorrido y la piel.
+
+### Rutas y pasos
+Cualquier "Reservá" lleva a **`/reservar`**, una página con el shell de Mi
+cuenta (`ShellCuenta`, todo dentro de `.prius-account`; estilos en
+`src/styles/reservar.css`). Cada paso es una ruta, así el "atrás" del
+navegador vuelve un paso:
+1. **`/reservar` — Fechas** (`pagina/PasoFechas.jsx`): Día / Período (solo los
+   de `config.tipos_alquiler_web`; con uno solo no hay segmented), calendario
+   (día con flechas ‹ ›; período con dos clics y mínimo 2 días), personas y
+   carpa o sombrilla. Cada card muestra la capacidad de `unidades.capacidad`
+   (vía `disponibilidad_publica`) y el precio en efectivo de `cotizar`; sin
+   tarifa dice "Sin tarifa online" y queda deshabilitada; si el grupo necesita
+   más que `max_unidades_por_reserva`, lo avisa y ofrece la consulta. Hero bajo
+   (60% del de Mi cuenta) solo en este paso.
+2. **`/reservar/lugar` — Lugar** (`pagina/PasoLugar.jsx` +
+   `pagina/usePlanoLugar.jsx`): el plano de priusApp sin excepciones
+   (`MarcoPlanoClaro` + `PlanoClaro` + `CeldaClara`) a todo el alto debajo de
+   la topbar y el stepper. En mobile (<768) se oculta la topbar y queda el
+   stepper compacto ("← · 2 de 3 · Elegí tu lugar") con el marco compacto a
+   pantalla completa. Los chips arrancan en el tipo elegido; fechas y personas
+   se cambian desde el header; sin `onCerrar`. Pie: resumen, precio estimado,
+   "Elegí por mí" y "Continuar".
+3. **`/reservar/confirmar` — Confirmar** (`pagina/PasoConfirmar.jsx` +
+   `pagina/TusDatos.jsx`): grilla de Mi cuenta (resumen a la izquierda con
+   "Cambiar"; a la derecha Tus datos, Cómo pagás, el checkbox obligatorio y
+   "Confirmar reserva"). Tus datos tiene los 4 estados de vínculo de la Fase 5B.
+4. **`/reservar/listo`**: `TarjetaQR` con el QR y el código reales, el badge
+   (una reserva web sin pago nace preconfirmada; cuando `mi_cuenta()` la trae
+   se usa la suya), "Ver en mi cuenta" y "Volver al inicio". Refresca la cuenta.
+
+**Guardas** (`src/pages/Reservar.jsx`): sin fechas válidas o sin tipo, Lugar y
+Confirmar vuelven a `/reservar`; sin unidad, Confirmar vuelve a Lugar; Listo
+sin una reserva recién creada va a `/mi-cuenta/reservas`. Volver desde Listo
+arranca de cero. Reservas pausadas o env vars faltantes: "Reservas online
+pausadas" con WhatsApp y "Dejar mi consulta".
+
+**Entradas:** RESERVÁ del navbar (desktop y mobile), "Reservá" de la topbar de
+Mi cuenta (no se muestra dentro de `/reservar`), "Reservar" / "Reservar
+ahora" de Mi cuenta y "Carpas & Sombrillas" del cotizador (navega; las otras 3
+opciones no cambiaron). **Salidas a consulta** (temporada, grupo grande, sin
+disponibilidad, pausadas, límites): `navigate('/#contacto', { state:
+{ consultaReserva: { asunto, mensaje } } })`; `ContactSection` arranca en su
+Paso 2 de datos con ese asunto y mensaje y manda lo de siempre a n8n.
+
+### "Elegí por mí" (decisión de Balta: el orden del plano)
+`src/features/reservas/elegirPorMi.js` (con tests): la primera unidad libre del
+tipo elegido en el orden de `disponibilidad_publica` (`fila` y `orden`
+ascendentes, nulls al final). Si hacen falta dos, la segunda es la vecina de
+`vecina.js`. Sin par: el aviso de siempre y la consulta. Sin ninguna libre:
+"No quedan lugares libres para esas fechas" y la consulta. La marca en el
+plano (elegida y sugerida), acerca el mapa si la casilla se ve chica y se puede
+cambiar tocando otra.
+
+### Persistencia v2 y login
+- `sessionStorage`, clave **`prius_reserva_v2`**
+  (`persistenciaFlow.js`): mismos campos que la v1 más `tipo`, con
+  `paso: 'fechas' | 'lugar' | 'confirmar'`; TTL 1 h; nunca el `resultado`. Se
+  guarda en cada cambio (también sobrevive a un refresh de la pestaña).
+- Al leer, una **v1** (`prius_reserva_v1`, del overlay) se migra (2 → fechas,
+  3 → lugar, 4 y 5 → confirmar) y se borra.
+- `redirectTo` = `window.location.origin + '/reservar/confirmar?reserva=continuar'`.
+  **Compatibilidad:** `/?reserva=continuar` con un flow guardado redirige a
+  `/reservar/confirmar` (`LandingPage.jsx`, después de que supabase-js lea la
+  sesión de la URL; el error de OAuth viaja en el state de la navegación).
+- Al entrar a Confirmar se revisa que lo elegido siga libre; si no, vuelve a
+  Lugar con "Alguien reservó esa unidad recién."
+
+### Ocupación en vivo y el respaldo de 60 s
+`useDisponibilidad` no cambió: RPC, Broadcast `disponibilidad`/`cambio` con
+debounce de 500 ms, al volver el foco y cada 60 s, más ↻. **El respaldo de
+60 s no se saca:** el Broadcast sale de triggers en `reservas` y `unidades`, y
+una preconfirmada que **vence por `vence_at`** no dispara ningún evento; lo
+único que la libera en la web es ese refresco periódico.
+
+### Errores al confirmar (los mismos mapeos de `api.js`)
+`login_requerido` → vuelve a Tus datos con "Tu sesión venció…" sin perder
+nada; `unidad_no_disponible` → Lugar con el aviso; `sin_tarifa` → Fechas;
+`reservas_desactivadas` → pausadas; `limite_por_telefono` /
+`limite_por_cuenta` → su texto y "Consultar"; el resto, su texto y WhatsApp.
+
+### Tests y `check:plano`
+`e2e/reservar.spec.js` (Fechas, guardas, atrás, entradas, login, migración,
+Listo), `e2e/marco-reserva.spec.js` (el plano en la página, Broadcast simulado
+con `simularRealtime`, vecina, "Elegí por mí"), `e2e/cuenta-google.spec.js`
+(Tus datos y errores) y `reserva-flow*.spec.js`. **`pnpm check:plano`** hace
+`diff -r` contra `../../prius-app/src/components/plano` y falla si hay
+diferencias (si priusApp no está al lado, avisa y sale sin error).
+
 ## Fase 4B — Reserva online sin pago (implementado, rama `fase4b-reservas`)
 
 ### Flujo implementado
 En el Paso 1 del cotizador existente (`ContactSection.jsx`), la opción
-**"Carpas & Sombrillas"** entra al flujo de reserva de 6 pasos
-(`src/features/reservas/ReservaFlow.jsx`) en vez de ir directo al Paso 2 de
-datos de siempre. Las otras 3 opciones (Cabinas & Lockers, Eventos, Otra
+**"Carpas & Sombrillas"** lleva a `/reservar` (desde 12/2026; antes abría el
+flujo de 6 pasos) en vez de ir directo al Paso 2 de datos de siempre. Las otras 3 opciones (Cabinas & Lockers, Eventos, Otra
 consulta) siguen exactamente igual, con el mismo `fetch` al webhook de n8n
 de siempre — nada de su código se tocó.
 
@@ -299,20 +388,20 @@ landing.
 `api.js` (RPCs + Edge Functions con mapeo de errores de negocio),
 `mensajes.js`, `fechas.js`, `useConfigReservas.js`, `useDisponibilidad.js`
 (RPC + Broadcast `disponibilidad`/`cambio`, debounce 500ms),
-`useReservaFlow.js` (estado completo del flujo vía `useReducer`),
-`useTurnstile.jsx`, `ReservaFlow.jsx`, `marco/` (Fase 6B, ver abajo),
-`EstadoPausadas.jsx`, `pasos/Paso2..6*.jsx` (el Paso 3 es el hook
-`usePaso3Plano`).
+`useTurnstile.jsx`, `vecina.js`, `elegirPorMi.js`, `persistenciaFlow.js`,
+`reglasFechas.js`, `marco/` (selectores de fechas y personas, leyenda, pie
+del marco) y `pagina/` (los pasos de `/reservar` y su estado,
+`useFlowReservar.js`). La página es `src/pages/Reservar.jsx`.
 
 ### Plano
 `src/components/plano/` sigue siendo copia exacta de priusApp — no se edita
 acá (ver `PORTABILIDAD.md`). Hoy es la de **priusApp `6e8aaaf`** (Fase 6A.2,
 rama `fase6a-plano-clientes`). Zoom, pan y gestos son de esa carpeta
 (`usePlanoEncuadre`, `ZoomPanPinch`); "el primer toque acerca" vive afuera,
-en `pasos/Paso3Plano.jsx`, a propósito. Ver "Fase 6B" abajo.
+en `pagina/usePlanoLugar.jsx`, a propósito. Ver "Fase 6B" abajo.
 
 ### Turnstile
-Un solo widget invisible/managed montado por `ReservaFlow` (`useTurnstile`),
+Un solo widget invisible/managed montado por `/reservar` (`useTurnstile`),
 reseteado después de cada uso porque el token es de un solo uso.
 `obtenerToken()` espera a que el widget esté renderizado (`onWidgetLoad`,
 hasta 15 s) antes de `execute()`, encola las llamadas (lead y reserva pueden
@@ -332,7 +421,7 @@ excepción sincrónica si falta la URL; como ese módulo se importa desde
 var faltante dejaba **toda la landing en blanco**, no solo el cotizador.
 Ahora exporta `supabaseConfigurado` (boolean) y `supabase` (cliente real, o
 `null` si falta algo). Lo mismo con `VITE_TURNSTILE_SITE_KEY`
-(`turnstileConfigurado` en `useTurnstile.jsx`). `ReservaFlow.jsx` chequea
+(`turnstileConfigurado` en `useTurnstile.jsx`). `Reservar.jsx` chequea
 ambos flags antes de renderizar cualquier paso: si falta cualquiera de los
 dos, muestra directamente el estado "Reservas Online Pausadas" — el resto
 de la landing sigue funcionando normal. Verificado a mano simulando cada
@@ -398,21 +487,22 @@ Edge Functions.
   `detectSessionInUrl: true` y **`flowType: 'pkce'`**. Los dos primeros ya eran
   el default de auth-js; `pkce` **no** lo es (el default es `'implicit'`).
 - Antes de mandar al cliente a Google se guarda el flow entero en
-  **`sessionStorage`**, clave versionada **`prius_reserva_v1`**
+  **`sessionStorage`**, clave versionada (hoy **`prius_reserva_v2`**, ver
+  "Reserva online en `/reservar`"; la `v1` se migra al leerla)
   (`src/features/reservas/persistenciaFlow.js`), todo con try/catch y con un
   TTL de 1 hora. Se guarda paso, fechas, personas, unidades elegida y
   sugerida, método, `leadId` y datos tipeados; **nunca** el `resultado` de una
   reserva ya creada.
-- `redirectTo` es `window.location.origin + '/?reserva=continuar'` — anda
+- `redirectTo` es `window.location.origin + '/reservar/confirmar?reserva=continuar'`
+  (antes `/?reserva=continuar`, que hoy redirige ahí) — anda
   igual en localhost, en la preview y en producción, sin hardcodear nada.
   `queryParams: { prompt: 'select_account' }`.
-- Al volver con `?reserva=continuar`, `ContactSection` abre el cotizador en
-  "Carpas & Sombrillas" con el estado restaurado, hace scroll a la tarjeta y
-  limpia el parámetro de la URL con `replaceState`.
+- Al volver con `?reserva=continuar`, `/reservar/confirmar` restaura el flow
+  y limpia el parámetro de la URL con `replaceState`.
 - La clave se borra al confirmar la reserva, al resetear el flow y al salir
   hacia el form de consulta.
-- Si al restaurar la unidad guardada ya está ocupada, `ReservaFlow` vuelve a
-  pedir `disponibilidad_publica`, la deselecciona y manda al Paso 3 con el
+- Si al restaurar la unidad guardada ya está ocupada, Confirmar vuelve a
+  pedir `disponibilidad_publica`, la deselecciona y manda a Lugar con el
   mismo aviso que usa el Realtime.
 - Si el login falla o el cliente cancela en Google, vuelve al mismo paso con
   "No pudimos iniciar sesión con Google. Probá de nuevo." y el form intacto.
@@ -525,6 +615,8 @@ anónimo no puede pasar de ahí.
 ## Fase 6B — Reserva con el plano "vista clientes" + Mi cuenta (rama `fase4b-reservas`)
 
 ### Overlay con marco fijo
+⚠️ **Histórico (12/2026):** el overlay, `ReservaFlow`, `BarraPaso` y los
+`pasos/` se borraron; el flujo es `/reservar`. Lo de abajo describe cómo era.
 Elegir "Carpas & Sombrillas" en el cotizador abre el flujo como overlay
 (`marco/PanelReserva.jsx`, portal a `body`). El cotizador queda abajo, en su
 Paso 1, y vuelve ahí al cerrar.
@@ -751,7 +843,7 @@ Bolt no tenía (filas, detalle, QR real, badges por estado) va en la sección
 - **Vínculo pendiente:** solo sus reservas web (las de esa cuenta) y el aviso
   "Tu cuenta se confirma en recepción"; nada del cliente existente.
 - **Datos:** solo `mi_cuenta()` vía `useCuentaCliente`. Se refresca al entrar
-  a la sección (una vez por usuario) y al confirmar una reserva (Paso 6).
+  a la sección (una vez por usuario) y al confirmar una reserva (Listo de `/reservar`).
   `reservas_web` sale siempre de esta cuenta (`codigos_reserva.user_id`,
   priusApp `3c64b68`), también con vínculo `pendiente` y `ninguno`.
 - `e2e/mi-cuenta.spec.js`: cada tab con confirmado con unidad, confirmado sin
@@ -761,9 +853,8 @@ Bolt no tenía (filas, detalle, QR real, badges por estado) va en la sección
   popover, menú mobile, Cerrar sesión).
 
 ### `/r/:codigo` y Paso 6 (Tarea 6)
-- **Paso 6:** botón principal "Ver en mi cuenta", que cierra el overlay y
-  lleva a `/mi-cuenta/reservas/<codigo>`. "Listo" cierra y queda en la
-  landing.
+- **Listo** (`/reservar/listo`, antes el Paso 6): "Ver en mi cuenta" lleva a
+  `/mi-cuenta/reservas/<codigo>`; "Volver al inicio", a la landing.
 - **`/r/:codigo`:** con sesión y la reserva en `reservas_web` de esa cuenta,
   redirige (`replace`) a `/mi-cuenta/reservas/<codigo>` sin consultar nada.
   Si no hay sesión o no es suya, sigue siendo la página pública con datos

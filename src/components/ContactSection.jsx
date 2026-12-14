@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { 
   Mail, 
   Phone, 
@@ -16,9 +17,7 @@ import {
   Zap,
   Award
 } from "lucide-react";
-import ReservaFlow from "../features/reservas/ReservaFlow";
-import { hayQueContinuar, leerErrorOAuth, limpiarUrlRetorno } from "../features/reservas/persistenciaFlow";
-import { mensajeDeErrorOAuth } from "../features/reservas/mensajes";
+import { leerErrorOAuth, limpiarUrlRetorno } from "../features/reservas/persistenciaFlow";
 
 const ID_RESERVA_CARPAS_SOMBRILLAS = "Reserva de carpas / sombrillas";
 
@@ -32,33 +31,37 @@ const ASUNTO_OPTIONS = [
 const N8N_WEBHOOK_URL = import.meta.env.VITE_N8N_WEBHOOK_URL ?? "";
 
 export default function ContactSection() {
-  // Vuelta del login con Google (Fase 5B): se lee una sola vez, antes de
-  // limpiar la URL, y abre el overlay de reserva (Fase 6B) directo con el
-  // estado restaurado desde sessionStorage.
-  const [continuarReserva] = useState(hayQueContinuar);
-  // Si Google/Supabase volvieron con ?error=...#error=..., el Paso 4 lo
-  // explica en vez de quedar mudo.
+  const navigate = useNavigate();
+  const location = useLocation();
+  // /reservar delega acá cuando no puede resolver algo (temporada, grupo
+  // grande, sin disponibilidad, pausadas, límite por teléfono): llega con
+  // { consultaReserva: { asunto, mensaje } } en el state de la navegación y
+  // el cotizador arranca en su Paso 2 de datos, con el mismo envío a n8n de
+  // siempre (sin tocar su payload).
+  const [consultaReserva] = useState(() => location.state?.consultaReserva ?? null);
+  // Vuelta de un login de Google con error y sin reserva en curso (el navbar
+  // muestra el aviso): la URL se limpia.
   const [errorLogin] = useState(leerErrorOAuth);
-  const [step, setStep] = useState(1);
-  const [modoReserva, setModoReserva] = useState(continuarReserva);
+  const [step, setStep] = useState(consultaReserva ? 2 : 1);
   const tarjetaRef = useRef(null);
 
   useEffect(() => {
-    // La URL se limpia siempre que haya algo de la vuelta de OAuth, aunque no
-    // haya flow guardado para restaurar.
-    if (continuarReserva || errorLogin) limpiarUrlRetorno();
-    if (!continuarReserva) return;
-    // Scroll a la tarjeta del cotizador: el overlay abre solo, pero al
-    // cerrarlo el cliente tiene que quedar donde dejó el form, no arriba.
-    tarjetaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [continuarReserva, errorLogin]);
-  const [form, setForm] = useState({
+    if (errorLogin) limpiarUrlRetorno();
+  }, [errorLogin]);
+
+  // El contexto de la consulta se usa una sola vez: fuera del historial, así
+  // un refresh o un "atrás" no lo vuelve a cargar.
+  useEffect(() => {
+    if (consultaReserva) navigate(`${location.pathname}${location.hash}`, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [form, setForm] = useState(() => ({
     nombre: "",
     telefono: "",
     email: "",
-    asunto: "",
-    mensaje: "",
-  });
+    asunto: consultaReserva?.asunto ?? "",
+    mensaje: consultaReserva?.mensaje ?? "",
+  }));
 
   const [status, setStatus] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -88,8 +91,9 @@ export default function ContactSection() {
   }
 
   function handleSelectAsunto(asuntoId) {
+    // "Carpas & Sombrillas" es la reserva online: va a /reservar.
     if (asuntoId === ID_RESERVA_CARPAS_SOMBRILLAS) {
-      setModoReserva(true);
+      navigate("/reservar");
       return;
     }
     setForm((prev) => ({ ...prev, asunto: asuntoId }));
@@ -97,23 +101,6 @@ export default function ContactSection() {
     setTimeout(() => {
       setStep(2);
     }, 280);
-  }
-
-  // El flujo de reserva (ReservaFlow) delega acá cuando no puede resolver
-  // algo (temporada, grupo grande, sin disponibilidad, pausadas, límite por
-  // teléfono) — reusa este mismo Paso 2 y el mismo envío a n8n de siempre,
-  // sin tocar su payload.
-  function handleIrAConsultaForm({ asunto, mensaje }) {
-    setModoReserva(false);
-    setForm((prev) => ({ ...prev, asunto, mensaje }));
-    setStep(2);
-  }
-
-  // Cerrar el overlay de reserva (X, Escape, click afuera o "Listo" en el
-  // Paso 6): el cotizador vuelve a su Paso 1.
-  function handleCerrarReserva() {
-    setModoReserva(false);
-    setStep(1);
   }
 
   function handleChange(e) {
@@ -298,16 +285,6 @@ export default function ContactSection() {
           {/* Bloque Derecho: Formulario Interactivo Paso a Paso */}
           <div className="lg:col-span-8 p-6 md:p-8 2xl:p-10 bg-surface flex flex-col justify-between min-h-[420px] lg:min-h-[440px]">
 
-            {/* Fase 6B: el flujo de reserva es un overlay (portal a body); el
-                cotizador queda abajo, en su Paso 1. */}
-            {modoReserva && (
-              <ReservaFlow
-                onIrAConsultaForm={handleIrAConsultaForm}
-                onCerrar={handleCerrarReserva}
-                continuar={continuarReserva}
-                avisoLogin={errorLogin ? mensajeDeErrorOAuth(errorLogin) : null}
-              />
-            )}
               <>
             {/* Barra de Progreso */}
             {status !== "success" && (

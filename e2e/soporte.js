@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { expect } from '@playwright/test'
 
 // Soporte compartido de los specs con sesión y flow simulados (Fase 5B, 6B).
 // Nunca se hace un login real de Google acá: se siembra una sesión simulada en el storage de auth-js y se
@@ -8,7 +9,8 @@ import { readFileSync } from 'node:fs'
 export const SUPABASE_URL = leerEnv('VITE_SUPABASE_URL')
 export const PROJECT_REF = new URL(SUPABASE_URL).hostname.split('.')[0]
 export const CLAVE_AUTH = `sb-${PROJECT_REF}-auth-token`
-export const CLAVE_FLOW = 'prius_reserva_v1'
+export const CLAVE_FLOW = 'prius_reserva_v2'
+export const CLAVE_FLOW_V1 = 'prius_reserva_v1'
 
 export function leerEnv(clave) {
   const archivo = readFileSync(new URL('../.env', import.meta.url), 'utf8')
@@ -65,16 +67,34 @@ export const UNIDAD = {
   bloqueada: false,
 }
 
-export function flowGuardado(paso) {
-  const hoy = new Date()
-  const desde = new Date(hoy.getTime() + 7 * 86400000).toISOString().slice(0, 10)
+// Otra unidad para los specs con varias: misma fila 1 que la carpa 19 salvo
+// que se diga otra cosa, `orden` = número.
+export function unidadDePrueba(numero, extra = {}) {
   return {
-    v: 1,
+    ...UNIDAD,
+    unidad_id: `11111111-1111-4111-8111-${String(numero).padStart(9, '0')}${(extra.tipo ?? 'carpa').slice(0, 3)}`,
+    numero,
+    orden: numero,
+    ...extra,
+  }
+}
+
+function fechaDePrueba() {
+  return new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
+}
+
+// Flow guardado de /reservar (v2): `paso` es 'fechas' | 'lugar' | 'confirmar'.
+// Por default, un día dentro de una semana, 4 personas y la carpa 19 elegida.
+export function flowGuardado(paso = 'confirmar') {
+  const desde = fechaDePrueba()
+  return {
+    v: 2,
     guardadoEn: Date.now(),
     state: {
       paso,
       fechas: { desde, hasta: desde, tipoAlquiler: 'dia' },
       personas: 4,
+      tipo: 'carpa',
       unidades: { principal: UNIDAD, sugerida: null },
       datos: { nombre: '', apellido: '', telefono: '', email: '', dni: '' },
       leadId: null,
@@ -84,6 +104,13 @@ export function flowGuardado(paso) {
       motivoConsulta: null,
     },
   }
+}
+
+// El del overlay viejo de 6 pasos (prius_reserva_v1), para la migración.
+export function flowGuardadoV1(paso) {
+  const { state } = flowGuardado()
+  const { tipo: _tipo, ...resto } = state
+  return { v: 1, guardadoEn: Date.now(), state: { ...resto, paso } }
 }
 
 export const CUENTAS = {
@@ -116,18 +143,23 @@ export const CUENTAS = {
   },
 }
 
-// `flow`: flow guardado a restaurar (default: el del Paso `paso` con la
-// carpa 19 elegida); `unidades`: respuesta de disponibilidad_publica.
-export async function prepararPagina(page, { cuenta, paso = 4, flow = flowGuardado(paso), unidades = [UNIDAD], nombreGoogle }) {
+// `flow`: flow guardado a restaurar (default: el del paso `paso` con la carpa
+// 19 elegida; null = sin flow); `claveFlow`: dónde se siembra (v2 o v1);
+// `unidades`: respuesta de disponibilidad_publica; `config`: la fila de
+// config_reservas_publicas; `tarifa(body)`: precio que devuelve cotizar.
+export async function prepararPagina(
+  page,
+  { cuenta, paso = 'confirmar', flow = flowGuardado(paso), claveFlow = CLAVE_FLOW, unidades = [UNIDAD], nombreGoogle, config = CONFIG, tarifa = () => 45000 },
+) {
   // Config con reservas activas y una tarifa, como el mock de la Fase 4B.
   // Config fija (no la real): con la sesión simulada supabase-js manda el JWT
   // falso y PostgREST rechaza la lectura, que quedaba en null.
   await page.route('**/rest/v1/config_reservas_publicas**', (route) => {
     const comoObjeto = (route.request().headers()['accept'] ?? '').includes('vnd.pgrst.object')
-    return route.fulfill({ status: 200, contentType: 'application/json', json: comoObjeto ? CONFIG : [CONFIG] })
+    return route.fulfill({ status: 200, contentType: 'application/json', json: comoObjeto ? config : [config] })
   })
   await page.route('**/rest/v1/rpc/cotizar', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: '45000' }),
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(tarifa(route.request().postDataJSON() ?? {})) }),
   )
   await page.route('**/rest/v1/rpc/disponibilidad_publica', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(unidades) }),
@@ -150,14 +182,21 @@ export async function prepararPagina(page, { cuenta, paso = 4, flow = flowGuarda
   )
 
   await page.addInitScript(
-    ({ claveAuth, claveFlow, sesion, flow }) => {
+    ({ claveAuth, claveFlow, sesion, flow, marca }) => {
       if (sesion) window.localStorage.setItem(claveAuth, JSON.stringify(sesion))
       else window.localStorage.removeItem(claveAuth)
-      window.sessionStorage.setItem(claveFlow, JSON.stringify(flow))
+      // Una sola vez por llamada: si el test navega, la página ya guardó lo
+      // suyo y no se pisa.
+      if (window.sessionStorage.getItem(marca)) return
+      window.sessionStorage.setItem(marca, '1')
+      window.sessionStorage.removeItem('prius_reserva_v1')
+      window.sessionStorage.removeItem('prius_reserva_v2')
+      if (flow) window.sessionStorage.setItem(claveFlow, JSON.stringify(flow))
     },
     {
       claveAuth: CLAVE_AUTH,
-      claveFlow: CLAVE_FLOW,
+      claveFlow,
+      marca: `__flow_sembrado_${Math.random().toString(36).slice(2)}`,
       sesion: cuenta ? sesionFalsa({ email: cuenta.email, nombreGoogle: nombreGoogle ?? cuenta.nombre_google ?? 'Test' }) : null,
       flow,
     },
@@ -171,8 +210,7 @@ export async function prepararPagina(page, { cuenta, paso = 4, flow = flowGuarda
 //   primer toque acerca ("Tocá de nuevo para elegir") y el segundo elige.
 // `celda`: el data-celda ("carpa-19") o un locator ya armado.
 export async function tocarCelda(page, celda) {
-  const boton =
-    typeof celda === 'string' ? page.locator(`[data-panel-reserva] [data-cuerpo-marco] [data-celda="${celda}"]`) : celda
+  const boton = typeof celda === 'string' ? page.locator(`[data-cuerpo-marco] [data-celda="${celda}"]`) : celda
   const amplia = page.viewportSize().width >= 768
   const objetivo = amplia ? boton.locator('xpath=..') : boton
   const estadoAntes = await boton.getAttribute('data-estado')
@@ -185,3 +223,44 @@ export async function tocarCelda(page, celda) {
     await page.waitForTimeout(400)
   }
 }
+
+// Realtime simulado: el WebSocket de Supabase pasa por acá. Responde el join
+// y el heartbeat, y `emitirCambio()` manda el Broadcast
+// `disponibilidad`/`cambio` (protocolo Phoenix v2: [join_ref, ref, topic,
+// event, payload]). `unido()`: si el canal ya se unió.
+export async function simularRealtime(page) {
+  let socket = null
+  let topic = null
+  let joinRef = null
+  await page.routeWebSocket(/realtime\/v1\/websocket/, (ws) => {
+    socket = ws
+    ws.onMessage((crudo) => {
+      if (typeof crudo !== 'string') return
+      const [jr, ref, t, evento] = JSON.parse(crudo)
+      if (evento === 'phx_join') {
+        topic = t
+        joinRef = jr
+        ws.send(JSON.stringify([jr, ref, t, 'phx_reply', { status: 'ok', response: { postgres_changes: [] } }]))
+      } else if (evento === 'heartbeat' || evento === 'access_token') {
+        ws.send(JSON.stringify([jr, ref, t, 'phx_reply', { status: 'ok', response: {} }]))
+      }
+    })
+  })
+  return {
+    unido: () => !!topic,
+    emitirCambio: () =>
+      socket?.send(JSON.stringify([joinRef, null, topic, 'broadcast', { type: 'broadcast', event: 'cambio', payload: {} }])),
+  }
+}
+
+// La consulta de siempre: el cotizador en su Paso 2 de datos. El contexto
+// (motivo, fechas, personas) va en el mensaje, que está en el Paso 3.
+export async function mensajeDeConsulta(page) {
+  await expect(page.locator('input[name="nombre"]')).toBeVisible()
+  await page.locator('input[name="nombre"]').fill('Test')
+  await page.locator('input[name="telefono"]').fill('+54 223 576 5482')
+  await page.locator('input[name="email"]').fill('test@example.com')
+  await page.locator('#contacto').getByRole('button', { name: /Siguiente/i }).click()
+  return page.locator('textarea[name="mensaje"]')
+}
+
