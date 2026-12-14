@@ -47,15 +47,9 @@ export async function cotizar(tipoUnidad, tipoAlquiler, metodo, desde, hasta) {
   return data // number | null
 }
 
-export async function buscarUnidadVecina(unidadId, desde, hasta) {
-  const { data, error } = await requerirSupabase().rpc('buscar_unidad_vecina', {
-    p_unidad: unidadId,
-    p_desde: desde,
-    p_hasta: hasta,
-  })
-  if (error) throw new ReservaApiError('interno')
-  return data ?? [] // [{ unidad_id, contigua }]
-}
+// buscar_unidad_vecina ya no se llama desde la web: arranca con
+// fn_exigir_personal() y solo la puede ejecutar el personal del CRM. La vecina
+// se calcula en el cliente (vecina.js) sobre disponibilidad_publica.
 
 export async function obtenerConfigReservas() {
   const { data, error } = await requerirSupabase().from('config_reservas_publicas').select('*').single()

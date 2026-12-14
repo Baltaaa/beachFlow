@@ -43,6 +43,8 @@ export type CotizarArgs = {
 export type CotizarResult = number | null
 
 // buscar_unidad_vecina(p_unidad uuid, p_desde date, p_hasta date)
+// ⚠️ Desde 12/2026 la web NO la llama: arranca con fn_exigir_personal() (solo
+// personal del CRM). La vecina se calcula en src/features/reservas/vecina.js.
 //   RETURNS TABLE(unidad_id uuid, contigua boolean)
 // Ojo: NO devuelve los datos completos de la unidad (fila/orden/capacidad/etc),
 // solo el id y si es contigua. Para mostrarla en el plano hay que cruzarla con

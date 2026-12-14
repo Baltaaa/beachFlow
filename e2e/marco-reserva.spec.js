@@ -196,11 +196,10 @@ test('desde el Paso 5 las fechas y las personas quedan fijas', async ({ page }) 
 
 test('personas desde el header: vecina, y grupo grande sale a consulta', async ({ page }) => {
   await prepararPagina(page, { cuenta: null, paso: 3 })
+  // La vecina se calcula en el cliente: buscar_unidad_vecina es solo para
+  // el personal del CRM (401 desde la web).
   const vecinas = []
-  await page.route('**/rest/v1/rpc/buscar_unidad_vecina', (route) => {
-    vecinas.push(route.request().postDataJSON())
-    return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
-  })
+  page.on('request', (r) => r.url().includes('buscar_unidad_vecina') && vecinas.push(r.url()))
   await page.goto('/?reserva=continuar')
   await expect(page.getByText('Paso 3 de 6')).toBeVisible({ timeout: 10000 })
 
@@ -209,8 +208,8 @@ test('personas desde el header: vecina, y grupo grande sale a consulta', async (
   // 4 → 8 personas: con capacidad 6 hacen falta dos unidades.
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Una persona más' }).click()
   await page.getByRole('button', { name: 'Aplicar' }).click()
-  await expect.poll(() => vecinas.length).toBe(1)
   await expect(page.getByText('No hay otra unidad libre para esas fechas.')).toBeVisible()
+  expect(vecinas).toEqual([])
   await expect(siguiente(page)).toBeDisabled()
 
   // Muchas personas: grupo grande → se cierra el overlay y queda el form de
@@ -248,9 +247,6 @@ test('plano en vivo: 4 estados, chips, refrescar y el primer toque acerca', asyn
     ]
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(lista) })
   })
-  await page.route('**/rest/v1/rpc/buscar_unidad_vecina', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ unidad_id: C20.unidad_id, contigua: true }]) }),
-  )
   await page.goto('/?reserva=continuar')
   await expect(page.getByText('Paso 3 de 6')).toBeVisible({ timeout: 10000 })
   const cuerpo = page.locator('[data-panel-reserva] [data-cuerpo-marco]')
@@ -301,5 +297,30 @@ test('plano en vivo: 4 estados, chips, refrescar y el primer toque acerca', asyn
   await expect(celda('carpa-19')).toHaveAttribute('data-estado', 'ocupada')
   await expect(page.locator('[data-pie-marco]')).toContainText('Elegí tu lugar en el plano')
   await page.screenshot({ path: `test-results/plano-${testInfo.project.name}-tomada.png` })
+  expect(errores).toEqual([])
+})
+
+// Bug del preview: con 7 personas, elegir una carpa llamaba a
+// buscar_unidad_vecina (401 para la web): la vecina no aparecía y "Siguiente"
+// quedaba deshabilitado sin aviso. Ahora la vecina sale del cliente.
+test('grupo de 7: aparece la vecina y "Siguiente" se habilita, sin llamar a buscar_unidad_vecina', async ({ page }) => {
+  const errores = []
+  page.on('pageerror', (e) => errores.push(e.message))
+  const rpc = []
+  page.on('request', (r) => r.url().includes('buscar_unidad_vecina') && rpc.push(r.url()))
+  const C20 = { ...UNIDAD, unidad_id: '11111111-1111-4111-8111-000000000020', numero: 20, orden: 20 }
+  await prepararPagina(page, {
+    cuenta: null,
+    paso: 3,
+    unidades: [UNIDAD, C20],
+    flow: { ...flowGuardado(3), state: { ...flowGuardado(3).state, personas: 7, unidades: { principal: null, sugerida: null } } },
+  })
+  await page.goto('/?reserva=continuar')
+  await expect(page.getByText('Paso 3 de 6')).toBeVisible({ timeout: 10000 })
+  await tocarCelda(page, 'carpa-19')
+  const cuerpo = page.locator('[data-panel-reserva] [data-cuerpo-marco]')
+  await expect(cuerpo.locator('[data-celda="carpa-20"]')).toHaveAttribute('data-estado', 'sugerida')
+  await expect(siguiente(page)).toBeEnabled()
+  expect(rpc).toEqual([])
   expect(errores).toEqual([])
 })

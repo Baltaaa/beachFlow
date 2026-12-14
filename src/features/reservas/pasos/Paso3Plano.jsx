@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDisponibilidad } from '../useDisponibilidad'
-import { buscarUnidadVecina } from '../api'
+import { buscarVecina } from '../vecina'
 import PlanoClaro from '../../../components/plano/PlanoClaro'
 import CeldaClara from '../../../components/plano/CeldaClara'
 import {
@@ -98,15 +98,18 @@ export function usePaso3Plano({ activo, config, state, actions, onIrAConsulta, t
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unidades, rango, activo])
 
-  // Busca la vecina para un grupo que necesita dos unidades.
+  // Vecina para un grupo que necesita dos unidades. Se calcula acá, sobre lo
+  // que ya devolvió disponibilidad_publica (vecina.js replica el SQL de
+  // buscar_unidad_vecina): esa RPC es solo para el personal del CRM y desde
+  // la web respondía 401, la vecina no aparecía y "Siguiente" quedaba
+  // deshabilitado sin aviso.
   const completarConVecina = useCallback(
-    async (slot) => {
-      const vecinas = await buscarUnidadVecina(slot.unidad_id, desde, hasta)
-      const encontrada = vecinas[0] ? unidades.find((u) => u.unidad_id === vecinas[0].unidad_id) : null
-      if (encontrada && !encontrada.bloqueada) actions.setUnidadSugerida(encontrada)
+    (slot) => {
+      const vecina = buscarVecina(slot, unidades)
+      if (vecina) actions.setUnidadSugerida(vecina.unidad)
       else setAviso(MENSAJE_SIN_VECINA)
     },
-    [desde, hasta, unidades, actions],
+    [unidades, actions],
   )
 
   // Personas cambiadas desde el header con la selección hecha: misma regla
@@ -121,7 +124,7 @@ export function usePaso3Plano({ activo, config, state, actions, onIrAConsulta, t
   }, [state.personas, datosAlDia, activo])
 
   const elegir = useCallback(
-    async (slot) => {
+    (slot) => {
       if (!slot?.unidad_id || slot.bloqueada) return
       setAviso(null)
 
@@ -145,7 +148,7 @@ export function usePaso3Plano({ activo, config, state, actions, onIrAConsulta, t
         onIrAConsulta('grupo_grande')
         return
       }
-      if (necesarias === 2) await completarConVecina(slot)
+      if (necesarias === 2) completarConVecina(slot)
     },
     [principal, sugerida, state.personas, config, actions, onIrAConsulta, completarConVecina],
   )

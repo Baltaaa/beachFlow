@@ -198,7 +198,8 @@ dentro del viewport por mal manejo del array en el loop infinito.
 - Fuente de verdad de reglas de negocio y datos: el CLAUDE.md de priusApp.
 
 ### Qué puede hacer la anon key (contrato)
-- Ejecutar `disponibilidad_publica(desde, hasta)`, `cotizar(tipo_unidad, tipo_alquiler, metodo, desde, hasta)` y `buscar_unidad_vecina(unidad_id, desde, hasta)`.
+- Ejecutar `disponibilidad_publica(desde, hasta)` y `cotizar(tipo_unidad, tipo_alquiler, metodo, desde, hasta)`.
+- ⚠️ **`buscar_unidad_vecina` ya no está disponible para la web** (12/2026): arranca con `fn_exigir_personal()` y `anon` no tiene EXECUTE; solo la usa el personal del CRM (un cliente con sesión también recibe 401). La vecina se calcula en el cliente con `src/features/reservas/vecina.js`, que replica exactamente su SQL sobre lo que ya devolvió `disponibilidad_publica` (mismo tipo, libre, distinta de la elegida; orden: misma fila primero, menor `|orden − orden_base|` con null como 0, `fila` y `orden` ascendentes con null al final; `contigua` = misma fila y `|Δorden| = 1`). Buscar la vecina no hace ninguna llamada de red.
 - Leer `config_reservas_publicas`.
 - Insertar en `leads` (form de contacto, comportamiento heredado).
 - Nada más: nunca lee `reservas`, `clientes` ni `pagos`.
