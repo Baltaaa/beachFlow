@@ -178,7 +178,8 @@ function TopbarCuenta() {
 }
 
 /**
- * Topbar + hero oscuro con los dos orbes + contenido + footer, como en Bolt.
+ * Topbar + hero (foto del balneario, capas de sombra y los dos orbes de
+ * Bolt) + contenido + footer.
  * `titulo` puede traer <br /> y <em> (la segunda línea en dorado).
  */
 export default function ShellCuenta({ eyebrow, titulo, bajada, children }) {
@@ -187,6 +188,18 @@ export default function ShellCuenta({ eyebrow, titulo, bajada, children }) {
       <TopbarCuenta />
       <main id="inicio">
         <section className="hero-account">
+          {/* Foto del hero de la landing (decorativa) + capas de sombra en el
+              ink de la landing: lateral para leer el texto, vertical para el
+              fade. Orden: foto → capas → orbes → texto. */}
+          <img
+            className="hero-photo"
+            src="/images/prius-home-desktop.webp"
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            fetchPriority="high"
+          />
+          <div className="hero-shade" aria-hidden="true" />
           <div className="hero-inner">
             <div className="eyebrow">
               <span /> {eyebrow}
