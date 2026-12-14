@@ -273,9 +273,11 @@ navegador vuelve un paso:
    (`MarcoPlanoClaro` + `PlanoClaro` + `CeldaClara`) a todo el alto debajo de
    la topbar y el stepper. En mobile (<768) se oculta la topbar y queda el
    stepper compacto ("← · 2 de 3 · Elegí tu lugar") con el marco compacto a
-   pantalla completa. Los chips arrancan en el tipo elegido; fechas y personas
+   pantalla completa. Los chips arrancan en "Todo" (con el tipo del Paso 1 prendido, el aro de
+   `resaltada` tapaba la diferencia de la vecina sugerida); fechas y personas
    se cambian desde el header; sin `onCerrar`. Pie: resumen, precio estimado,
-   "Elegí por mí" y "Continuar".
+   "Elegí por mí" y "Continuar". En mobile el resumen va en dos líneas (las
+   unidades y "$ X · efectivo"; fechas y personas ya están en las pills).
 3. **`/reservar/confirmar` — Confirmar** (`pagina/PasoConfirmar.jsx` +
    `pagina/TusDatos.jsx`): grilla de Mi cuenta (resumen a la izquierda con
    "Cambiar"; a la derecha Tus datos, Cómo pagás, el checkbox obligatorio y

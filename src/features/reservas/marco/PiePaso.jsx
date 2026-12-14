@@ -8,14 +8,16 @@ import { useNodoPie } from './contextoMarco'
 export default function PiePaso({ izquierda = null, centro = null, derecha = null }) {
   const nodo = useNodoPie()
   const contenido = (
-    <div className="w-full flex items-center justify-between gap-3">
+    <div className="w-full flex items-center justify-between gap-2 md:gap-3">
       <div className="flex-1 min-w-0 flex items-center justify-start">{izquierda}</div>
       {centro && (
         <div className="hidden md:block min-w-0 text-[13px] leading-[18px] font-semibold text-black truncate">
           {centro}
         </div>
       )}
-      <div className="flex-1 min-w-0 flex items-center justify-end">{derecha}</div>
+      {/* Los botones se quedan con su ancho; el resumen de la izquierda toma
+          el resto (antes era mitad y mitad y en 375px cortaba el resumen). */}
+      <div className="shrink-0 flex items-center justify-end">{derecha}</div>
     </div>
   )
   // El nodo del footer existe desde el primer commit del marco (ref callback):

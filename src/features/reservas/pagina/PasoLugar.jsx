@@ -24,8 +24,6 @@ function cargarManrope() {
   document.head.appendChild(link)
 }
 
-const chipDeTipo = (tipo) => (tipo === 'carpa' ? 'carpas' : tipo === 'sombrilla' ? 'sombrillas' : null)
-
 /**
  * Paso 2 — Lugar. El plano de priusApp sin excepciones (MarcoPlanoClaro +
  * PlanoClaro + CeldaClara, como la pantalla completa "vista clientes" del
@@ -34,8 +32,10 @@ const chipDeTipo = (tipo) => (tipo === 'carpa' ? 'carpas' : tipo === 'sombrilla'
  */
 export default function PasoLugar() {
   const { config, state, actions, irAConsulta, irA, amplia } = useReservar()
-  // Los chips arrancan en el tipo elegido en Fechas.
-  const [tipoFiltro, setTipoFiltro] = useState(() => chipDeTipo(state.tipo))
+  // Los chips arrancan en "Todo": con el tipo del Paso 1 prendido, el aro de
+  // `resaltada` caía sobre todas las celdas de ese tipo y la vecina sugerida
+  // no se distinguía de una libre. "Elegí por mí" sigue usando ese tipo.
+  const [tipoFiltro, setTipoFiltro] = useState(null)
   const [rotado, setRotado] = useState(false)
   const [avisoMarco, setAvisoMarco] = useState(null)
   const [nodoPie, setNodoPie] = useState(null)
@@ -89,11 +89,11 @@ export default function PasoLugar() {
   }
 
   // "Elegí por mí" (decisión de Balta: el orden del plano): la primera libre
-  // del tipo en el orden de disponibilidad_publica y, si hacen falta dos, la
+  // del tipo elegido en Fechas, en el orden de disponibilidad_publica y, si hacen falta dos, la
   // vecina. Queda marcada (elegida y sugerida) y se puede cambiar tocando otra.
   function elegirPorMiAhora() {
     if (!plano.datosAlDia) return
-    const tipo = tipoFiltro === 'carpas' ? 'carpa' : tipoFiltro === 'sombrillas' ? 'sombrilla' : (state.tipo ?? 'carpa')
+    const tipo = state.tipo ?? (tipoFiltro === 'sombrillas' ? 'sombrilla' : 'carpa')
     const r = elegirPorMi({ unidades: plano.unidades, tipo, personas: state.personas, maxUnidades: config.max_unidades_por_reserva })
     if (r.error === 'sin_lugar') {
       plano.setAviso(MENSAJE_ELEGI_SIN_LUGAR)

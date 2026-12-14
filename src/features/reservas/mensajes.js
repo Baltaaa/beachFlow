@@ -136,6 +136,7 @@ export const LUGAR_ELEGI = 'Elegí tu lugar en el plano'
 export const LUGAR_ELEGI_POR_MI = 'Elegí por mí'
 export const LUGAR_CONTINUAR = 'Continuar'
 export const LUGAR_PRECIO_ESTIMADO = (precio) => `${precio} estimado en efectivo`
+export const LUGAR_PRECIO_CORTO = (precio) => `${precio} · efectivo`
 export const MENSAJE_ELEGI_SIN_LUGAR = 'No quedan lugares libres para esas fechas'
 
 export const CONFIRMAR_RESUMEN = 'Tu reserva'

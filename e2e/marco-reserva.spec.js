@@ -52,10 +52,59 @@ test('el marco ocupa todo el alto debajo de la topbar y el stepper (mobile: sin 
   expect(errores).toEqual([])
 })
 
-test('los chips arrancan en el tipo elegido en Fechas', async ({ page }) => {
-  await irALugar(page, { flow: flowLugar({ tipo: 'sombrilla' }), unidades: [UNIDAD, unidadDePrueba(1, { tipo: 'sombrilla', fila: 7, capacidad: 4 })] })
-  await expect(celda(page, 'sombrilla-1')).toHaveClass(/ring-2/)
-  await expect(celda(page, 'carpa-19')).toHaveClass(/opacity-(20|30)/)
+test('los chips arrancan en "Todo" y la vecina sugerida se distingue de una libre (grupo de 7)', async ({ page }, testInfo) => {
+  const lista = [UNIDAD, unidadDePrueba(20), unidadDePrueba(21), unidadDePrueba(1, { tipo: 'sombrilla', fila: 7, capacidad: 4 })]
+  await irALugar(page, { flow: flowLugar({ personas: 7, tipo: 'carpa' }), unidades: lista })
+  const chips = page.getByRole('group', { name: 'Filtrar el plano por tipo de unidad' })
+  await expect(chips.getByRole('button', { name: 'Todo' })).toHaveAttribute('aria-pressed', 'true')
+  await tocarCelda(page, 'carpa-19')
+  await expect(celda(page, 'carpa-20')).toHaveAttribute('data-estado', 'sugerida')
+  await expect(celda(page, 'carpa-21')).toHaveAttribute('data-estado', 'libre')
+  // Sin el aro de "resaltada" sobre todas las carpas, la sugerida no se ve
+  // igual que una libre.
+  await expect(celda(page, 'carpa-21')).not.toHaveClass(/ring-2/)
+  const estilo = (id) => celda(page, id).evaluate((el) => {
+    const c = getComputedStyle(el)
+    return `${c.borderColor}|${c.boxShadow}|${c.backgroundColor}`
+  })
+  expect(await estilo('carpa-20')).not.toEqual(await estilo('carpa-21'))
+  await cuerpo(page).screenshot({ path: `test-results/reservar-sugerida-${testInfo.project.name}.png` })
+})
+
+test('pie mobile: unidades y precio en dos líneas, botones enteros', async ({ page }, testInfo) => {
+  test.skip(page.viewportSize().width >= 768, 'solo mobile')
+  await irALugar(page, { flow: flowLugar({ personas: 7 }), unidades: [unidadDePrueba(102), unidadDePrueba(103)] })
+  await tocarCelda(page, 'carpa-102')
+  const resumen = page.locator('[data-resumen-seleccion]')
+  await expect(resumen.locator('.rv-pie-unidades')).toHaveText('Carpa 102 + Carpa 103')
+  await expect(resumen.locator('.rv-pie-unidades')).toBeVisible()
+  await expect(resumen.locator('.rv-pie-extra')).toBeHidden()
+  await expect(resumen.locator('.rv-pie-precio-corto')).toHaveText('$ 90.000 · efectivo')
+  await expect(resumen.locator('.rv-pie-precio-corto')).toBeVisible()
+  const cortado = (loc) => loc.evaluate((el) => el.scrollWidth > el.clientWidth + 1)
+  // El texto entero entra en su caja (con ellipsis, scrollWidth no lo
+  // delata: se compara el ancho del texto con el de la caja) y no llega al
+  // botón.
+  const sobra = await page.evaluate(() => {
+    const texto = (sel) => {
+      const rango = document.createRange()
+      rango.selectNodeContents(document.querySelector(sel))
+      return rango.getBoundingClientRect()
+    }
+    const caja = document.querySelector('.rv-pie-resumen strong').getBoundingClientRect()
+    const unidades = texto('.rv-pie-unidades')
+    const precio = texto('.rv-pie-precio-corto')
+    const boton = document.querySelector('[data-elegi-por-mi]').getBoundingClientRect()
+    return { unidades: caja.right - unidades.right, precio: caja.right - precio.right, boton: boton.left - Math.max(unidades.right, precio.right) }
+  })
+  expect(sobra.unidades).toBeGreaterThanOrEqual(-0.5)
+  expect(sobra.precio).toBeGreaterThanOrEqual(-0.5)
+  expect(sobra.boton).toBeGreaterThan(0)
+  for (const boton of [page.locator('[data-elegi-por-mi]'), page.locator('[data-continuar-lugar]')]) {
+    await expect(boton).toBeInViewport({ ratio: 1 })
+    expect(await cortado(boton)).toBe(false)
+  }
+  await page.screenshot({ path: `test-results/reservar-pie-${testInfo.project.name}.png` })
 })
 
 test('fechas desde el header: flechas por día y la selección se conserva si sigue libre', async ({ page }) => {

@@ -9,6 +9,7 @@ import {
   CONSULTAR,
   LUGAR_CONTINUAR,
   LUGAR_ELEGI,
+  LUGAR_PRECIO_CORTO,
   LUGAR_PRECIO_ESTIMADO,
   MENSAJE_SIN_LUGAR,
   MENSAJE_SIN_VECINA,
@@ -222,11 +223,13 @@ export function usePlanoLugar({ config, state, actions, irAConsulta, tipoFiltro,
   const necesarias = principal ? unidadesNecesarias(state.personas, principal.capacidad) : 0
   const seleccionCompleta = !!principal && (necesarias <= 1 || !!sugerida)
   const precio = usePrecioEstimado(seleccionCompleta ? principal.tipo : null, elegidas.length, state.fechas)
+  // Resumen del pie: las unidades y, en desktop, fechas y personas (en mobile
+  // ya están en las pills del header y no se repiten).
   const resumenSeleccion = useMemo(() => {
     if (!principal) return null
     const fechas = resumenFechas(desde, hasta).split(' · ')[0]
     const personas = `${state.personas} persona${state.personas === 1 ? '' : 's'}`
-    return [elegidas.map(nombreUnidad).join(' + '), fechas, personas].join(' · ')
+    return { unidades: elegidas.map(nombreUnidad).join(' + '), extra: [fechas, personas].join(' · ') }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [principal, sugerida, desde, hasta, state.personas])
 
@@ -270,8 +273,22 @@ export function usePlanoLugar({ config, state, actions, irAConsulta, tipoFiltro,
       <PiePaso
         izquierda={
           <div className="rv-pie-resumen" data-resumen-seleccion>
-            <strong>{resumenSeleccion || LUGAR_ELEGI}</strong>
-            {precio != null && <span data-precio-estimado>{LUGAR_PRECIO_ESTIMADO(formatoPesos(precio))}</span>}
+            <strong>
+              {resumenSeleccion ? (
+                <>
+                  <span className="rv-pie-unidades">{resumenSeleccion.unidades}</span>
+                  <span className="rv-pie-extra"> · {resumenSeleccion.extra}</span>
+                </>
+              ) : (
+                LUGAR_ELEGI
+              )}
+            </strong>
+            {precio != null && (
+              <span className="rv-pie-precio" data-precio-estimado>
+                <span className="rv-pie-precio-largo">{LUGAR_PRECIO_ESTIMADO(formatoPesos(precio))}</span>
+                <span className="rv-pie-precio-corto">{LUGAR_PRECIO_CORTO(formatoPesos(precio))}</span>
+              </span>
+            )}
           </div>
         }
         derecha={

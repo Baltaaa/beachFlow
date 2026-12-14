@@ -76,7 +76,8 @@
 .prius-account .rv-marco .font-sans { font-family: 'Manrope', 'DM Sans', sans-serif; }
 .prius-account .rv-pie-resumen { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .prius-account .rv-pie-resumen strong { overflow: hidden; color: #000; font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; text-overflow: ellipsis; }
-.prius-account .rv-pie-resumen span { color: #6b6b6b; font-size: 12px; line-height: 16px; }
+.prius-account .rv-pie-precio { overflow: hidden; color: #6b6b6b; font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; }
+.prius-account .rv-pie-precio-corto { display: none; }
 .prius-account .rv-pie-acciones { display: flex; align-items: center; gap: 8px; }
 .prius-account .rv-pie-acciones button { font-family: 'DM Sans', sans-serif; }
 .prius-account .rv-pie-acciones .yellow-button { height: 44px; padding: 0 20px; font-size: 11px; white-space: nowrap; }
@@ -93,8 +94,13 @@
     padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px, env(safe-area-inset-left));
   }
   .prius-account .rv-lugar { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .prius-account .rv-pie-resumen span { display: none; }
-  .prius-account .rv-pie-acciones .yellow-button, .prius-account .rv-elegi-por-mi { padding: 0 12px; font-size: 10px; letter-spacing: .06em; }
+  /* Pie en dos líneas: las unidades (fechas y personas ya están en las pills
+     del header) y el precio corto. Los dos botones entran enteros a 360. */
+  .prius-account .rv-pie-extra, .prius-account .rv-pie-precio-largo { display: none; }
+  .prius-account .rv-pie-precio-corto { display: inline; }
+  .prius-account .rv-pie-resumen strong { font-size: 12px; }
+  .prius-account .rv-pie-acciones { gap: 6px; }
+  .prius-account .rv-pie-acciones .yellow-button, .prius-account .rv-elegi-por-mi { padding: 0 9px; font-size: 10px; letter-spacing: .04em; }
 }
 
 /* ---------- Paso 3: Confirmar ---------- */
