@@ -22,6 +22,7 @@ import {
   TIPO_CONSULTAR,
   TIPO_ELEGI_FECHAS,
   TIPO_GRUPO_GRANDE,
+  TIPO_HASTA,
   TIPO_NOMBRE,
   TIPO_POR_UNIDADES,
   TIPO_PRECIO_EFECTIVO,
@@ -186,9 +187,12 @@ export default function PasoFechas() {
       ? FECHAS_FALTA_HASTA
       : ''
 
+  // Una sola card sin scroll: a la izquierda (arriba en mobile) el calendario,
+  // que toma el alto que queda (6 semanas fijas, días de 32 a 48px según el
+  // alto, ver reservar.css); a la derecha personas, tipo y el botón.
   return (
     <div className="rv-card rv-fechas" data-paso-fechas>
-      <section className="rv-bloque">
+      <section className="rv-col-calendario">
         <div className="rv-bloque-titulo">
           <h2>{FECHAS_TITULO}</h2>
           {modos.length > 1 && (
@@ -207,12 +211,14 @@ export default function PasoFechas() {
             </div>
           )}
         </div>
-        <p className="rv-ayuda">{FECHAS_AYUDA[modo]}</p>
+        <p className="rv-ayuda rv-ayuda-fechas">{FECHAS_AYUDA[modo]}</p>
 
         <div className="rdp-reservas rv-calendario">
           {porDia ? (
             <DayPicker
               mode="single"
+              fixedWeeks
+              showOutsideDays
               locale={es}
               weekStartsOn={1}
               selected={isoADate(desde)}
@@ -224,6 +230,8 @@ export default function PasoFechas() {
             <DayPicker
               mode="range"
               min={1}
+              fixedWeeks
+              showOutsideDays
               locale={es}
               weekStartsOn={1}
               selected={rango}
@@ -251,28 +259,28 @@ export default function PasoFechas() {
         {precios.error && <p className="rv-error">{FECHAS_ERROR_CONSULTA}</p>}
       </section>
 
-      <section className="rv-bloque rv-personas">
-        <h2>{PERSONAS_TITULO}</h2>
-        <div className="rv-contador">
-          <button
-            type="button"
-            onClick={() => actions.setPersonas(state.personas - 1)}
-            disabled={state.personas <= 1}
-            aria-label="Una persona menos"
-          >
-            <Minus size={16} />
-          </button>
-          <span aria-live="polite" data-personas>
-            {state.personas}
-          </span>
-          <button type="button" onClick={() => actions.setPersonas(state.personas + 1)} aria-label="Una persona más">
-            <Plus size={16} />
-          </button>
+      <section className="rv-col-datos">
+        <div className="rv-personas">
+          <h2>{PERSONAS_TITULO}</h2>
+          <div className="rv-contador">
+            <button
+              type="button"
+              onClick={() => actions.setPersonas(state.personas - 1)}
+              disabled={state.personas <= 1}
+              aria-label="Una persona menos"
+            >
+              <Minus size={16} />
+            </button>
+            <span aria-live="polite" data-personas>
+              {state.personas}
+            </span>
+            <button type="button" onClick={() => actions.setPersonas(state.personas + 1)} aria-label="Una persona más">
+              <Plus size={16} />
+            </button>
+          </div>
         </div>
-      </section>
 
-      <section className="rv-bloque">
-        <h2>{TIPO_TITULO}</h2>
+        <h2 className="rv-titulo-tipos">{TIPO_TITULO}</h2>
         <div className="lower-cards rv-tipos" role="radiogroup" aria-label={TIPO_TITULO}>
           {opciones.map((o) => {
             const activa = state.tipo === o.id
@@ -291,8 +299,11 @@ export default function PasoFechas() {
                     <div className={`card-icon ${o.color} rv-card-emoji`} aria-hidden="true">
                       {UNIDAD_EMOJI[o.id]}
                     </div>
-                    <div>
-                      <span>{TIPO_NOMBRE[o.id]}</span>
+                    <div className="rv-tipo-texto">
+                      <span>
+                        {TIPO_NOMBRE[o.id]}
+                        {o.capacidad && <em className="rv-tipo-cap">{TIPO_HASTA(o.capacidad)}</em>}
+                      </span>
                       <h3>{o.capacidad ? TIPO_UNIDAD[o.id](o.capacidad) : TIPO_NOMBRE[o.id]}</h3>
                       <p data-precio-tipo>
                         {!fechasListas
@@ -333,16 +344,16 @@ export default function PasoFechas() {
             </button>
           </p>
         )}
-      </section>
 
-      <div className="rv-acciones">
-        <button type="button" className="rv-link" onClick={() => irAConsulta('temporada')}>
-          {LINK_CONSULTA_TEMPORADA}
-        </button>
-        <button type="button" className="yellow-button rv-cta" onClick={verLugares} disabled={!puedeSeguir} data-ver-lugares>
-          {FECHAS_CTA} <ArrowRight size={15} />
-        </button>
-      </div>
+        <div className="rv-acciones">
+          <button type="button" className="rv-link" onClick={() => irAConsulta('temporada')}>
+            {LINK_CONSULTA_TEMPORADA}
+          </button>
+          <button type="button" className="yellow-button rv-cta" onClick={verLugares} disabled={!puedeSeguir} data-ver-lugares>
+            {FECHAS_CTA} <ArrowRight size={15} />
+          </button>
+        </div>
+      </section>
     </div>
   )
 }

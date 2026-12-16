@@ -186,15 +186,34 @@ function TopbarCuenta({ sinReservar = false }) {
  * Bolt) + contenido + footer.
  * `titulo` puede traer <br /> y <em> (la segunda línea en dorado). Sin
  * `titulo` no hay hero (/reservar en Lugar y Confirmar).
- * `heroBajo`: el hero de /reservar (60% del alto). `sinReservar`: sin el
- * "Reservá" de la topbar. `modo="lugar"`: la página a todo el alto para el
- * plano (sin footer; en mobile, sin topbar).
+ * `heroBajo`: un hero más bajo. `sinReservar`: sin el "Reservá" de la
+ * topbar. `pantalla`: /reservar, la página exacta al alto de la pantalla
+ * (100dvh, nunca scrollea; sin footer; en mobile y en pantallas bajas, sin
+ * topbar). `ancho`: el contenido hasta 1440px (el plano). `fondo`: la foto
+ * del hero como fondo de toda la página, debajo de la topbar.
  */
-export default function ShellCuenta({ eyebrow, titulo, bajada, heroBajo = false, sinReservar = false, modo = null, children }) {
+export default function ShellCuenta({
+  eyebrow,
+  titulo,
+  bajada,
+  heroBajo = false,
+  sinReservar = false,
+  pantalla = false,
+  ancho = false,
+  fondo = false,
+  children,
+}) {
+  const clases = ['prius-account', 'app-shell', pantalla && 'rv-pantalla', ancho && 'rv-ancho'].filter(Boolean).join(' ')
   return (
-    <div className={`prius-account app-shell${modo === 'lugar' ? ' rv-modo-lugar' : ''}`}>
+    <div className={clases}>
       <TopbarCuenta sinReservar={sinReservar} />
       <main id="inicio">
+        {fondo && (
+          <div className="rv-fondo" aria-hidden="true">
+            <img className="hero-photo" src="/images/prius-home-desktop.webp" alt="" decoding="async" fetchPriority="high" />
+            <div className="hero-shade" />
+          </div>
+        )}
         {titulo && (
           <section className={`hero-account${heroBajo ? ' hero-bajo' : ''}`}>
             {/* Foto del hero de la landing (decorativa) + capas de sombra en el

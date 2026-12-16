@@ -266,8 +266,9 @@ navegador vuelve un paso:
    carpa o sombrilla. Cada card muestra la capacidad de `unidades.capacidad`
    (vía `disponibilidad_publica`) y el precio en efectivo de `cotizar`; sin
    tarifa dice "Sin tarifa online" y queda deshabilitada; si el grupo necesita
-   más que `max_unidades_por_reserva`, lo avisa y ofrece la consulta. Hero bajo
-   (60% del de Mi cuenta) solo en este paso.
+   más que `max_unidades_por_reserva`, lo avisa y ofrece la consulta. La foto
+   del hero es el fondo de la página (≥ 768px) y arriba va el H1 en una línea
+   (ver "Sin scroll").
 2. **`/reservar/lugar` — Lugar** (`pagina/PasoLugar.jsx` +
    `pagina/usePlanoLugar.jsx`): el plano de priusApp sin excepciones
    (`MarcoPlanoClaro` + `PlanoClaro` + `CeldaClara`) a todo el alto debajo de
@@ -365,6 +366,50 @@ variable vale `off` y el flujo queda exactamente igual.
 - **Tests:** `e2e/pago-simulado.spec.js` corre solo en los proyectos
   `simulado-*`, contra un segundo dev server con la variable (puerto
   `E2E_PORT + 1`).
+
+### Sin scroll: todo entra en la pantalla (12/2026)
+**Ningún paso de `/reservar` scrollea la página**, ni vertical ni horizontal,
+en ningún tamaño: Fechas, Lugar, Confirmar, el simulador y Listo.
+`ShellCuenta pantalla` mide `100dvh` (topbar incluida, sin footer) y cada paso
+se arma con el alto que queda (`src/styles/reservar.css`, sección "Pantalla sin
+scroll"). No se resuelve con texto por debajo de 11px: dentro de `/reservar`
+hay un piso de 11px también para las clases de Mi cuenta (que fuera de acá
+mantienen los tamaños de Bolt).
+- **Fechas:**
+  - Desde 1024px: la foto del hero de fondo, eyebrow y H1 en una línea, y una
+    card de dos columnas: calendario a la izquierda, personas, tipo y el botón
+    a la derecha.
+  - De 768 a 1023px: igual, pero sin H1.
+  - Mobile: una columna, sin topbar, con el stepper compacto ("← · 1 de 3 ·
+    Fechas"), las cards de tipo lado a lado y el botón abajo a todo el ancho.
+  - El calendario siempre tiene 6 semanas (`fixedWeeks`). El tamaño de cada día
+    sale del alto de su caja (container queries): 32–48px, o 34–44px en mobile.
+- **Pantallas bajas (≤ 620px de alto):** sin topbar y con el stepper compacto.
+  Con ≤ 520px y ancho de tablet (apaisado), el resumen de fechas sube a la fila
+  de Día / Período y Confirmar usa la franja de resumen.
+- **Confirmar:**
+  - Desde 1000px: Tus datos a la izquierda; Cómo pagás (métodos en dos columnas
+    de filas de 56px) y el aviso a la derecha.
+  - De 768 a 999px y en mobile: el resumen es una franja de una línea arriba.
+  - En todos los tamaños el botón queda fijo abajo.
+- **Simulador y Listo:** cada pantalla entera; los botones, fuera del área que
+  podría scrollear.
+- **Piso honesto:** si algo no entra, scrollea **por dentro** de su card y el
+  botón principal sigue a la vista. Pasa con:
+  - Confirmar en celulares de 640–667px de alto (360×640, 375×667).
+  - Confirmar con el formulario de alta abierto en mobile.
+  - Confirmar en 844×390.
+  - Algunas pantallas del simulador en 360×640, 375×667 y 844×390.
+  - Todo, por debajo de 360px de alto.
+- **Lugar:** con poca altura el plano entra entero y las casillas quedan chicas:
+  se acerca con zoom, como en el CRM.
+- **Tests:**
+  - `e2e/reservar-sin-scroll.spec.js` y `e2e/pago-simulado-sin-scroll.spec.js`
+    recorren la matriz (1280×600 … 2560×1440, 768×1024, 1024×768, 360×640 …
+    412×915, 844×390 y el piso 568×320 / 844×340).
+  - En cada paso verifican: sin scroll de página, el botón principal entero y
+    tocable, y ningún texto < 11px.
+  - Se excluye el interior del plano, que es copia del CRM y se agranda con zoom.
 
 ### Emojis de unidad: los del CRM (`src/lib/unidadIcono.js`)
 Copia exacta de priusApp (con su test `unidadIcono.test.ts`): carpa = 🏠,

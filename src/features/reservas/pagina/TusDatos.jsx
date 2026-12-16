@@ -280,7 +280,7 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
             <Campo label="Apellido" error={errores.apellido}>
               <input type="text" value={datos.apellido} onChange={(e) => cambiar('apellido', e.target.value)} aria-invalid={!!errores.apellido} />
             </Campo>
-            <Campo label="Teléfono / WhatsApp" error={errores.telefono} ancho>
+            <Campo label="Teléfono / WhatsApp" error={errores.telefono}>
               <input
                 type="tel"
                 value={datos.telefono}
@@ -289,10 +289,7 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
                 aria-invalid={!!errores.telefono}
               />
             </Campo>
-            <Campo label="Correo electrónico" ayuda={CUENTA_EMAIL_FIJO} ancho>
-              <input type="email" value={cuenta?.email ?? ''} readOnly disabled />
-            </Campo>
-            <Campo label="DNI (opcional)" error={errores.dni} ancho>
+            <Campo label="DNI (opcional)" error={errores.dni}>
               <input
                 type="text"
                 inputMode="numeric"
@@ -301,6 +298,9 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
                 placeholder="Ej. 30123456"
                 aria-invalid={!!errores.dni}
               />
+            </Campo>
+            <Campo label="Correo electrónico" ayuda={CUENTA_EMAIL_FIJO} ancho>
+              <input type="email" value={cuenta?.email ?? ''} readOnly disabled />
             </Campo>
           </div>
           <button type="submit" className="yellow-button rv-guardar" disabled={guardandoCuenta}>

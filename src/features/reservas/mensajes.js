@@ -101,12 +101,15 @@ export const RESERVAR_TITULO_DESTACADO = 'en tres pasos.'
 export const RESERVAR_BAJADA = 'Elegí las fechas, tu lugar en el plano y confirmá.'
 
 export const PASOS_RESERVAR = [
-  { id: 'fechas', label: 'Fechas', titulo: 'Elegí tus fechas', ruta: '/reservar' },
+  { id: 'fechas', label: 'Fechas', titulo: 'Fechas', ruta: '/reservar' },
   { id: 'lugar', label: 'Lugar', titulo: 'Elegí tu lugar', ruta: '/reservar/lugar' },
   { id: 'confirmar', label: 'Confirmar', titulo: 'Confirmá tu reserva', ruta: '/reservar/confirmar' },
 ]
 
 export const FECHAS_TITULO = '¿Cuándo venís?'
+export const STEPPER_VOLVER_INICIO = 'Volver al inicio'
+export const PERSONAS_TEXTO = (n) => `${n} persona${n === 1 ? '' : 's'}`
+export const TIPO_HASTA = (capacidad) => `hasta ${capacidad}`
 export const FECHAS_MODO = { dia: 'Día', periodo: 'Período' }
 export const FECHAS_AYUDA = {
   dia: 'Elegí el día. Con las flechas te movés de a un día.',

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
-import { PASOS_RESERVAR } from '../mensajes'
+import { PASOS_RESERVAR, STEPPER_VOLVER_INICIO } from '../mensajes'
 
 // "1 Fechas · 2 Lugar · 3 Confirmar" con el dibujo de los tabs de Mi cuenta
 // (.tabs / .tab.active). Los pasos ya hechos son links para volver; los
@@ -42,17 +42,22 @@ export default function StepperReserva({ paso }) {
   )
 }
 
-/** Mobile, en Lugar: "← · 2 de 3 · Elegí tu lugar" (la topbar se oculta). */
+/**
+ * Mobile y pantallas bajas (sin topbar): "← · 2 de 3 · Elegí tu lugar". En
+ * Fechas la flecha vuelve al inicio.
+ */
 export function StepperCompacto({ paso }) {
   const actual = PASOS_RESERVAR.findIndex((p) => p.id === paso)
   const anterior = PASOS_RESERVAR[actual - 1]
   return (
-    <div className="rv-stepper-compacto" data-stepper-reserva>
-      {anterior && (
-        <Link to={anterior.ruta} className="rv-volver" aria-label={`Volver a ${anterior.label}`}>
-          <ArrowLeft size={18} />
-        </Link>
-      )}
+    <div className="rv-stepper-compacto" data-stepper-compacto>
+      <Link
+        to={anterior ? anterior.ruta : '/'}
+        className="rv-volver"
+        aria-label={anterior ? `Volver a ${anterior.label}` : STEPPER_VOLVER_INICIO}
+      >
+        <ArrowLeft size={18} />
+      </Link>
       <span className="rv-de">
         {actual + 1} de {PASOS_RESERVAR.length}
       </span>

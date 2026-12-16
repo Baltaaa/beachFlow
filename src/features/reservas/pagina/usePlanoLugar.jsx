@@ -17,6 +17,7 @@ import {
   MENSAJE_TOCAR_DE_NUEVO,
   MENSAJE_UNIDAD_OCUPADA_EN_FECHAS,
   MENSAJE_UNIDAD_TOMADA,
+  PERSONAS_TEXTO,
   TIPO_NOMBRE,
 } from '../mensajes'
 import PiePaso from '../marco/PiePaso'
@@ -228,7 +229,7 @@ export function usePlanoLugar({ config, state, actions, irAConsulta, tipoFiltro,
   const resumenSeleccion = useMemo(() => {
     if (!principal) return null
     const fechas = resumenFechas(desde, hasta).split(' · ')[0]
-    const personas = `${state.personas} persona${state.personas === 1 ? '' : 's'}`
+    const personas = PERSONAS_TEXTO(state.personas)
     return { unidades: elegidas.map((u) => unidadConEmoji(u.tipo, u.numero)).join(' + '), extra: [fechas, personas].join(' · ') }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [principal, sugerida, desde, hasta, state.personas])
