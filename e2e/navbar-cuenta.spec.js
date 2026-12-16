@@ -81,16 +81,16 @@ test('sin sesión: "Ingresar" lleva a Google y vuelve a la misma página', async
   expect(vuelta.searchParams.has('reserva')).toBe(false)
 })
 
-test('confirmado con unidad hoy: chip "Mariana · Carpa 133" y menú', async ({ page }) => {
+test('confirmado con unidad hoy: chip "Mariana · 🏠 Carpa 133" y menú', async ({ page }) => {
   await prepararPagina(page, { cuenta: conUnidadHoy })
   await page.route('**/auth/v1/logout**', (route) => route.fulfill({ status: 204, body: '' }))
   await page.goto('/')
   const menu = page.getByRole('menu', { name: 'Tu cuenta' })
   if (esDesktop(page)) {
     const chip = cabecera(page).locator('[data-cuenta-navbar] > button')
-    await expect(chip).toHaveAttribute('aria-label', 'Tu cuenta: Mariana · Carpa 133')
+    await expect(chip).toHaveAttribute('aria-label', 'Tu cuenta: Mariana · 🏠 Carpa 133')
     const texto = cabecera(page).locator('[data-texto-chip]')
-    if (page.viewportSize().width >= 1280) await expect(texto).toHaveText('Mariana · Carpa 133')
+    if (page.viewportSize().width >= 1280) await expect(texto).toHaveText('Mariana · 🏠 Carpa 133')
     else await expect(texto).toBeHidden() // por debajo de 1280: solo la foto
   } else {
     await expect(cabecera(page).locator('[data-cuenta-navbar], [data-ingresar-navbar]')).toHaveCount(0)

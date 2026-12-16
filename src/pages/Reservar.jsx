@@ -14,7 +14,6 @@ import {
   PAGO_FRANJA,
   PAUSADAS_TITULO,
   PASOS_RESERVAR,
-  RESERVAR_BAJADA,
   RESERVAR_EYEBROW,
   RESERVAR_TITULO,
   RESERVAR_TITULO_DESTACADO,
@@ -158,21 +157,7 @@ export default function Reservar() {
   }
 
   const enLugar = paso === 'lugar' && !pausado && !cargandoConfig
-  const hero =
-    paso === 'fechas'
-      ? {
-          eyebrow: RESERVAR_EYEBROW,
-          titulo: (
-            <>
-              {RESERVAR_TITULO}
-              <br />
-              <em>{RESERVAR_TITULO_DESTACADO}</em>
-            </>
-          ),
-          bajada: RESERVAR_BAJADA,
-          heroBajo: true,
-        }
-      : {}
+  const conStepper = !pausado && (paso === 'fechas' || paso === 'lugar' || paso === 'confirmar')
 
   let contenido
   if (pausado) {
@@ -185,17 +170,37 @@ export default function Reservar() {
 
   return (
     <ContextoReservar.Provider value={valor}>
-      <ShellCuenta {...hero} sinReservar modo={enLugar ? 'lugar' : null}>
+      {/* Toda la página entra en la pantalla (100dvh) y nunca scrollea: cada
+          paso se arma con el alto que queda (ver reservar.css). En Fechas, la
+          foto del hero es el fondo de la página. */}
+      <ShellCuenta sinReservar pantalla ancho={enLugar} fondo={paso === 'fechas' && !pausado}>
         <div className="rv-turnstile" aria-hidden="true">
           {widget}
         </div>
+        {paso === 'fechas' && !pausado && (
+          <header className="rv-titulo-fechas">
+            <div className="eyebrow">
+              <span /> {RESERVAR_EYEBROW}
+            </div>
+            <h1>
+              {RESERVAR_TITULO} <em>{RESERVAR_TITULO_DESTACADO}</em>
+            </h1>
+          </header>
+        )}
         {!pausado && paso === 'pago' && (
           <div className="rv-franja-simulacion" role="note" data-franja-simulacion>
             {PAGO_FRANJA}
           </div>
         )}
-        {!pausado && paso !== 'listo' && paso !== 'pago' && (enLugar && !amplia ? <StepperCompacto paso={paso} /> : <StepperReserva paso={paso} />)}
-        {contenido}
+        {/* Los dos steppers; el CSS muestra el compacto en mobile y en
+            pantallas bajas, y el de tabs en el resto. */}
+        {conStepper && (
+          <>
+            <StepperReserva paso={paso} />
+            <StepperCompacto paso={paso} />
+          </>
+        )}
+        <div className="rv-paso-area">{contenido}</div>
       </ShellCuenta>
     </ContextoReservar.Provider>
   )

@@ -264,3 +264,59 @@ export async function mensajeDeConsulta(page) {
   return page.locator('textarea[name="mensaje"]')
 }
 
+
+// ── /reservar sin scroll (12/2026) ─────────────────────────────────────────
+// Matriz de pantallas: ningún paso scrollea la página.
+export const PANTALLAS = [
+  [1280, 600], [1288, 693], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440],
+  [768, 1024], [1024, 768],
+  [360, 640], [375, 667], [390, 844], [412, 915],
+  [844, 390],
+]
+// Por debajo de 360px de alto: la card puede scrollear por dentro, la página no.
+export const PANTALLAS_PISO = [[568, 320], [844, 340]]
+
+/**
+ * La página no scrollea, el botón principal está entero en la pantalla y se
+ * puede tocar sin mover nada, y ningún texto visible queda por debajo de 11px
+ * (salvo el plano, que es copia exacta del CRM y se agranda con zoom).
+ * Devuelve qué contenedores scrollean por dentro (para el reporte).
+ */
+export async function verificarSinScroll(page, boton, { piso = false } = {}) {
+  const medida = await page.evaluate(() => ({
+    sh: document.documentElement.scrollHeight,
+    sw: document.documentElement.scrollWidth,
+    ih: window.innerHeight,
+    iw: window.innerWidth,
+  }))
+  expect(medida.sh, 'la página no scrollea en vertical').toBeLessThanOrEqual(medida.ih)
+  expect(medida.sw, 'ni en horizontal').toBeLessThanOrEqual(medida.iw)
+  await expect(boton).toBeInViewport({ ratio: 1 })
+  const tocable = await boton.evaluate((el) => {
+    const b = el.getBoundingClientRect()
+    const arriba = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)
+    return !!arriba && el.contains(arriba)
+  })
+  expect(tocable, 'el botón principal se toca sin scrollear').toBe(true)
+  if (!piso) {
+    const chicos = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((el) => {
+          if (el.closest('[data-cuerpo-marco]') && !el.closest('[data-leyenda-plano]')) return false
+          if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false
+          const r = el.getBoundingClientRect()
+          if (r.width <= 1 || r.height <= 1 || r.bottom < 0 || r.top > window.innerHeight) return false
+          const cs = getComputedStyle(el)
+          if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false
+          return parseFloat(cs.fontSize) < 11
+        })
+        .map((el) => `${el.tagName.toLowerCase()}.${el.className}: "${el.textContent.trim().slice(0, 24)}" ${getComputedStyle(el).fontSize}`),
+    )
+    expect(chicos, 'ningún texto por debajo de 11px').toEqual([])
+  }
+  return page.evaluate(() =>
+    [...document.querySelectorAll('.rv-fechas, .rv-panel, .rv-pago > .rv-seccion, .rv-listo')]
+      .filter((el) => el.scrollHeight > el.clientHeight + 1)
+      .map((el) => el.className.split(' ').find((c) => c.startsWith('rv-')) ?? el.className),
+  )
+}

@@ -31,6 +31,27 @@ export default tseslint.config(
     },
   },
   {
+    // Unidades (regla del CRM, src/lib/unidadIcono.js): carpa = 🏠 y
+    // sombrilla = 🏖️ salen siempre de unidadIcono. En /reservar, Mi cuenta y
+    // /r/ están prohibidos los íconos de lucide para unidades. (El ícono de
+    // "Carpas & Sombrillas" del cotizador es un servicio, no una unidad.)
+    files: ['src/pages/Reservar.jsx', 'src/pages/MiCuenta.jsx', 'src/pages/ReservaPublica.jsx', 'src/features/reservas/**/*.{js,jsx}', 'src/features/cuenta/**/*.{js,jsx}', 'src/features/pagos/**/*.{js,jsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'lucide-react',
+              importNames: ['Tent', 'TentTree', 'Umbrella', 'UmbrellaOff'],
+              message: 'Para unidades se usa unidadIcono (src/lib/unidadIcono.js), como en el CRM: nunca Tent / Umbrella.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Archivos que corren en Node, no en el browser: la config de Playwright,
     // los tests e2e y los scripts (process.env, Buffer, etc.).
     files: ['playwright.config.js', 'vitest.config.js', 'e2e/**/*.{js,jsx}', 'scripts/**/*.{js,mjs}'],

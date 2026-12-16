@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Banknote, Clock3, CreditCard, House, Loader2, RotateCcw, Wallet, XCircle } from 'lucide-react'
 import TarjetaQR from '../../cuenta/pagina/TarjetaQR'
+import { unidadesConEmoji } from '../../cuenta/datosCuenta'
 import { CUOTAS, escenariosPara } from '../../pagos/simulador'
 import { estadoInterno, iniciarPago } from '../../pagos/proveedorPagos'
 import { formatoPesos, hoyArgentinaISO, resumenFechas } from '../fechas'
@@ -36,7 +37,6 @@ import {
   PAGO_TITULAR,
   PAGO_TOTAL,
   PAGO_VOLVER,
-  TIPO_NOMBRE,
 } from '../mensajes'
 import { useReservar } from './useFlowReservar'
 
@@ -48,7 +48,6 @@ const RUTA_ETAPA = {
   resultado: '/reservar/pago/resultado',
 }
 const ICONO_MEDIO = { credit_card: CreditCard, debit_card: Banknote, account_money: Wallet }
-const nombreUnidad = (u) => `${TIPO_NOMBRE[u.tipo] || u.tipo} ${u.numero}`
 
 /**
  * Checkout simulado de Mercado Pago (/reservar/pago, solo con
@@ -274,59 +273,61 @@ function Resultado({ pago, state, actions, navigate, ir }) {
       actions.reset()
     }
     return (
-      <div className="account-grid rv-listo" data-pago-etapa="resultado" data-pago-resultado="aprobado">
-        <TarjetaQR
-          cuenta={cuentaCliente.cuenta}
-          sesion={cuentaCliente.sesion}
-          hoy={hoyArgentinaISO()}
-          simulacion={{ placeholder: PAGO_QR_PLACEHOLDER, badge: PAGO_APROBADO_BADGE }}
-        />
-        <div className="dashboard-panel">
-          <div className="detail-panel rv-listo-panel">
-            <span className="section-kicker">{PAGO_APROBADO_BADGE}</span>
-            <h2>{PAGO_APROBADO_TITULO}</h2>
-            <p className="rv-listo-texto">{PAGO_APROBADO_TEXTO}</p>
-            <dl className="detail-data" data-pago-resumen>
-              <div>
-                <dt>{PAGO_RESUMEN.unidades}</dt>
-                <dd>{[principal, sugerida].filter(Boolean).map(nombreUnidad).join(' + ')}</dd>
-              </div>
-              <div>
-                <dt>{PAGO_RESUMEN.fechas}</dt>
-                <dd>{resumenFechas(state.fechas.desde, state.fechas.hasta)}</dd>
-              </div>
-              <div>
-                <dt>{PAGO_RESUMEN.personas}</dt>
-                <dd>{state.personas}</dd>
-              </div>
-              <div>
-                <dt>{PAGO_RESUMEN.medio}</dt>
-                <dd>{PAGO_MEDIOS[pago.medio]}</dd>
-              </div>
-              {pago.medio === 'credit_card' && (
+      <div className="rv-listo-pantalla" data-pago-etapa="resultado" data-pago-resultado="aprobado">
+        <div className="account-grid rv-listo">
+          <TarjetaQR
+            cuenta={cuentaCliente.cuenta}
+            sesion={cuentaCliente.sesion}
+            hoy={hoyArgentinaISO()}
+            simulacion={{ placeholder: PAGO_QR_PLACEHOLDER, badge: PAGO_APROBADO_BADGE }}
+          />
+          <div className="dashboard-panel">
+            <div className="detail-panel rv-listo-panel">
+              <span className="section-kicker">{PAGO_APROBADO_BADGE}</span>
+              <h2>{PAGO_APROBADO_TITULO}</h2>
+              <p className="rv-listo-texto">{PAGO_APROBADO_TEXTO}</p>
+              <dl className="detail-data" data-pago-resumen>
                 <div>
-                  <dt>{PAGO_RESUMEN.cuotas}</dt>
-                  <dd>{PAGO_CUOTA(pago.cuotas)}</dd>
+                  <dt>{PAGO_RESUMEN.unidades}</dt>
+                  <dd>{unidadesConEmoji([principal, sugerida].filter(Boolean))}</dd>
                 </div>
-              )}
-              <div>
-                <dt>{PAGO_RESUMEN.monto}</dt>
-                <dd>{formatoPesos(pago.monto)}</dd>
-              </div>
-              <div>
-                <dt>{PAGO_OPERACION}</dt>
-                <dd>{pago.respuesta.id}</dd>
-              </div>
-            </dl>
-            <div className="rv-listo-acciones">
-              <button type="button" className="outline-button on-light" onClick={volverAlInicio}>
-                <House size={14} /> {LISTO_VOLVER}
-              </button>
-              <button type="button" className="yellow-button" onClick={otraReserva} data-simular-otra-reserva>
-                <RotateCcw size={14} /> {PAGO_SIMULAR_OTRA_RESERVA}
-              </button>
+                <div>
+                  <dt>{PAGO_RESUMEN.fechas}</dt>
+                  <dd>{resumenFechas(state.fechas.desde, state.fechas.hasta)}</dd>
+                </div>
+                <div>
+                  <dt>{PAGO_RESUMEN.personas}</dt>
+                  <dd>{state.personas}</dd>
+                </div>
+                <div>
+                  <dt>{PAGO_RESUMEN.medio}</dt>
+                  <dd>{PAGO_MEDIOS[pago.medio]}</dd>
+                </div>
+                {pago.medio === 'credit_card' && (
+                  <div>
+                    <dt>{PAGO_RESUMEN.cuotas}</dt>
+                    <dd>{PAGO_CUOTA(pago.cuotas)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>{PAGO_RESUMEN.monto}</dt>
+                  <dd>{formatoPesos(pago.monto)}</dd>
+                </div>
+                <div>
+                  <dt>{PAGO_OPERACION}</dt>
+                  <dd>{pago.respuesta.id}</dd>
+                </div>
+              </dl>
             </div>
           </div>
+        </div>
+        <div className="rv-listo-acciones">
+          <button type="button" className="outline-button on-light" onClick={volverAlInicio}>
+            <House size={14} /> {LISTO_VOLVER}
+          </button>
+          <button type="button" className="yellow-button" onClick={otraReserva} data-simular-otra-reserva>
+            <RotateCcw size={14} /> {PAGO_SIMULAR_OTRA_RESERVA}
+          </button>
         </div>
       </div>
     )

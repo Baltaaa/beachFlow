@@ -5,6 +5,7 @@ import { guardarFlow } from '../persistenciaFlow'
 import { telefonoE164, telefonoLegible, telefonoValido } from '../telefono'
 import { completarCuenta, iniciarSesionGoogle } from '../../cuenta/auth'
 import BotonGoogle from '../../cuenta/BotonGoogle'
+import { unidadesConEmoji } from '../../cuenta/datosCuenta'
 import {
   CONFIRMAR_DATOS,
   CUENTA_BIENVENIDA,
@@ -24,7 +25,6 @@ import {
   LOGIN_EXPLICACION,
   LOGIN_TITULO,
   LOGIN_USO_DATOS,
-  TIPO_NOMBRE,
   mensajeDeError,
 } from '../mensajes'
 
@@ -41,7 +41,6 @@ function partirNombreGoogle(completo) {
   return { nombre: partes[0], apellido: partes.slice(1).join(' ') }
 }
 
-const textoUnidades = (unidades) => (unidades ?? []).map((u) => `${TIPO_NOMBRE[u.tipo] || u.tipo} ${u.numero}`).join(' + ')
 
 /**
  * "Tus datos" de Confirmar: la misma lógica que el Paso 4 del flujo anterior.
@@ -240,7 +239,7 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
       </div>
     )
     if (vinculo === 'confirmado' && cliente) {
-      const unidades = textoUnidades(cuenta.unidades_vigentes)
+      const unidades = unidadesConEmoji(cuenta.unidades_vigentes)
       cuerpo = (
         <div data-datos="confirmado">
           {barraCuenta}
@@ -281,7 +280,7 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
             <Campo label="Apellido" error={errores.apellido}>
               <input type="text" value={datos.apellido} onChange={(e) => cambiar('apellido', e.target.value)} aria-invalid={!!errores.apellido} />
             </Campo>
-            <Campo label="Teléfono / WhatsApp" error={errores.telefono} ancho>
+            <Campo label="Teléfono / WhatsApp" error={errores.telefono}>
               <input
                 type="tel"
                 value={datos.telefono}
@@ -290,10 +289,7 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
                 aria-invalid={!!errores.telefono}
               />
             </Campo>
-            <Campo label="Correo electrónico" ayuda={CUENTA_EMAIL_FIJO} ancho>
-              <input type="email" value={cuenta?.email ?? ''} readOnly disabled />
-            </Campo>
-            <Campo label="DNI (opcional)" error={errores.dni} ancho>
+            <Campo label="DNI (opcional)" error={errores.dni}>
               <input
                 type="text"
                 inputMode="numeric"
@@ -302,6 +298,9 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
                 placeholder="Ej. 30123456"
                 aria-invalid={!!errores.dni}
               />
+            </Campo>
+            <Campo label="Correo electrónico" ayuda={CUENTA_EMAIL_FIJO} ancho>
+              <input type="email" value={cuenta?.email ?? ''} readOnly disabled />
             </Campo>
           </div>
           <button type="submit" className="yellow-button rv-guardar" disabled={guardandoCuenta}>

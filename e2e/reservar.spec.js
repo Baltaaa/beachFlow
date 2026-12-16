@@ -35,10 +35,14 @@ test.describe('Paso 1 — Fechas', () => {
     page.on('pageerror', (e) => errores.push(e.message))
     await irAFechas(page)
 
-    // Hero bajo, stepper y nada de "Reservá" en la topbar.
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu lugar en la playa')
+    // Título (H1 desde 1024px), stepper y nada de "Reservá" en la topbar. En
+    // mobile no hay topbar ni H1: el stepper compacto dice "1 de 3 · Fechas".
+    const ancho = page.viewportSize().width
+    if (ancho >= 1024) await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu lugar en la playa')
+    else await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
     await expect(page.locator('.topbar .reserve-button')).toHaveCount(0)
-    await expect(page.locator('[data-stepper-reserva] [aria-current="step"]')).toContainText('Fechas')
+    if (ancho >= 768) await expect(page.locator('[data-stepper-reserva] [aria-current="step"]')).toContainText('Fechas')
+    else await expect(page.locator('.rv-stepper-compacto')).toContainText('1 de 3')
 
     await expect(cta(page)).toBeDisabled()
     await diasLibres(page).nth(3).click()
@@ -53,6 +57,10 @@ test.describe('Paso 1 — Fechas', () => {
     // Capacidad de unidades.capacidad y el precio de cotizar.
     const carpa = page.locator('[data-tipo="carpa"]')
     await expect(carpa).toContainText('Carpa · hasta 6 personas')
+    // Los emojis de unidad del CRM (unidadIcono), no los íconos de lucide.
+    await expect(carpa.locator('.card-icon')).toHaveText('🏠')
+    await expect(page.locator('[data-tipo="sombrilla"] .card-icon')).toHaveText('🏖️')
+    await expect(page.locator('[data-paso-fechas] svg.lucide-tent, [data-paso-fechas] svg.lucide-umbrella')).toHaveCount(0)
     await expect(carpa).toContainText('$ 45.000')
     await expect(page.locator('[data-tipo="sombrilla"]')).toContainText('Sombrilla · hasta 4 personas')
     await expect(cta(page)).toBeDisabled()
@@ -170,8 +178,14 @@ test.describe('Navegación', () => {
     await page.goForward()
     await page.goForward()
     await expect(page).toHaveURL(/\/reservar\/confirmar$/)
-    await page.locator('[data-stepper-reserva]').getByRole('link', { name: /Fechas/ }).click()
-    await expect(page).toHaveURL(/\/reservar$/)
+    if (page.viewportSize().width >= 768) {
+      await page.locator('[data-stepper-reserva]').getByRole('link', { name: /Fechas/ }).click()
+      await expect(page).toHaveURL(/\/reservar$/)
+    } else {
+      // Mobile: la flecha del stepper compacto vuelve un paso.
+      await page.locator('.rv-stepper-compacto .rv-volver').click()
+      await expect(page).toHaveURL(/\/reservar\/lugar$/)
+    }
   })
 
   test('entradas: RESERVÁ del navbar, "Reservá" de Mi cuenta y "Carpas & Sombrillas" del cotizador', async ({ page }) => {

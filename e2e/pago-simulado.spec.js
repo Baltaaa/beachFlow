@@ -89,7 +89,7 @@ test('aprobado: de Confirmar al Listo simulado, con la franja en todas las panta
 
   // 1. Resumen.
   await franja(page)
-  await expect(page.locator('[data-pago-concepto]')).toHaveText(/^Reserva Carpa 19 \+ Carpa 20 · .+ · 7 personas$/)
+  await expect(page.locator('[data-pago-concepto]')).toHaveText(/^Reserva 🏠 Carpa 19 \+ 🏠 Carpa 20 · .+ · 7 personas$/)
   await expect(page.locator('[data-pago-monto]')).toHaveText(MONTO)
   await expect(page.getByText('Pagás con Mercado Pago')).toBeVisible()
   await sinScrollHorizontal(page)
@@ -131,7 +131,7 @@ test('aprobado: de Confirmar al Listo simulado, con la franja en todas las panta
   await expect(tarjeta.locator('[data-badge-simulacion]')).toHaveText(/pago aprobado · simulación/i)
   await expect(page.getByRole('heading', { name: 'Pago aprobado (simulación)' })).toBeVisible()
   const resumen = page.locator('[data-pago-resumen]')
-  await expect(resumen).toContainText('Carpa 19 + Carpa 20')
+  await expect(resumen).toContainText('🏠 Carpa 19 + 🏠 Carpa 20')
   await expect(resumen).toContainText('7')
   await expect(resumen).toContainText('Tarjeta de crédito')
   await expect(resumen).toContainText('3 cuotas')
@@ -225,7 +225,7 @@ test('"atrás" del navegador dentro del simulador, sin volver durante el procesa
   // Recargar el checkout sin estado vuelve a Confirmar (el pago vive en memoria).
   await page.reload()
   await expect(page).toHaveURL(/\/reservar\/confirmar$/)
-  await expect(page.locator('[data-resumen-reserva]')).toContainText('Carpa 19 + Carpa 20')
+  await expect(page.locator('[data-resumen-reserva]')).toContainText('🏠 Carpa 19 + 🏠 Carpa 20')
   const guardado = await page.evaluate(() => JSON.parse(sessionStorage.getItem('prius_reserva_v2')))
   expect(guardado.state).not.toHaveProperty('pago')
   expect(guardado.state.metodoPago).not.toBe('pago_online')

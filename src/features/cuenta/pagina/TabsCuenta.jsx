@@ -5,14 +5,14 @@ import { useConfigReservas } from '../../reservas/useConfigReservas'
 import { formatoPesos, resumenFechas } from '../../reservas/fechas'
 import {
   TIPO_ALQUILER_LABEL,
-  etiquetaUnidad,
-  etiquetaUnidades,
+  unidadesConEmoji,
   reservasDeHoy,
   textoEstadoReserva,
   unidadesDeHoy,
 } from '../datosCuenta'
 import { BadgeReserva } from './estadoReserva'
 import TarjetaQR from './TarjetaQR'
+import { unidadConEmoji } from '../../../lib/unidadIcono'
 
 export const VACIO_HOY = 'Todavía no tenés actividades programadas para hoy.'
 export const VACIO_PEDIDOS = 'Próximamente: vas a poder pedir del café y el mercado de playa desde tu carpa'
@@ -63,7 +63,7 @@ function FilaReserva({ reserva }) {
       <div className="row-body">
         <span className="row-label">Reserva</span>
         <h3>
-          {reserva.codigo} · {etiquetaUnidades(reserva.unidades)}
+          {reserva.codigo} · {unidadesConEmoji(reserva.unidades)}
         </h3>
         <p>
           {resumenFechas(reserva.desde, reserva.hasta)} · Total {formatoPesos(reserva.total) ?? '—'}
@@ -91,7 +91,7 @@ function FilaUnidad({ unidad }) {
       </div>
       <div className="row-body">
         <span className="row-label">Unidad</span>
-        <h3>{etiquetaUnidad(unidad)}</h3>
+        <h3>{unidadConEmoji(unidad.tipo, unidad.numero)}</h3>
         <p>
           {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler} · {resumenFechas(unidad.desde, unidad.hasta)}
         </p>
@@ -223,7 +223,7 @@ export function DetalleReserva() {
   const explicacion = textoEstadoReserva(reserva, config)
   const linkWhatsapp = `https://wa.me/?text=${encodeURIComponent(`Mi reserva en Prius Playa Grande: ${URL_RESERVA(reserva.codigo)}`)}`
   const datos = [
-    ['Unidades', etiquetaUnidades(reserva.unidades)],
+    ['Unidades', unidadesConEmoji(reserva.unidades)],
     ['Fechas', resumenFechas(reserva.desde, reserva.hasta)],
     ...(reserva.total != null ? [['Total', formatoPesos(reserva.total)]] : []),
     ...(reserva.saldo != null ? [['Saldo', formatoPesos(reserva.saldo)]] : []),

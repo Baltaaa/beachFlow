@@ -26,13 +26,14 @@ import {
   PAGO_CHIP_SIMULACION,
   PAGO_CONCEPTO,
   PAGO_OPCION,
+  PERSONAS_TEXTO,
   SESION_VENCIDA,
-  TIPO_NOMBRE,
   mensajeDeError,
 } from '../mensajes'
 import { pagoOnlineSimulado } from '../../pagos/proveedorPagos'
 import { METODO_PAGO_ONLINE } from '../persistenciaFlow'
 import TusDatos from './TusDatos'
+import { unidadesConEmoji } from '../../cuenta/datosCuenta'
 import { useReservar } from './useFlowReservar'
 
 const METODOS = [
@@ -43,7 +44,6 @@ const METODOS = [
   { id: 'tarjeta_credito', label: 'Tarjeta de crédito' },
 ]
 
-const nombreUnidad = (u) => `${TIPO_NOMBRE[u.tipo] || u.tipo} ${u.numero}`
 
 /**
  * Paso 3 — Confirmar, en una sola pantalla con la grilla de Mi cuenta: a la
@@ -196,9 +196,9 @@ export default function PasoConfirmar() {
 
   function pagarOnline() {
     if (!puedePagar) return
-    const unidades = [principal, sugerida].filter(Boolean).map(nombreUnidad).join(' + ')
+    const unidades = unidadesConEmoji([principal, sugerida].filter(Boolean))
     const fechas = resumenFechas(desde, hasta).split(' · ')[0]
-    const personas = `${state.personas} persona${state.personas === 1 ? '' : 's'}`
+    const personas = PERSONAS_TEXTO(state.personas)
     actions.iniciarPago({ monto: precioOnline, concepto: PAGO_CONCEPTO(unidades, fechas, personas), referencia: 'SIMULACION' })
     irA('pago')
   }
@@ -212,7 +212,7 @@ export default function PasoConfirmar() {
           </div>
           <span>{CONFIRMAR_RESUMEN}</span>
         </div>
-        <div className="qr-code rv-resumen-unidades">{[principal, sugerida].filter(Boolean).map(nombreUnidad).join(' + ')}</div>
+        <div className="qr-code rv-resumen-unidades">{unidadesConEmoji([principal, sugerida].filter(Boolean))}</div>
         <dl className="rv-resumen-datos">
           <div>
             <dt>
@@ -233,7 +233,18 @@ export default function PasoConfirmar() {
         </Link>
       </aside>
 
-      <div className="dashboard-panel rv-panel">
+      {/* Mobile: el resumen es una franja de una línea arriba. */}
+      <div className="rv-resumen-franja" data-resumen-franja>
+        <span>
+          {unidadesConEmoji([principal, sugerida].filter(Boolean))} · {resumenFechas(desde, hasta).split(' · ')[0]} · {PERSONAS_TEXTO(state.personas)}
+        </span>
+        <Link to="/reservar/lugar" data-cambiar-lugar>
+          {CONFIRMAR_CAMBIAR}
+        </Link>
+      </div>
+
+      {/* El panel scrollea por dentro solo si no entra; el botón queda fijo. */}
+      <div className="dashboard-panel rv-panel" data-panel-confirmar>
         <TusDatos state={state} actions={actions} obtenerToken={obtenerToken} cuentaCliente={cuentaCliente} />
 
         <section className="rv-seccion" aria-labelledby="titulo-como-pagas" data-como-pagas>
@@ -317,20 +328,20 @@ export default function PasoConfirmar() {
           </div>
         )}
 
-        <div className="rv-confirmar-accion">
-          {!datosListos && !cuentaCliente.cargando && (
-            <p className="rv-ayuda">{sesion ? CONFIRMAR_FALTA_DATOS : CONFIRMAR_FALTA_SESION}</p>
-          )}
-          {pagaOnline ? (
-            <button type="button" className="yellow-button rv-cta" onClick={pagarOnline} disabled={!puedePagar} data-pagar-online>
-              {PAGO_BOTON(formatoPesos(precioOnline))}
-            </button>
-          ) : (
-            <button type="button" className="yellow-button rv-cta" onClick={confirmar} disabled={!puedeConfirmar} data-confirmar-reserva>
-              {enviando ? CONFIRMAR_ENVIANDO : CONFIRMAR_BOTON}
-            </button>
-          )}
-        </div>
+      </div>
+      <div className="rv-confirmar-accion">
+        {!datosListos && !cuentaCliente.cargando && (
+          <p className="rv-ayuda">{sesion ? CONFIRMAR_FALTA_DATOS : CONFIRMAR_FALTA_SESION}</p>
+        )}
+        {pagaOnline ? (
+          <button type="button" className="yellow-button rv-cta" onClick={pagarOnline} disabled={!puedePagar} data-pagar-online>
+            {PAGO_BOTON(formatoPesos(precioOnline))}
+          </button>
+        ) : (
+          <button type="button" className="yellow-button rv-cta" onClick={confirmar} disabled={!puedeConfirmar} data-confirmar-reserva>
+            {enviando ? CONFIRMAR_ENVIANDO : CONFIRMAR_BOTON}
+          </button>
+        )}
       </div>
     </div>
   )

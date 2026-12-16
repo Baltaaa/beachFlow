@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   TIPO_ALQUILER_LABEL,
   avatarDe,
-  etiquetaUnidad,
-  etiquetaUnidades,
+  unidadesConEmoji,
   fechaChip,
   iniciales,
   nombreCompleto,
@@ -51,8 +50,8 @@ describe('unidadDeHoy', () => {
 })
 
 describe('textoChip', () => {
-  it('confirmado con unidad hoy: "Balta · Carpa 133"', () => {
-    expect(textoChip(confirmado([temporada]), sesion, HOY)).toBe('Balta · Carpa 133')
+  it('confirmado con unidad hoy: "Balta · 🏠 Carpa 133"', () => {
+    expect(textoChip(confirmado([temporada]), sesion, HOY)).toBe('Balta · 🏠 Carpa 133')
   })
   it('confirmado sin unidad hoy: solo el nombre', () => {
     expect(textoChip(confirmado([futura]), sesion, HOY)).toBe('Balta')
@@ -106,7 +105,7 @@ describe('/mi-cuenta', () => {
       { tipo: 'carpa', numero: 133, tipo_alquiler: 'temporada', desde: '2026-12-01', hasta: '2027-03-31' },
       { tipo: 'carpa', numero: 7, tipo_alquiler: 'periodo', desde: '2027-01-05', hasta: '2027-01-10' },
     ]
-    expect(unidadesDeHoy(unidades, HOY, hoy).map(etiquetaUnidad)).toEqual(['Carpa 133', 'Sombrilla 4'])
+    expect(unidadesConEmoji(unidadesDeHoy(unidades, HOY, hoy))).toBe('🏠 Carpa 133 + 🏖️ Sombrilla 4')
   })
 
   it('tarjeta sin QR: solo confirmado, hoy primero y temporada antes que el resto', () => {
@@ -121,7 +120,7 @@ describe('/mi-cuenta', () => {
   })
 
   it('etiquetas', () => {
-    expect(etiquetaUnidades([{ tipo: 'carpa', numero: 19 }, { tipo: 'carpa', numero: 20 }])).toBe('Carpa 19 + Carpa 20')
+    expect(unidadesConEmoji([{ tipo: 'carpa', numero: 19 }, { tipo: 'carpa', numero: 20 }])).toBe('🏠 Carpa 19 + 🏠 Carpa 20')
     expect(TIPO_ALQUILER_LABEL.temporada).toBe('Temporada')
   })
 })
@@ -137,7 +136,7 @@ describe('Mi cuenta (diseño Bolt)', () => {
     expect(fechaChip('2027-01-05')).toBe('5 ene, 2027')
   })
   it('tituloEstadia: unidades y fechas sin la cantidad de días', () => {
-    expect(tituloEstadia({ unidades: [{ tipo: 'carpa', numero: 107 }], desde: '2027-12-26', hasta: '2027-12-26' })).toBe('Carpa 107 · Domingo 26/12')
-    expect(tituloEstadia({ unidades: [{ tipo: 'carpa', numero: 19 }], desde: '2027-01-10', hasta: '2027-01-12' })).toBe('Carpa 19 · 10/1 al 12/1')
+    expect(tituloEstadia({ unidades: [{ tipo: 'carpa', numero: 107 }], desde: '2027-12-26', hasta: '2027-12-26' })).toBe('🏠 Carpa 107 · Domingo 26/12')
+    expect(tituloEstadia({ unidades: [{ tipo: 'carpa', numero: 19 }], desde: '2027-01-10', hasta: '2027-01-12' })).toBe('🏠 Carpa 19 · 10/1 al 12/1')
   })
 })

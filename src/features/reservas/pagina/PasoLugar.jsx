@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import MarcoPlanoClaro from '../../../components/plano/MarcoPlanoClaro'
+import { unidadEmoji } from '../../../lib/unidadIcono'
 import SelectorFechas from '../marco/SelectorFechas'
 import SelectorPersonas from '../marco/SelectorPersonas'
 import { ContextoPieMarco } from '../marco/contextoMarco'
@@ -145,6 +146,9 @@ export default function PasoLugar() {
             />
           }
           selectorPersonas={<SelectorPersonas personas={state.personas} amplia={amplia} onCambiar={cambiarPersonas} />}
+          // Chips "🏠 Carpas" y "🏖️ Sombrillas", como en el CRM.
+          emojiCarpa={unidadEmoji('carpa')}
+          emojiSombrilla={unidadEmoji('sombrilla')}
           tipo={tipoFiltro}
           onTipo={setTipoFiltro}
           onRefrescar={plano.refrescar}
