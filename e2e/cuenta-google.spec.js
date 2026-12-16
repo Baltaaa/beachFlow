@@ -30,7 +30,7 @@ for (const [nombre, cuenta] of [
 
     if (nombre === 'confirmado') {
       await expect(page.getByText('Hola, Mariana')).toBeVisible()
-      await expect(page.getByText('Tu unidad esta temporada: Carpa 19')).toBeVisible()
+      await expect(page.getByText('Tu unidad esta temporada: 🏠 Carpa 19')).toBeVisible()
       await expect(page.getByText('Conectado como cliente@example.com')).toBeVisible()
       await expect(page.getByRole('link', { name: /Algún dato está mal/i })).toBeVisible()
       // La web nunca edita los datos de un cliente existente.
@@ -62,12 +62,15 @@ for (const [nombre, cuenta] of [
 test('el flow sobrevive a una recarga completa con ?reserva=continuar', async ({ page }) => {
   await prepararPagina(page, { cuenta: CUENTAS.confirmado })
   await page.goto('/reservar/confirmar?reserva=continuar')
-  const resumen = page.locator('[data-resumen-reserva]')
-  await expect(resumen.getByText('Carpa 19', { exact: true })).toBeVisible({ timeout: 10000 })
-  await expect(resumen.getByText('4', { exact: true })).toBeVisible()
+  // Desktop: la card de resumen; mobile: la franja de una línea.
+  const mobile = page.viewportSize().width < 768
+  const resumen = page.locator(mobile ? '[data-resumen-franja]' : '[data-resumen-reserva]')
+  const unidad = mobile ? resumen.getByText(/🏠 Carpa 19 · .+ · 4 personas/) : resumen.getByText('🏠 Carpa 19', { exact: true })
+  await expect(unidad).toBeVisible({ timeout: 10000 })
+  if (!mobile) await expect(resumen.getByText('4', { exact: true })).toBeVisible()
   await expect(page.getByText('Mariana Gómez')).toBeVisible()
   await page.reload()
-  await expect(resumen.getByText('Carpa 19', { exact: true })).toBeVisible({ timeout: 10000 })
+  await expect(unidad).toBeVisible({ timeout: 10000 })
   await expect.poll(() => new URL(page.url()).searchParams.get('reserva')).toBeNull()
 })
 
@@ -107,7 +110,7 @@ for (const { nombre, error, codigo, descripcion, mensaje } of [
     await expect.poll(() => new URL(page.url()).hash).toBe('')
 
     // El flow sigue entero: "Cambiar" vuelve al plano con la unidad elegida.
-    await page.locator('[data-cambiar-lugar]').click()
+    await page.locator('[data-cambiar-lugar]:visible').click()
     await expect(page).toHaveURL(/\/reservar\/lugar$/)
     await expect(page.locator('[data-cuerpo-marco] [data-celda="carpa-19"]')).toHaveAttribute('data-estado', 'elegida')
   })
@@ -230,7 +233,8 @@ for (const { error, respuesta, texto } of [
   })
 }
 
-// Errores de crear-reserva-publica (los mismos mapeos de api.js).
+// Errores de crear-reserva-publica (los mismos mapeos de api.js). Confirmar
+// espera el token de Turnstile (en cola detrás del lead): 20 s de margen.
 async function confirmarCon(page, status, body) {
   await prepararPagina(page, { cuenta: CUENTAS.confirmado })
   await page.route('**/functions/v1/crear-reserva-publica', (route) =>
@@ -244,7 +248,7 @@ async function confirmarCon(page, status, body) {
 
 test('sesión vencida (401 login_requerido): vuelve a Tus datos con el aviso, sin perder nada', async ({ page }) => {
   await confirmarCon(page, 401, { ok: false, error: 'login_requerido' })
-  await expect(page.locator('[data-aviso-sesion]')).toHaveText('Tu sesión venció, iniciá sesión de nuevo')
+  await expect(page.locator('[data-aviso-sesion]')).toHaveText('Tu sesión venció, iniciá sesión de nuevo', { timeout: 20000 })
   await expect(page).toHaveURL(/\/reservar\/confirmar$/)
   await expect(page.locator('[data-resumen-reserva]')).toContainText('Carpa 19')
   await expect(page.locator('.rv-condiciones input[type="checkbox"]')).toBeChecked()
@@ -253,18 +257,18 @@ test('sesión vencida (401 login_requerido): vuelve a Tus datos con el aviso, si
 test('límite por cuenta: su texto y la consulta', async ({ page }) => {
   await confirmarCon(page, 200, { ok: false, error: 'limite_por_cuenta' })
   const error = page.locator('.rv-error-confirmar')
-  await expect(error).toContainText('Ya tenés el máximo de reservas activas con tu cuenta.')
+  await expect(error).toContainText('Ya tenés el máximo de reservas activas con tu cuenta.', { timeout: 20000 })
   await error.getByRole('button', { name: 'Consultar' }).click()
   await expect(page.locator('input[name="nombre"]')).toBeVisible()
 })
 
 test('cuenta del personal al confirmar: su texto', async ({ page }) => {
   await confirmarCon(page, 200, { ok: false, error: 'cuenta_personal' })
-  await expect(page.locator('.rv-error-confirmar')).toContainText('Esa cuenta es del personal del balneario.')
+  await expect(page.locator('.rv-error-confirmar')).toContainText('Esa cuenta es del personal del balneario.', { timeout: 20000 })
 })
 
 test('lugar tomado al confirmar: vuelve a Lugar con el aviso', async ({ page }) => {
   await confirmarCon(page, 200, { ok: false, error: 'unidad_no_disponible' })
-  await expect(page).toHaveURL(/\/reservar\/lugar$/)
+  await expect(page).toHaveURL(/\/reservar\/lugar$/, { timeout: 20000 })
   await expect(page.getByText('Alguien reservó esa unidad recién.')).toBeVisible()
 })

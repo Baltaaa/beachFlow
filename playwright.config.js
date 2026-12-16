@@ -15,7 +15,7 @@ const BASE_URL = `http://localhost:${PORT}`
 // variable, como en producción.
 const PORT_SIMULADO = process.env.E2E_PORT_SIMULADO ?? String(Number(PORT) + 1)
 const BASE_URL_SIMULADO = `http://localhost:${PORT_SIMULADO}`
-const SOLO_SIMULADO = /pago-simulado\.spec\.js/
+const SOLO_SIMULADO = /pago-simulado[^/]*\.spec\.js/
 
 export default defineConfig({
   testDir: './e2e',
