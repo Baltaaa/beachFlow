@@ -5,6 +5,7 @@ import { guardarFlow } from '../persistenciaFlow'
 import { telefonoE164, telefonoLegible, telefonoValido } from '../telefono'
 import { completarCuenta, iniciarSesionGoogle } from '../../cuenta/auth'
 import BotonGoogle from '../../cuenta/BotonGoogle'
+import { unidadesConEmoji } from '../../cuenta/datosCuenta'
 import {
   CONFIRMAR_DATOS,
   CUENTA_BIENVENIDA,
@@ -24,7 +25,6 @@ import {
   LOGIN_EXPLICACION,
   LOGIN_TITULO,
   LOGIN_USO_DATOS,
-  TIPO_NOMBRE,
   mensajeDeError,
 } from '../mensajes'
 
@@ -41,7 +41,6 @@ function partirNombreGoogle(completo) {
   return { nombre: partes[0], apellido: partes.slice(1).join(' ') }
 }
 
-const textoUnidades = (unidades) => (unidades ?? []).map((u) => `${TIPO_NOMBRE[u.tipo] || u.tipo} ${u.numero}`).join(' + ')
 
 /**
  * "Tus datos" de Confirmar: la misma lógica que el Paso 4 del flujo anterior.
@@ -240,7 +239,7 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
       </div>
     )
     if (vinculo === 'confirmado' && cliente) {
-      const unidades = textoUnidades(cuenta.unidades_vigentes)
+      const unidades = unidadesConEmoji(cuenta.unidades_vigentes)
       cuerpo = (
         <div data-datos="confirmado">
           {barraCuenta}

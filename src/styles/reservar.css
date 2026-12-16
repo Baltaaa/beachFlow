@@ -53,6 +53,7 @@
 .prius-account .rv-tipo:disabled { cursor: not-allowed; }
 .prius-account .rv-tipo:disabled article { opacity: .55; }
 .prius-account .rv-tipo h3 { font-size: 14px; }
+.prius-account .rv-card-emoji { font-size: 22px; line-height: 1; }
 .prius-account .rv-tipo p { font-size: 12px; }
 .prius-account .rv-tipo p strong { color: #18242d; }
 .prius-account .rv-aviso-tipo { margin: 8px 2px 0; color: #79838a; font-size: 12px; line-height: 1.5; }

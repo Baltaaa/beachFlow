@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDisponibilidad } from '../useDisponibilidad'
 import { cotizar } from '../api'
 import { buscarVecina } from '../vecina'
+import { unidadConEmoji } from '../../../lib/unidadIcono'
 import { formatoPesos, resumenFechas } from '../fechas'
 import PlanoClaro from '../../../components/plano/PlanoClaro'
 import CeldaClara from '../../../components/plano/CeldaClara'
@@ -35,7 +36,6 @@ export const ESCALA_COMODA = { amplia: 1.8, compacta: 1 }
 const FACTOR_MINIMO = 1.8
 
 const coincideTipo = (slot, tipo) => !tipo || (tipo === 'carpas' ? slot.tipo === 'carpa' : slot.tipo === 'sombrilla')
-const nombreUnidad = (u) => `${TIPO_NOMBRE[u.tipo] || u.tipo} ${u.numero}`
 
 // En compacta (mobile) siempre es táctil. En amplia solo con puntero grueso
 // (tablet): con mouse, el click elige directo.
@@ -229,7 +229,7 @@ export function usePlanoLugar({ config, state, actions, irAConsulta, tipoFiltro,
     if (!principal) return null
     const fechas = resumenFechas(desde, hasta).split(' · ')[0]
     const personas = `${state.personas} persona${state.personas === 1 ? '' : 's'}`
-    return { unidades: elegidas.map(nombreUnidad).join(' + '), extra: [fechas, personas].join(' · ') }
+    return { unidades: elegidas.map((u) => unidadConEmoji(u.tipo, u.numero)).join(' + '), extra: [fechas, personas].join(' · ') }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [principal, sugerida, desde, hasta, state.personas])
 

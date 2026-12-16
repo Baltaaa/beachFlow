@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Banknote, Clock3, CreditCard, House, Loader2, RotateCcw, Wallet, XCircle } from 'lucide-react'
 import TarjetaQR from '../../cuenta/pagina/TarjetaQR'
+import { unidadesConEmoji } from '../../cuenta/datosCuenta'
 import { CUOTAS, escenariosPara } from '../../pagos/simulador'
 import { estadoInterno, iniciarPago } from '../../pagos/proveedorPagos'
 import { formatoPesos, hoyArgentinaISO, resumenFechas } from '../fechas'
@@ -36,7 +37,6 @@ import {
   PAGO_TITULAR,
   PAGO_TOTAL,
   PAGO_VOLVER,
-  TIPO_NOMBRE,
 } from '../mensajes'
 import { useReservar } from './useFlowReservar'
 
@@ -48,7 +48,6 @@ const RUTA_ETAPA = {
   resultado: '/reservar/pago/resultado',
 }
 const ICONO_MEDIO = { credit_card: CreditCard, debit_card: Banknote, account_money: Wallet }
-const nombreUnidad = (u) => `${TIPO_NOMBRE[u.tipo] || u.tipo} ${u.numero}`
 
 /**
  * Checkout simulado de Mercado Pago (/reservar/pago, solo con
@@ -289,7 +288,7 @@ function Resultado({ pago, state, actions, navigate, ir }) {
             <dl className="detail-data" data-pago-resumen>
               <div>
                 <dt>{PAGO_RESUMEN.unidades}</dt>
-                <dd>{[principal, sugerida].filter(Boolean).map(nombreUnidad).join(' + ')}</dd>
+                <dd>{unidadesConEmoji([principal, sugerida].filter(Boolean))}</dd>
               </div>
               <div>
                 <dt>{PAGO_RESUMEN.fechas}</dt>

@@ -1,5 +1,6 @@
 import { MENSAJE_PRECONFIRMADA_PASO6, MENSAJE_VENCIDA } from '../reservas/mensajes'
 import { resumenFechas } from '../reservas/fechas'
+import { unidadConEmoji } from '../../lib/unidadIcono'
 
 // Lo que el navbar (y /mi-cuenta) muestran de la cuenta, derivado de la
 // sesión de Supabase y de mi_cuenta(). Funciones puras: se testean en
@@ -7,7 +8,6 @@ import { resumenFechas } from '../reservas/fechas'
 
 export const CUENTA_PENDIENTE_NAVBAR = 'Tu cuenta se confirma en recepción'
 
-const TIPO_LABEL = { carpa: 'Carpa', sombrilla: 'Sombrilla' }
 
 function primeraPalabra(texto) {
   return (texto ?? '').trim().split(/\s+/)[0] || ''
@@ -53,16 +53,11 @@ export function unidadDeHoy(unidades, hoyISO) {
   return deHoy.find((u) => u.tipo_alquiler === 'temporada') ?? deHoy[0]
 }
 
-export function etiquetaUnidad(unidad) {
-  if (!unidad) return ''
-  return `${TIPO_LABEL[unidad.tipo] ?? unidad.tipo} ${unidad.numero}`
-}
-
-/** "Balta · Carpa 133", o solo "Balta" sin unidad hoy. */
+/** "Balta · 🏠 Carpa 133", o solo "Balta" sin unidad hoy. */
 export function textoChip(cuenta, sesion, hoyISO) {
   const nombre = nombreCorto(cuenta, sesion)
   const unidad = cuenta?.vinculo === 'confirmado' ? unidadDeHoy(cuenta.unidades_vigentes, hoyISO) : null
-  return unidad ? `${nombre} · ${etiquetaUnidad(unidad)}` : nombre
+  return unidad ? `${nombre} · ${unidadConEmoji(unidad.tipo, unidad.numero)}` : nombre
 }
 
 // ── /mi-cuenta (Fase 6B, Tarea 5) ─────────────────────────────────────────
@@ -77,9 +72,12 @@ export function reservaActiva(reserva) {
   return reserva?.estado === 'preconfirmada' || reserva?.estado === 'confirmada'
 }
 
-/** "Carpa 19 + Carpa 20". */
-export function etiquetaUnidades(unidades) {
-  return (unidades ?? []).map(etiquetaUnidad).join(' + ')
+/**
+ * "🏠 Carpa 19 + 🏠 Carpa 20". Cada nombre sale de unidadConEmoji
+ * (src/lib/unidadIcono.js, copia exacta de priusApp): nunca un emoji suelto.
+ */
+export function unidadesConEmoji(unidades) {
+  return (unidades ?? []).map((u) => unidadConEmoji(u.tipo, u.numero)).join(' + ')
 }
 
 /**
@@ -155,11 +153,11 @@ export function fechaChip(hoyISO) {
 }
 
 /**
- * Título de la card "Tu estadía": "Carpa 19 · Domingo 27/12" (un día) o
- * "Carpa 19 · 27/12 al 29/12" (varios), sin la cantidad de días.
+ * Título de la card "Tu estadía": "🏠 Carpa 19 · Domingo 27/12" (un día) o
+ * "🏠 Carpa 19 · 27/12 al 29/12" (varios), sin la cantidad de días.
  */
 export function tituloEstadia(reserva) {
   if (!reserva) return ''
   const fechas = resumenFechas(reserva.desde, reserva.hasta).split(' · ')[0]
-  return `${etiquetaUnidades(reserva.unidades)} · ${fechas}`
+  return `${unidadesConEmoji(reserva.unidades)} · ${fechas}`
 }

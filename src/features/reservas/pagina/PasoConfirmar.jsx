@@ -27,12 +27,12 @@ import {
   PAGO_CONCEPTO,
   PAGO_OPCION,
   SESION_VENCIDA,
-  TIPO_NOMBRE,
   mensajeDeError,
 } from '../mensajes'
 import { pagoOnlineSimulado } from '../../pagos/proveedorPagos'
 import { METODO_PAGO_ONLINE } from '../persistenciaFlow'
 import TusDatos from './TusDatos'
+import { unidadesConEmoji } from '../../cuenta/datosCuenta'
 import { useReservar } from './useFlowReservar'
 
 const METODOS = [
@@ -43,7 +43,6 @@ const METODOS = [
   { id: 'tarjeta_credito', label: 'Tarjeta de crédito' },
 ]
 
-const nombreUnidad = (u) => `${TIPO_NOMBRE[u.tipo] || u.tipo} ${u.numero}`
 
 /**
  * Paso 3 — Confirmar, en una sola pantalla con la grilla de Mi cuenta: a la
@@ -196,7 +195,7 @@ export default function PasoConfirmar() {
 
   function pagarOnline() {
     if (!puedePagar) return
-    const unidades = [principal, sugerida].filter(Boolean).map(nombreUnidad).join(' + ')
+    const unidades = unidadesConEmoji([principal, sugerida].filter(Boolean))
     const fechas = resumenFechas(desde, hasta).split(' · ')[0]
     const personas = `${state.personas} persona${state.personas === 1 ? '' : 's'}`
     actions.iniciarPago({ monto: precioOnline, concepto: PAGO_CONCEPTO(unidades, fechas, personas), referencia: 'SIMULACION' })
@@ -212,7 +211,7 @@ export default function PasoConfirmar() {
           </div>
           <span>{CONFIRMAR_RESUMEN}</span>
         </div>
-        <div className="qr-code rv-resumen-unidades">{[principal, sugerida].filter(Boolean).map(nombreUnidad).join(' + ')}</div>
+        <div className="qr-code rv-resumen-unidades">{unidadesConEmoji([principal, sugerida].filter(Boolean))}</div>
         <dl className="rv-resumen-datos">
           <div>
             <dt>

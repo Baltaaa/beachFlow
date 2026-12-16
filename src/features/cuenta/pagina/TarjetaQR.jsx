@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarDays, Check, Copy, Download, QrCode, Sparkles } from 'lucide-react'
-import { TIPO_ALQUILER_LABEL, etiquetaUnidad, nombreCompleto, reservaParaQR, unidadParaTarjeta } from '../datosCuenta'
+import { TIPO_ALQUILER_LABEL, nombreCompleto, reservaParaQR, unidadParaTarjeta } from '../datosCuenta'
+import { unidadConEmoji } from '../../../lib/unidadIcono'
 import { BadgeReserva } from './estadoReserva'
 import { AvatarCuenta } from './ShellCuenta'
 import { useQrReserva } from './useQrReserva'
@@ -97,7 +98,7 @@ export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = 
           </div>
           {unidad ? (
             <div className="qr-code">
-              {etiquetaUnidad(unidad)} · {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler}
+              {unidadConEmoji(unidad.tipo, unidad.numero)} · {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler}
             </div>
           ) : (
             <Link className="yellow-button" to="/reservar">

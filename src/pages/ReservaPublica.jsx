@@ -11,10 +11,9 @@ import { iniciarSesionGoogle, urlDeEstaPagina } from "../features/cuenta/auth";
 import BotonGoogle from "../features/cuenta/BotonGoogle";
 import ShellCuenta from "../features/cuenta/pagina/ShellCuenta";
 import { TarjetaDetalle } from "../features/cuenta/pagina/TabsCuenta";
-import { textoEstadoReserva } from "../features/cuenta/datosCuenta";
+import { textoEstadoReserva, unidadesConEmoji } from "../features/cuenta/datosCuenta";
 import { useQrReserva } from "../features/cuenta/pagina/useQrReserva";
 
-const TIPO_LABEL = { carpa: "Carpa", sombrilla: "Sombrilla" };
 const MAPS_URL = "https://www.google.com/maps/place/?q=place_id:ChIJQaFra8rdhJURflMJm96GTPQ";
 const WHATSAPP_URL = "https://wa.me/542235765482";
 
@@ -88,7 +87,7 @@ function DetallePublico({ codigo, conSesion }) {
   const datos = reserva
     ? [
         ...(reserva.unidades?.length > 0
-          ? [["Unidades", reserva.unidades.map((u) => `${TIPO_LABEL[u.tipo] || u.tipo} ${u.numero}`).join(" + ")]]
+          ? [["Unidades", unidadesConEmoji(reserva.unidades)]]
           : []),
         ...(reserva.desde ? [["Fechas", resumenFechas(reserva.desde, reserva.hasta)]] : []),
         ...(reserva.cantidad_personas != null ? [["Personas", reserva.cantidad_personas]] : []),

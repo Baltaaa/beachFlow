@@ -366,12 +366,25 @@ variable vale `off` y el flujo queda exactamente igual.
   `simulado-*`, contra un segundo dev server con la variable (puerto
   `E2E_PORT + 1`).
 
+### Emojis de unidad: los del CRM (`src/lib/unidadIcono.js`)
+Copia exacta de priusApp (con su test `unidadIcono.test.ts`): carpa = 🏠,
+sombrilla = 🏖️, cabina y locker sin emoji. **Toda pantalla o texto que nombre
+una unidad lo toma de ahí** (`unidadConEmoji(tipo, numero)` → "🏠 Carpa 19";
+para listas, `unidadesConEmoji` de `datosCuenta.js`): las cards de Fechas, los
+chips del plano (`emojiCarpa` / `emojiSombrilla` de `MarcoPlanoClaro`), el pie,
+Confirmar, Listo, el simulador, Mi cuenta, el chip del navbar y `/r/:codigo`.
+**Prohibido usar `Tent` / `Umbrella` de lucide para unidades** (regla de lint
+`no-restricted-imports` en /reservar, Mi cuenta, /r/ y pagos). No se tocan el
+rótulo "⛱️ Sector Sombrillas" de `PlanoGrid` (es del plano del CRM) ni el
+ícono de "Carpas & Sombrillas" del cotizador (es un servicio, no una unidad).
+
 ### Tests y `check:plano`
 `e2e/reservar.spec.js` (Fechas, guardas, atrás, entradas, login, migración,
 Listo), `e2e/marco-reserva.spec.js` (el plano en la página, Broadcast simulado
 con `simularRealtime`, vecina, "Elegí por mí"), `e2e/cuenta-google.spec.js`
-(Tus datos y errores) y `reserva-flow*.spec.js`. **`pnpm check:plano`** hace
-`diff -r` contra `../../prius-app/src/components/plano` y falla si hay
+(Tus datos y errores) y `reserva-flow*.spec.js`. **`pnpm check:crm`** (alias
+`check:plano`) compara con `../../prius-app` lo que es copia exacta:
+`src/components/plano/` y `src/lib/unidadIcono.js` (+ su test), y falla si hay
 diferencias (si priusApp no está al lado, avisa y sale sin error).
 
 ## Fase 4B — Reserva online sin pago (implementado, rama `fase4b-reservas`)

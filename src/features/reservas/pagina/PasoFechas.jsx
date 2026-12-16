@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import { es } from 'react-day-picker/locale'
-import { ArrowRight, ChevronLeft, ChevronRight, Minus, Plus, Tent, Umbrella } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
+import { UNIDAD_EMOJI } from '../../../lib/unidadIcono'
 import 'react-day-picker/style.css'
 import '../rdp-reservas.css'
 import { cotizar, obtenerDisponibilidad } from '../api'
@@ -31,8 +32,9 @@ import {
 import { unidadesNecesarias, useReservar } from './useFlowReservar'
 
 const TIPOS = [
-  { id: 'carpa', icono: Tent, color: 'yellow' },
-  { id: 'sombrilla', icono: Umbrella, color: 'blue' },
+  // El emoji es el del CRM (src/lib/unidadIcono.js): nunca Tent / Umbrella.
+  { id: 'carpa', color: 'yellow' },
+  { id: 'sombrilla', color: 'blue' },
 ]
 const MODOS = ['dia', 'periodo']
 
@@ -273,7 +275,6 @@ export default function PasoFechas() {
         <h2>{TIPO_TITULO}</h2>
         <div className="lower-cards rv-tipos" role="radiogroup" aria-label={TIPO_TITULO}>
           {opciones.map((o) => {
-            const Icono = o.icono
             const activa = state.tipo === o.id
             return (
               <div key={o.id} className="rv-tipo-wrap">
@@ -287,8 +288,8 @@ export default function PasoFechas() {
                   data-tipo={o.id}
                 >
                   <article>
-                    <div className={`card-icon ${o.color}`}>
-                      <Icono size={19} />
+                    <div className={`card-icon ${o.color} rv-card-emoji`} aria-hidden="true">
+                      {UNIDAD_EMOJI[o.id]}
                     </div>
                     <div>
                       <span>{TIPO_NOMBRE[o.id]}</span>

@@ -6,7 +6,6 @@ import { iniciarSesionGoogle, urlDeEstaPagina } from '../features/cuenta/auth'
 import {
   CUENTA_PENDIENTE_NAVBAR,
   TIPO_ALQUILER_LABEL,
-  etiquetaUnidad,
   fechaChip,
   reservaParaQR,
   tituloEstadia,
@@ -16,6 +15,7 @@ import BotonGoogle from '../features/cuenta/BotonGoogle'
 import ShellCuenta from '../features/cuenta/pagina/ShellCuenta'
 import TarjetaQR, { ID_PASE } from '../features/cuenta/pagina/TarjetaQR'
 import { hoyArgentinaISO } from '../features/reservas/fechas'
+import { unidadConEmoji } from '../lib/unidadIcono'
 
 const TABS = [
   { a: 'hoy', label: 'Hoy' },
@@ -154,7 +154,7 @@ export default function MiCuenta() {
                 <h3>
                   {reserva
                     ? tituloEstadia(reserva)
-                    : `${etiquetaUnidad(unidad)} · ${TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler}`}
+                    : `${unidadConEmoji(unidad.tipo, unidad.numero)} · ${TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler}`}
                 </h3>
                 <p>{reserva ? 'Ver detalles de tu reserva.' : 'Ver los detalles de tu unidad.'}</p>
               </div>
