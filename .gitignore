@@ -34,3 +34,5 @@ playwright-report/
 # Referencia visual de Bolt (no se commitea)
 referencia-bolt/
 referencia-bolt.zip
+qr-print/
+scripts/qr-placa/assets/.laboyita-logo.raster.png
