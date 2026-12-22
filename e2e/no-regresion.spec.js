@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { CONFIG } from './soporte'
 
 // Un reintento solo acá: es la única comparación pixel a pixel de la suite y
 // los tres proyectos corren en paralelo contra el mismo dev server, así que
@@ -9,6 +10,14 @@ test.describe.configure({ retries: 1 })
 // cotizador tiene que verse idéntica a como estaba antes de esta fase, en
 // los tres tamaños obligatorios. No interactúa con el cotizador.
 test('landing completa sin regresión visual', async ({ page }) => {
+  // Config simulada con reservas ACTIVAS: la captura no depende de la base
+  // (con activo=false, RESERVÁ muestra la píldora "Próximamente"; ese caso lo
+  // cubre reserva-flow.spec.js).
+  await page.route('**/rest/v1/config_reservas_publicas**', (route) => {
+    const fila = { ...CONFIG, activo: true }
+    const comoObjeto = (route.request().headers()['accept'] ?? '').includes('vnd.pgrst.object')
+    return route.fulfill({ status: 200, contentType: 'application/json', json: comoObjeto ? fila : [fila] })
+  })
   await page.goto('/')
   await page.waitForLoadState('networkidle')
 
