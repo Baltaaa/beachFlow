@@ -18,6 +18,8 @@ import {
   Award
 } from "lucide-react";
 import { leerErrorOAuth, limpiarUrlRetorno } from "../features/reservas/persistenciaFlow";
+import { useReservasOnline } from "../features/reservas/useReservasOnline";
+import PildoraProximamente from "../features/reservas/PildoraProximamente";
 
 const ID_RESERVA_CARPAS_SOMBRILLAS = "Reserva de carpas / sombrillas";
 
@@ -33,6 +35,9 @@ const N8N_WEBHOOK_URL = import.meta.env.VITE_N8N_WEBHOOK_URL ?? "";
 export default function ContactSection() {
   const navigate = useNavigate();
   const location = useLocation();
+  // Reservas online apagadas: "Carpas & Sombrillas" sigue el camino de
+  // siempre del cotizador (Paso 2 → n8n) en vez de ir a /reservar.
+  const { activo: reservasActivas } = useReservasOnline();
   // /reservar delega acá cuando no puede resolver algo (temporada, grupo
   // grande, sin disponibilidad, pausadas, límite por teléfono): llega con
   // { consultaReserva: { asunto, mensaje } } en el state de la navegación y
@@ -91,8 +96,9 @@ export default function ContactSection() {
   }
 
   function handleSelectAsunto(asuntoId) {
-    // "Carpas & Sombrillas" es la reserva online: va a /reservar.
-    if (asuntoId === ID_RESERVA_CARPAS_SOMBRILLAS) {
+    // "Carpas & Sombrillas" es la reserva online: va a /reservar (salvo con
+    // las reservas online apagadas: entonces es una consulta más).
+    if (asuntoId === ID_RESERVA_CARPAS_SOMBRILLAS && reservasActivas !== false) {
       navigate("/reservar");
       return;
     }
@@ -362,6 +368,7 @@ export default function ContactSection() {
                               <div className="flex-1 min-w-0">
                                 <h4 className="text-xs font-semibold uppercase tracking-[0.01em] font-display leading-tight truncate text-heading">
                                   {opt.label}
+                                  {opt.id === ID_RESERVA_CARPAS_SOMBRILLAS && reservasActivas === false && <PildoraProximamente />}
                                 </h4>
                                 <p className="text-[11px] text-muted mt-0.5 leading-tight truncate">
                                   {opt.desc}

@@ -5,14 +5,23 @@ import '../../../styles/mi-cuenta.css'
 import { useCuentaCliente } from '../useCuentaCliente'
 import { iniciarSesionGoogle, urlDeEstaPagina } from '../auth'
 import { avatarDe, iniciales, nombreCompleto, nombreCorto } from '../datosCuenta'
+import PildoraProximamente from '../../reservas/PildoraProximamente'
+import { useReservasOnline } from '../../reservas/useReservasOnline'
 
-// Shell de Mi cuenta: réplica 1:1 del diseño de Bolt
+// Shell de Mi Prius: réplica 1:1 del diseño de Bolt
 // (referencia-bolt/AccountApp.reference.jsx + src/styles/mi-cuenta.css, todo
-// bajo .prius-account). Lo usan /mi-cuenta y /r/:codigo.
+// bajo .prius-account). Lo usan /mi-prius, /r/:codigo y /reservar.
 // Del componente viejo se conserva solo la lógica: useCuentaCliente (sesión,
 // mi_cuenta(), cerrarSesion) e iniciarSesionGoogle.
 
 // Anclas reales de la landing (Bolt usaba /#playa y /#opiniones).
+// Foto del hero en varios anchos: el celular baja la de 640/960 px en vez de
+// la de 1600 px (Lighthouse mobile de /mi-prius).
+const HERO_SRC = '/images/prius-home-desktop.webp'
+const HERO_SRCSET =
+  '/images/prius-home-640.webp 640w, /images/prius-home-960.webp 960w, /images/prius-home-1280.webp 1280w, /images/prius-home-desktop.webp 1600w'
+const HERO_SIZES = '100vw'
+
 const NAV = [
   { label: 'Playa & servicios', to: '/#servicios', icon: House },
   { label: 'Salón de eventos', to: '/#eventos', icon: Ticket },
@@ -41,6 +50,7 @@ export function AvatarCuenta({ sesion, cuenta, clase = '', enLinea = false }) {
 
 function TopbarCuenta({ sinReservar = false }) {
   const { sesion, cuenta, cargando, cerrarSesion } = useCuentaCliente()
+  const { activo: reservasActivas } = useReservasOnline()
   const navigate = useNavigate()
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [perfilAbierto, setPerfilAbierto] = useState(false)
@@ -89,6 +99,7 @@ function TopbarCuenta({ sinReservar = false }) {
           {!sinReservar && (
             <Link className="reserve-button" to="/reservar">
               Reservá
+              {reservasActivas === false && <PildoraProximamente />}
             </Link>
           )}
           {sesion ? (
@@ -130,7 +141,7 @@ function TopbarCuenta({ sinReservar = false }) {
           ))}
           {sesion && (
             <>
-              <Link to="/mi-cuenta/reservas" onClick={() => setMenuAbierto(false)}>
+              <Link to="/mi-prius/reservas" onClick={() => setMenuAbierto(false)}>
                 Mis reservas
               </Link>
               <button
@@ -160,7 +171,7 @@ function TopbarCuenta({ sinReservar = false }) {
             role="menuitem"
             onClick={() => {
               setPerfilAbierto(false)
-              navigate('/mi-cuenta/reservas')
+              navigate('/mi-prius/reservas')
             }}
           >
             <Ticket size={15} /> Mis reservas
@@ -191,6 +202,8 @@ function TopbarCuenta({ sinReservar = false }) {
  * (100dvh, nunca scrollea; sin footer; en mobile y en pantallas bajas, sin
  * topbar). `ancho`: el contenido hasta 1440px (el plano). `fondo`: la foto
  * del hero como fondo de toda la página, debajo de la topbar.
+ * `fotoPrioritaria`: la foto del hero con fetchpriority="high" (es el LCP).
+ * En Mi Prius solo la entrada la pide; las pestañas la cargan normal.
  */
 export default function ShellCuenta({
   eyebrow,
@@ -201,6 +214,7 @@ export default function ShellCuenta({
   pantalla = false,
   ancho = false,
   fondo = false,
+  fotoPrioritaria = true,
   children,
 }) {
   const clases = ['prius-account', 'app-shell', pantalla && 'rv-pantalla', ancho && 'rv-ancho'].filter(Boolean).join(' ')
@@ -221,11 +235,13 @@ export default function ShellCuenta({
                 fade. Orden: foto → capas → orbes → texto. */}
             <img
               className="hero-photo"
-              src="/images/prius-home-desktop.webp"
+              src={HERO_SRC}
+              srcSet={HERO_SRCSET}
+              sizes={HERO_SIZES}
               alt=""
               aria-hidden="true"
               decoding="async"
-              fetchPriority="high"
+              fetchPriority={fotoPrioritaria ? 'high' : 'auto'}
             />
             <div className="hero-shade" aria-hidden="true" />
             <div className="hero-inner">

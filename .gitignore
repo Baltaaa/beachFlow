@@ -24,6 +24,9 @@ dist-ssr
 node_modules
 dist
 .env
+# Cualquier otro .env (p. ej. .env.local con la service role de cargar-carta.mjs): nunca se commitea.
+.env.*
+!.env.example
 .vite
 .dyad/
 

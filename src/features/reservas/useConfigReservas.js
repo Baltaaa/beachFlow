@@ -1,29 +1,8 @@
-import { useEffect, useState } from 'react'
-import { obtenerConfigReservas } from './api'
+// La config de reservas públicas sale del mismo store que el interruptor de
+// "Próximamente" (useReservasOnline): un solo pedido por página.
+import { useConfigCompartida } from './useReservasOnline'
 
 export function useConfigReservas() {
-  const [config, setConfig] = useState(null)
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    let cancelado = false
-
-    obtenerConfigReservas()
-      .then((data) => {
-        if (!cancelado) setConfig(data)
-      })
-      .catch((err) => {
-        if (!cancelado) setError(err)
-      })
-      .finally(() => {
-        if (!cancelado) setCargando(false)
-      })
-
-    return () => {
-      cancelado = true
-    }
-  }, [])
-
+  const { config, cargando, error } = useConfigCompartida()
   return { config, cargando, error }
 }

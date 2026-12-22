@@ -113,6 +113,51 @@ export function flowGuardadoV1(paso) {
   return { v: 1, guardadoEn: Date.now(), state: { ...resto, paso } }
 }
 
+// Locales y carta de Mi Prius (priusApp, mi_prius_locales_carta_pedidos).
+// Por default los dos inactivos, como el seed real.
+export const LOCALES = [
+  { id: 'laboyita', nombre: 'La Boyita Café', prefijo: 'B', activo: false, whatsapp: null, abre: null, cierra: null, mensaje_cerrado: null, formas_pago: ['efectivo', 'transferencia', 'mercadopago'], tema: { fondo: '#FBEFE2', tinta: '#114542', logo: '/brand/laboyita/logo.svg' }, orden: 1 },
+  { id: 'mercadoplaya', nombre: 'Mercado Playa', prefijo: 'M', activo: false, whatsapp: null, abre: null, cierra: null, mensaje_cerrado: null, formas_pago: ['efectivo', 'transferencia', 'mercadopago'], tema: {}, orden: 2 },
+]
+export const LOCAL_ACTIVO = { ...LOCALES[0], activo: true, whatsapp: '5492235555555' }
+export const CARTA = {
+  categorias: [
+    { id: 'c1', nombre: 'Cafetería', orden: 1 },
+    { id: 'c2', nombre: 'Bebidas', orden: 2 },
+  ],
+  items: [
+    { id: '00000000-0000-4000-8000-0000000000a1', categoria_id: 'c1', nombre: 'Café con leche', descripcion: 'Con leche espumada', precio: 3500, disponible: true, alcohol: false, orden: 1 },
+    { id: '00000000-0000-4000-8000-0000000000a2', categoria_id: 'c1', nombre: 'Tostado de jamón y queso', descripcion: null, precio: 7500, disponible: true, alcohol: false, orden: 2 },
+    { id: '00000000-0000-4000-8000-0000000000a3', categoria_id: 'c1', nombre: 'Medialuna', descripcion: null, precio: 1200, disponible: false, alcohol: false, orden: 3 },
+    { id: '00000000-0000-4000-8000-0000000000b1', categoria_id: 'c2', nombre: 'Cerveza', descripcion: 'Lata 473 ml', precio: 4000, disponible: true, alcohol: true, orden: 1 },
+  ],
+}
+
+// Respuesta de PostgREST: objeto si se pidió uno (single/maybeSingle), si no array.
+function filas(route, datos) {
+  const url = new URL(route.request().url())
+  let lista = datos
+  for (const [clave, valor] of url.searchParams) {
+    if (['select', 'order', 'limit', 'offset'].includes(clave) || !valor.startsWith('eq.')) continue
+    const esperado = valor.slice(3)
+    lista = lista.filter((f) => String(f[clave]) === esperado)
+  }
+  const comoObjeto = (route.request().headers()['accept'] ?? '').includes('vnd.pgrst.object')
+  return route.fulfill({ status: 200, contentType: 'application/json', json: comoObjeto ? (lista[0] ?? null) : lista })
+}
+
+/** Locales, carta, rangos, pedidos y crear_pedido_local() simulados. */
+export async function mockearPedidos(page, { locales = LOCALES, carta = CARTA, pedidos = [], crearPedido = null } = {}) {
+  await page.route('**/rest/v1/locales**', (route) => filas(route, locales))
+  await page.route('**/rest/v1/menu_categorias**', (route) => filas(route, carta.categorias.map((c) => ({ ...c, local_id: 'laboyita', activa: true }))))
+  await page.route('**/rest/v1/menu_items**', (route) => filas(route, carta.items.map((i) => ({ ...i, local_id: 'laboyita' }))))
+  await page.route('**/rest/v1/pedidos_locales**', (route) => filas(route, pedidos))
+  await page.route('**/rest/v1/rpc/rangos_unidades', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', json: [{ tipo: 'carpa', maximo: 144 }, { tipo: 'sombrilla', maximo: 40 }] }),
+  )
+  if (crearPedido) await page.route('**/rest/v1/rpc/crear_pedido_local', crearPedido)
+}
+
 export const CUENTAS = {
   confirmado: {
     ok: true,
@@ -146,10 +191,11 @@ export const CUENTAS = {
 // `flow`: flow guardado a restaurar (default: el del paso `paso` con la carpa
 // 19 elegida; null = sin flow); `claveFlow`: dónde se siembra (v2 o v1);
 // `unidades`: respuesta de disponibilidad_publica; `config`: la fila de
-// config_reservas_publicas; `tarifa(body)`: precio que devuelve cotizar.
+// config_reservas_publicas; `tarifa(body)`: precio que devuelve cotizar;
+// `pedidos`: opciones de mockearPedidos (locales, carta, pedidos, crearPedido).
 export async function prepararPagina(
   page,
-  { cuenta, paso = 'confirmar', flow = flowGuardado(paso), claveFlow = CLAVE_FLOW, unidades = [UNIDAD], nombreGoogle, config = CONFIG, tarifa = () => 45000 },
+  { cuenta, paso = 'confirmar', flow = flowGuardado(paso), claveFlow = CLAVE_FLOW, unidades = [UNIDAD], nombreGoogle, config = CONFIG, tarifa = () => 45000, pedidos: pedidosMock },
 ) {
   // Config con reservas activas y una tarifa, como el mock de la Fase 4B.
   // Config fija (no la real): con la sesión simulada supabase-js manda el JWT
@@ -167,6 +213,8 @@ export async function prepararPagina(
   await page.route('**/rest/v1/rpc/mi_cuenta', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(cuenta ?? null) }),
   )
+  // Mi Prius lee locales y pedidos: nunca contra la base real desde un test.
+  await mockearPedidos(page, pedidosMock ?? {})
   // El lead de form_abandonado ahora se dispara al tener sesión: no tiene que
   // llegar a la Edge Function real desde un test.
   await page.route('**/functions/v1/lead-reserva', (route) =>

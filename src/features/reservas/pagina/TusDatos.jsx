@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { guardarLeadReserva } from '../api'
 import { guardarFlow } from '../persistenciaFlow'
-import { telefonoE164, telefonoLegible, telefonoValido } from '../telefono'
-import { completarCuenta, iniciarSesionGoogle } from '../../cuenta/auth'
+import { telefonoE164, telefonoLegible } from '../telefono'
+import { iniciarSesionGoogle } from '../../cuenta/auth'
 import BotonGoogle from '../../cuenta/BotonGoogle'
+import FormCompletarCuenta from '../../cuenta/FormCompletarCuenta'
 import { unidadesConEmoji } from '../../cuenta/datosCuenta'
 import {
   CONFIRMAR_DATOS,
@@ -12,11 +13,6 @@ import {
   CUENTA_CAMBIAR,
   CUENTA_CONECTADO,
   CUENTA_DATO_MAL,
-  CUENTA_EMAIL_FIJO,
-  CUENTA_GUARDAR,
-  CUENTA_GUARDANDO,
-  CUENTA_NINGUNO_BAJADA,
-  CUENTA_NINGUNO_TITULO,
   CUENTA_NO_VINCULADA,
   CUENTA_PENDIENTE,
   CUENTA_UNIDAD_VIGENTE,
@@ -25,14 +21,9 @@ import {
   LOGIN_EXPLICACION,
   LOGIN_TITULO,
   LOGIN_USO_DATOS,
-  mensajeDeError,
 } from '../mensajes'
 
 const WHATSAPP = 'https://wa.me/542235765482'
-
-function validarDni(dni) {
-  return dni.trim() === '' || /^\d{7,8}$/.test(dni.trim())
-}
 
 // "Juan Pérez García" → { nombre: "Juan", apellido: "Pérez García" }
 function partirNombreGoogle(completo) {
@@ -54,10 +45,8 @@ function partirNombreGoogle(completo) {
  */
 export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }) {
   const { sesion, cargando, cuenta, actualizarCuenta, cerrarSesion } = cuentaCliente
-  const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [yendoAGoogle, setYendoAGoogle] = useState(false)
-  const [guardandoCuenta, setGuardandoCuenta] = useState(false)
   const datos = state.datos
   const vinculo = cuenta?.vinculo
   const cliente = cuenta?.cliente
@@ -149,52 +138,16 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
 
   function cambiar(campo, valor) {
     actions.setDatos({ [campo]: valor })
-    if (errores[campo]) setErrores((prev) => ({ ...prev, [campo]: undefined }))
   }
 
-  async function altaCuenta(e) {
-    e.preventDefault()
-    const nuevos = {}
-    if (!datos.nombre.trim()) nuevos.nombre = 'El nombre es obligatorio.'
-    if (!datos.apellido.trim()) nuevos.apellido = 'El apellido es obligatorio.'
-    if (!datos.telefono.trim()) nuevos.telefono = 'El teléfono es obligatorio.'
-    else if (!telefonoValido(datos.telefono)) nuevos.telefono = 'Formato de teléfono no válido.'
-    if (!validarDni(datos.dni)) nuevos.dni = 'El DNI debe tener 7 u 8 dígitos.'
-    setErrores(nuevos)
-    if (Object.keys(nuevos).length > 0) return
-
-    setGuardandoCuenta(true)
-    setErrorGeneral('')
-    try {
-      const resultado = await completarCuenta({
-        nombre: datos.nombre.trim(),
-        apellido: datos.apellido.trim(),
-        telefonoE164: telefonoE164(datos.telefono),
-        dni: datos.dni.trim(),
-      })
-      if (!resultado || resultado.ok === false) {
-        const codigo = resultado?.error ?? 'interno'
-        if (codigo === 'datos_invalidos' && resultado?.campos) {
-          setErrores({
-            nombre: resultado.campos.nombre,
-            apellido: resultado.campos.apellido,
-            telefono: resultado.campos.telefono_e164,
-            dni: resultado.campos.dni,
-          })
-        }
-        setErrorGeneral(resultado?.mensaje ?? mensajeDeError(codigo))
-        return
-      }
-      // La respuesta de completar_cuenta() es la cuenta nueva (misma forma
-      // que mi_cuenta()): se usa directo, sin volver a pedirla.
-      if (resultado.vinculo === 'ninguno') {
-        setErrorGeneral(CUENTA_NO_VINCULADA)
-        return
-      }
-      actualizarCuenta(resultado)
-    } finally {
-      setGuardandoCuenta(false)
+  // La respuesta de completar_cuenta() es la cuenta nueva (misma forma que
+  // mi_cuenta()): se usa directo, sin volver a pedirla.
+  function alCompletar(resultado) {
+    if (resultado.vinculo === 'ninguno') {
+      setErrorGeneral(CUENTA_NO_VINCULADA)
+      return
     }
+    actualizarCuenta(resultado)
   }
 
   const avisos = (
@@ -268,45 +221,15 @@ export default function TusDatos({ state, actions, obtenerToken, cuentaCliente }
       )
     } else {
       cuerpo = (
-        <form data-datos="ninguno" onSubmit={altaCuenta} noValidate>
-          {barraCuenta}
-          <h3 className="rv-subtitulo">{CUENTA_NINGUNO_TITULO}</h3>
-          <p className="rv-ayuda">{CUENTA_NINGUNO_BAJADA}</p>
-          {avisos}
-          <div className="rv-campos">
-            <Campo label="Nombre" error={errores.nombre}>
-              <input type="text" value={datos.nombre} onChange={(e) => cambiar('nombre', e.target.value)} aria-invalid={!!errores.nombre} />
-            </Campo>
-            <Campo label="Apellido" error={errores.apellido}>
-              <input type="text" value={datos.apellido} onChange={(e) => cambiar('apellido', e.target.value)} aria-invalid={!!errores.apellido} />
-            </Campo>
-            <Campo label="Teléfono / WhatsApp" error={errores.telefono}>
-              <input
-                type="tel"
-                value={datos.telefono}
-                onChange={(e) => cambiar('telefono', e.target.value)}
-                placeholder="Ej. +54 223 576 5482"
-                aria-invalid={!!errores.telefono}
-              />
-            </Campo>
-            <Campo label="DNI (opcional)" error={errores.dni}>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={datos.dni}
-                onChange={(e) => cambiar('dni', e.target.value)}
-                placeholder="Ej. 30123456"
-                aria-invalid={!!errores.dni}
-              />
-            </Campo>
-            <Campo label="Correo electrónico" ayuda={CUENTA_EMAIL_FIJO} ancho>
-              <input type="email" value={cuenta?.email ?? ''} readOnly disabled />
-            </Campo>
-          </div>
-          <button type="submit" className="yellow-button rv-guardar" disabled={guardandoCuenta}>
-            {guardandoCuenta ? CUENTA_GUARDANDO : CUENTA_GUARDAR}
-          </button>
-        </form>
+        <FormCompletarCuenta
+          datos={datos}
+          onCambiar={cambiar}
+          email={cuenta?.email}
+          encabezado={barraCuenta}
+          avisos={avisos}
+          onErrorGeneral={setErrorGeneral}
+          onResultado={alCompletar}
+        />
       )
     }
   }
@@ -326,15 +249,5 @@ function Dato({ label, valor }) {
       <dt>{label}</dt>
       <dd>{valor}</dd>
     </div>
-  )
-}
-
-function Campo({ label, error, ayuda, ancho = false, children }) {
-  return (
-    <label className={`rv-campo${ancho ? ' ancho' : ''}`}>
-      <span>{label}</span>
-      {children}
-      {error ? <small className="rv-error">{error}</small> : ayuda ? <small>{ayuda}</small> : null}
-    </label>
   )
 }

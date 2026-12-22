@@ -1,0 +1,61 @@
+/* Mi Prius: centro de tarjetas (/mi-prius) y piezas nuevas de las pestañas.
+ * Todo bajo .prius-account (mismo lenguaje que mi-cuenta.css: Space Grotesk
+ * en títulos, DM Sans en texto, gold-500 #F7C943 en elementos y #F4C83F en
+ * texto dorado). La Boyita en crema #FBEFE2 y verde #114542. */
+.prius-account .mp-centro { display: flex; flex-direction: column; gap: 16px; }
+
+.prius-account .mp-arriba { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border: 1px solid #e6e8e4; border-radius: 16px; background: #fff; }
+.prius-account .mp-arriba strong { display: block; color: #2d3940; font: 600 15px 'Space Grotesk', sans-serif; }
+.prius-account .mp-arriba span { display: block; margin-top: 4px; color: #6f7a7f; font-size: 12px; line-height: 1.45; }
+.prius-account .mp-arriba .google-slot { flex-shrink: 0; }
+.prius-account .mp-info { margin-top: 0; }
+.prius-account .mp-completar { padding: 18px 20px; border: 1px solid #e6e8e4; border-radius: 16px; background: #fff; }
+
+.prius-account .mp-tarjetas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.prius-account .mp-tarjeta { display: block; width: 100%; padding: 0; border: 0; color: inherit; background: none; text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+.prius-account .mp-tarjeta article { height: 100%; display: flex; align-items: center; gap: 12px; padding: 18px; border: 1px solid #e6e8e4; border-radius: 16px; background: #fff; transition: border-color .2s, transform .2s; }
+.prius-account a.mp-tarjeta:hover article, .prius-account button.mp-tarjeta:hover article { border-color: #f7c943; transform: translateY(-1px); }
+.prius-account .mp-tarjeta:focus-visible { outline: none; }
+.prius-account .mp-tarjeta:focus-visible article { outline: 3px solid #f7c94366; outline-offset: 2px; }
+.prius-account .mp-tarjeta article > svg { margin-left: auto; flex-shrink: 0; color: #9aa2a4; }
+.prius-account .mp-tarjeta span { color: #a0a8aa; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prius-account .mp-tarjeta h3 { margin: 4px 0; color: #2c3940; font: 600 15px 'Space Grotesk', sans-serif; }
+.prius-account .mp-tarjeta p { margin: 0; color: #7d878b; font-size: 12px; line-height: 1.45; }
+.prius-account .mp-tarjeta.inactiva { cursor: default; }
+.prius-account .mp-tarjeta.inactiva article { opacity: .75; }
+.prius-account .mp-tarjeta.bloqueada .mp-candado { color: #b0b7b9; }
+.prius-account .mp-tarjeta.pendiente p { color: #94741c; }
+
+/* La Boyita: crema y verde (sin dorado). Primera y, con ?origen=qr, destacada. */
+.prius-account .mp-cafe article { border-color: #e9d9c4; background: #fbefe2; }
+.prius-account .mp-cafe span, .prius-account .mp-cafe p { color: #3d6461; }
+.prius-account .mp-cafe h3 { color: #114542; }
+.prius-account .mp-cafe article > svg { color: #114542; }
+.prius-account a.mp-cafe:hover article { border-color: #114542; }
+.prius-account .mp-cafe.destacada { grid-column: 1 / -1; }
+.prius-account .mp-cafe.destacada article { padding: 22px; box-shadow: 0 10px 30px #11454222; }
+.prius-account .mp-cafe.destacada h3 { font-size: 20px; }
+.prius-account .card-icon.cafe { color: #fbefe2; background: #114542; }
+
+.prius-account .mp-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 9px; border-radius: 999px; color: #5f6a6e; background: #eef0ed; font: 800 10px/1.4 'DM Sans', sans-serif; font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+.prius-account .mp-pill.abierto { color: #fbefe2; background: #114542; }
+.prius-account .mp-pill.cerrado { color: #114542; background: #e9d9c4; }
+
+/* Hoy: "¿Antojo?" (crema y verde) */
+.prius-account .mp-antojo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid #e9d9c4; border-radius: 14px; color: #114542; background: #fbefe2; font-size: 13px; text-decoration: none; }
+.prius-account .mp-antojo strong { font-family: 'Space Grotesk', sans-serif; }
+.prius-account .mp-antojo > svg:last-child { margin-left: auto; flex-shrink: 0; }
+
+/* Pestañas: unidad de hoy, pedidos */
+.prius-account .account-row.mp-hoy { border-color: #f7c943; }
+.prius-account .mp-badge-hoy { margin: 0; }
+.prius-account .mp-subtitulo { margin: 18px 0 4px; color: #2c3940; font: 600 14px 'Space Grotesk', sans-serif; }
+.prius-account .mp-nota { margin: 0; color: #8c969a; font-size: 12px; }
+.prius-account .account-row.mp-inactiva { opacity: .7; }
+.prius-account .mp-bloqueado .mp-link-inicio { margin-top: 12px; color: #94741c; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.prius-account .mp-bloqueado { margin-top: 18px; }
+
+@media (max-width: 720px) {
+  .prius-account .mp-tarjetas { grid-template-columns: 1fr; }
+  .prius-account .mp-arriba { flex-direction: column; align-items: stretch; }
+}

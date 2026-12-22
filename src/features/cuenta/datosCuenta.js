@@ -2,7 +2,7 @@ import { MENSAJE_PRECONFIRMADA_PASO6, MENSAJE_VENCIDA } from '../reservas/mensaj
 import { resumenFechas } from '../reservas/fechas'
 import { unidadConEmoji } from '../../lib/unidadIcono'
 
-// Lo que el navbar (y /mi-cuenta) muestran de la cuenta, derivado de la
+// Lo que el navbar (y /mi-prius) muestran de la cuenta, derivado de la
 // sesión de Supabase y de mi_cuenta(). Funciones puras: se testean en
 // datosCuenta.test.js.
 
@@ -60,7 +60,7 @@ export function textoChip(cuenta, sesion, hoyISO) {
   return unidad ? `${nombre} · ${unidadConEmoji(unidad.tipo, unidad.numero)}` : nombre
 }
 
-// ── /mi-cuenta (Fase 6B, Tarea 5) ─────────────────────────────────────────
+// ── /mi-prius (Fase 6B, Tarea 5) ─────────────────────────────────────────
 // Todo sale de mi_cuenta(): reservas_web ({ codigo, estado, unidades:[{tipo,
 // numero}], desde, hasta, total, saldo }) y, solo con vínculo confirmado,
 // unidades_vigentes ({ tipo, numero, tipo_alquiler, desde, hasta }).
@@ -118,7 +118,7 @@ export function unidadParaTarjeta(cuenta, hoyISO) {
 }
 
 /**
- * Explicación del estado de una reserva web, la misma en /r/ y en /mi-cuenta
+ * Explicación del estado de una reserva web, la misma en /r/ y en /mi-prius
  * (o null si no hace falta, ej. confirmada).
  */
 export function textoEstadoReserva(reserva, config) {

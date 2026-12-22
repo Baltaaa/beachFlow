@@ -102,8 +102,8 @@ test('confirmado con unidad hoy: chip "Mariana · 🏠 Carpa 133" y menú', asyn
   else await zonaCuenta(page)
   await expect(menu).toBeVisible()
   await expect(menu.getByText('Mariana Gómez')).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: 'Mi cuenta' })).toHaveAttribute('href', '/mi-cuenta')
-  await expect(menu.getByRole('menuitem', { name: 'Mis reservas' })).toHaveAttribute('href', '/mi-cuenta/reservas')
+  await expect(menu.getByRole('menuitem', { name: 'Mi Prius' })).toHaveAttribute('href', '/mi-prius')
+  await expect(menu.getByRole('menuitem', { name: 'Mis reservas' })).toHaveAttribute('href', '/mi-prius/reservas')
   await expect(menu.getByText('Tu cuenta se confirma en recepción')).toHaveCount(0)
   const caja = await menu.boundingBox()
   expect(caja.x).toBeGreaterThanOrEqual(0)
@@ -239,7 +239,7 @@ test('mobile: RESERVÁ a la vista y la cuenta adentro del burger', async ({ page
   }
 
   // El menú desplegable ya no repite RESERVÁ ni WhatsApp/Contacto. Último
-  // estado = pendiente: las 3 secciones + la cuenta (Mi cuenta, Mis reservas
+  // estado = pendiente: las 3 secciones + la cuenta (Mi Prius, Mis reservas
   // y Cerrar sesión).
   await page.evaluate(() => window.scrollTo(0, 0))
   await cabecera(page).getByRole('button', { name: 'Menu' }).click()
@@ -250,7 +250,7 @@ test('mobile: RESERVÁ a la vista y la cuenta adentro del burger', async ({ page
   await expect(menuMobile.locator('a[href*="wa.me"]')).toHaveCount(0)
   await expect(menuMobile.getByRole('button', { name: /^(Playa & Servicios|Salón de Eventos|Opiniones)$/ })).toHaveCount(3)
   await expect(menuMobile.getByRole('button')).toHaveCount(3) // solo las 3 secciones
-  await expect(menuMobile.getByRole('menuitem')).toHaveText(['Mi cuenta', 'Mis reservas', 'Cerrar sesión'])
+  await expect(menuMobile.getByRole('menuitem')).toHaveText(['Mi Prius', 'Mis reservas', 'Cerrar sesión'])
   // Con el menú abierto, RESERVÁ sigue en la barra y lleva a /reservar.
   await cabecera(page).locator('[data-reserva-navbar]').click()
   await expect(page).toHaveURL(/\/reservar$/)

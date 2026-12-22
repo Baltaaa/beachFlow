@@ -8,6 +8,8 @@ import {
   MessageSquare,
 } from 'lucide-react'
 import ChipCuenta, { PuntoAviso } from '../../features/cuenta/ChipCuenta'
+import PildoraProximamente from '../../features/reservas/PildoraProximamente'
+import { useReservasOnline } from '../../features/reservas/useReservasOnline'
 import { useCuentaCliente } from '../../features/cuenta/useCuentaCliente'
 import { hayQueContinuar, leerErrorOAuth } from '../../features/reservas/persistenciaFlow'
 import { mensajeDeErrorOAuth } from '../../features/reservas/mensajes'
@@ -24,6 +26,9 @@ const SECTIONS = [
 
 export default function Navbar() {
   const navigate = useNavigate()
+  // Reservas online apagadas (config_reservas_publicas.activo = false): RESERVÁ
+  // sigue llevando a /reservar, que muestra "Próximamente" con salidas.
+  const { activo: reservasActivas } = useReservasOnline()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [theme, setTheme] = useState('dark')
@@ -199,6 +204,7 @@ export default function Navbar() {
               className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 text-[11px] 2xl:text-xs shadow-lg active:scale-95"
             >
               RESERVÁ
+              {reservasActivas === false && <PildoraProximamente />}
             </button>
             {/* Fase 6B: cuenta del cliente, último elemento del header. */}
             <ChipCuenta variante="desktop" alinear="derecha" claseBoton={`${desktopPillClass} ${desktopTextClass}`} />
@@ -235,6 +241,7 @@ export default function Navbar() {
               className="btn-primary h-10 py-0 px-4 min-[380px]:px-5 text-[11px] shadow-lg active:scale-95"
             >
               RESERVÁ
+              {reservasActivas === false && <PildoraProximamente />}
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}

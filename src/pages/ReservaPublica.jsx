@@ -10,7 +10,7 @@ import { useCuentaCliente } from "../features/cuenta/useCuentaCliente";
 import { iniciarSesionGoogle, urlDeEstaPagina } from "../features/cuenta/auth";
 import BotonGoogle from "../features/cuenta/BotonGoogle";
 import ShellCuenta from "../features/cuenta/pagina/ShellCuenta";
-import { TarjetaDetalle } from "../features/cuenta/pagina/TabsCuenta";
+import { TarjetaDetalle } from "../features/cuenta/pagina/TarjetaDetalle";
 import { textoEstadoReserva, unidadesConEmoji } from "../features/cuenta/datosCuenta";
 import { useQrReserva } from "../features/cuenta/pagina/useQrReserva";
 
@@ -21,7 +21,7 @@ export const TEXTO_INGRESAR_RESERVAS = "Ingresá para ver todas tus reservas";
 
 // /r/:codigo — la URL del QR y del link compartido.
 // - Con sesión y la reserva en reservas_web de esa cuenta: redirige a
-//   /mi-cuenta/reservas/<codigo> (ahí está todo, con su QR).
+//   /mi-prius/reservas/<codigo> (ahí está todo, con su QR).
 // - Sin sesión, o si no es suya: la página pública con datos mínimos
 //   (consultar-reserva), con el branding de la landing y la invitación a
 //   ingresar.
@@ -35,7 +35,7 @@ export default function ReservaPublica() {
   // (si no, se vería un instante y después saltaría).
   const decidiendo = cargandoCuenta && (!sesion || !cuenta);
 
-  if (sesion && esMia) return <Navigate to={`/mi-cuenta/reservas/${codigo}`} replace />;
+  if (sesion && esMia) return <Navigate to={`/mi-prius/reservas/${codigo}`} replace />;
 
   return (
     <ShellCuenta eyebrow="Tu reserva" titulo="Prius Playa Grande">
@@ -144,7 +144,7 @@ function DetallePublico({ codigo, conSesion }) {
 }
 
 // Debajo de la tarjeta: sin sesión, ingresar (vuelve a esta misma URL y, si
-// la reserva es suya, termina en /mi-cuenta); con sesión de otra cuenta, sus
+// la reserva es suya, termina en /mi-prius); con sesión de otra cuenta, sus
 // propias reservas.
 function InvitacionCuenta({ conSesion }) {
   const [yendo, setYendo] = useState(false);
@@ -156,7 +156,7 @@ function InvitacionCuenta({ conSesion }) {
   return (
     <div data-invitacion-cuenta className="public-invite">
       {conSesion ? (
-        <Link to="/mi-cuenta/reservas">
+        <Link to="/mi-prius/reservas">
           Ver mis reservas <ArrowUpRight size={14} />
         </Link>
       ) : (

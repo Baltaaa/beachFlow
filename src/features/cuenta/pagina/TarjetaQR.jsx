@@ -6,6 +6,8 @@ import { unidadConEmoji } from '../../../lib/unidadIcono'
 import { BadgeReserva } from './estadoReserva'
 import { AvatarCuenta } from './ShellCuenta'
 import { useQrReserva } from './useQrReserva'
+import PildoraProximamente from '../../reservas/PildoraProximamente'
+import { useReservasOnline } from '../../reservas/useReservasOnline'
 
 export const TEXTO_QR_RECEPCION = 'Mostrá este QR en recepción.'
 export const TEXTO_QR_PERSONAL_PRONTO = 'Tu QR personal para pedidos y actividades llega pronto'
@@ -21,11 +23,12 @@ export const ID_PASE = 'pase-prius'
 //    acá no se inventa ninguno.
 // 3. Sin nada: el marco con el placeholder y "Reservar".
 // Debajo, siempre el avatar, el nombre y el email de la cuenta.
-// `reserva`: en el detalle (/mi-cuenta/reservas/:codigo) la tarjeta muestra
+// `reserva`: en el detalle (/mi-prius/reservas/:codigo) la tarjeta muestra
 // ESA reserva y suma "Descargar QR".
 // `simulacion` ({ placeholder, badge }): el Listo del pago simulado. Sin QR ni
 // código (no existe ninguna reserva): el marco con el placeholder y el badge.
 export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = null, simulacion = null }) {
+  const { activo: reservasActivas } = useReservasOnline()
   const reserva = simulacion ? null : (reservaFija ?? reservaParaQR(cuenta?.reservas_web, hoy))
   const unidad = reserva || simulacion ? null : unidadParaTarjeta(cuenta, hoy)
   const qr = useQrReserva(reserva?.codigo)
@@ -74,7 +77,7 @@ export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = 
             {reservaFija ? (
               qr ? <img src={qr} alt={`QR de la reserva ${reserva.codigo}`} /> : <div className="qr-loading" />
             ) : (
-              <Link to={`/mi-cuenta/reservas/${reserva.codigo}`} aria-label={`Ver la reserva ${reserva.codigo}`}>
+              <Link to={`/mi-prius/reservas/${reserva.codigo}`} aria-label={`Ver la reserva ${reserva.codigo}`}>
                 {qr ? <img src={qr} alt={`QR de la reserva ${reserva.codigo}`} /> : <div className="qr-loading" />}
               </Link>
             )}
@@ -103,6 +106,7 @@ export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = 
           ) : (
             <Link className="yellow-button" to="/reservar">
               <CalendarDays size={16} /> Reservar
+              {reservasActivas === false && <PildoraProximamente />}
             </Link>
           )}
         </>

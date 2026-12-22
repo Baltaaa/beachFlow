@@ -137,7 +137,7 @@ test('aprobado: de Confirmar al Listo simulado, con la franja en todas las panta
   await expect(resumen).toContainText('3 cuotas')
   await expect(resumen).toContainText(MONTO)
   await expect(resumen).toContainText(/SIM-/)
-  await expect(page.getByRole('link', { name: /Ver en mi cuenta/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Ver en Mi Prius/ })).toHaveCount(0)
   // Nunca las palabras prohibidas en una pantalla del simulador.
   expect(await page.locator('main').innerText()).not.toMatch(/confirmada|garantizada|asegurada/i)
   await sinScrollHorizontal(page)

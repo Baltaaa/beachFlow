@@ -1,0 +1,4 @@
+categoria,orden_categoria,nombre,descripcion,precio,alcohol,orden
+Cafetería,1,EJEMPLO Café con leche,EJEMPLO: reemplazá esta fila por la carta real,3500,no,1
+Tostados,2,EJEMPLO Tostado de jamón y queso,EJEMPLO: reemplazá esta fila por la carta real,7500,no,1
+Bebidas,3,EJEMPLO Cerveza lata 473 ml,EJEMPLO: reemplazá esta fila por la carta real,4000,si,1

@@ -52,7 +52,7 @@ export default function LandingPage() {
     }
   }, [])
 
-  // Llegada desde otra página con ancla (ej. "Reservar" de /mi-cuenta →
+  // Llegada desde otra página con ancla (ej. "Reservar" de /mi-prius →
   // /#contacto): la sección recién existe después del primer render.
   useEffect(() => {
     const id = window.location.hash.slice(1)

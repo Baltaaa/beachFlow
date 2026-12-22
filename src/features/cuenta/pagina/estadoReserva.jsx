@@ -2,7 +2,7 @@ import { Check, Clock3 } from 'lucide-react'
 import { BADGE_CONFIRMADA, BADGE_PRECONFIRMADA } from '../../reservas/mensajes'
 
 // Estado de una reserva web con los mismos textos en /r/:codigo y en
-// /mi-cuenta (la explicación, en datosCuenta.textoEstadoReserva). Nunca "confirmada" para una reserva sin
+// /mi-prius (la explicación, en datosCuenta.textoEstadoReserva). Nunca "confirmada" para una reserva sin
 // pagar: eso es "Preconfirmada — pagás al llegar".
 // Dibujo: .qr-badge de Bolt (mi-cuenta.css). Confirmada en gold-soft, como el
 // "Pase digital activo" de la referencia; el resto en chip neutro.

@@ -77,7 +77,7 @@ describe('avatar y nombre completo', () => {
   })
 })
 
-describe('/mi-cuenta', () => {
+describe('/mi-prius', () => {
   const HOY = '2026-12-10'
   const r = (codigo, estado, desde, hasta, unidades = [{ tipo: 'carpa', numero: 19 }]) => ({
     codigo, estado, desde, hasta, unidades, total: 1000, saldo: 1000,
@@ -125,7 +125,7 @@ describe('/mi-cuenta', () => {
   })
 })
 
-describe('Mi cuenta (diseño Bolt)', () => {
+describe('Mi Prius (diseño Bolt)', () => {
   it('iniciales: nombre y apellido, o "?" sin nada', () => {
     expect(iniciales(null, sesion)).toBe('BB')
     expect(iniciales({ vinculo: 'confirmado', cliente: { nombre: 'mariana', apellido: 'gómez' } }, sesion)).toBe('MG')

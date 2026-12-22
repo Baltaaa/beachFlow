@@ -14,7 +14,7 @@ import {
 } from './soporte'
 
 // /reservar en 3 pasos (12/2026): Fechas → Lugar → Confirmar → Listo, con el
-// shell de Mi cuenta. Config, tarifas, disponibilidad, sesión y Edge
+// shell de Mi Prius. Config, tarifas, disponibilidad, sesión y Edge
 // Functions simuladas (soporte.js); nunca se crea una reserva real.
 
 const cta = (page) => page.locator('[data-ver-lugares]')
@@ -124,21 +124,21 @@ test.describe('Paso 1 — Fechas', () => {
     await expect(await mensajeDeConsulta(page)).toHaveValue(/grupo grande.*Personas: 13/)
   })
 
-  test('reservas pausadas: aviso y la consulta de siempre', async ({ page }) => {
+  test('reservas online apagadas: "Próximamente" y la consulta de siempre', async ({ page }) => {
     const errores = []
     page.on('pageerror', (e) => errores.push(e.message))
     await prepararPagina(page, { cuenta: null, flow: null, config: { ...CONFIG, activo: false } })
     await page.goto('/reservar')
-    await expect(page.getByText('Reservas online pausadas')).toBeVisible()
+    await expect(page.getByText('Reservas online · Próximamente')).toBeVisible()
     await expect(page.locator('[data-stepper-reserva]')).toHaveCount(0)
-    await page.getByRole('button', { name: 'Dejar mi consulta' }).click()
+    await page.getByRole('button', { name: 'Pedir cotización' }).click()
     await expect(page.locator('input[name="nombre"]')).toBeVisible()
     expect(errores).toEqual([])
   })
 })
 
 test.describe('Navegación', () => {
-  test('guardas: sin fechas vuelve a /reservar; sin unidad, Confirmar vuelve a Lugar; Listo sin reserva va a Mi cuenta', async ({ page }) => {
+  test('guardas: sin fechas vuelve a /reservar; sin unidad, Confirmar vuelve a Lugar; Listo sin reserva va a Mi Prius', async ({ page }) => {
     await prepararPagina(page, { cuenta: null, flow: null })
     await page.goto('/reservar/confirmar')
     await expect(page).toHaveURL(/\/reservar$/)
@@ -152,7 +152,7 @@ test.describe('Navegación', () => {
     await expect(page).toHaveURL(/\/reservar\/lugar$/)
 
     await page.goto('/reservar/listo')
-    await expect(page).toHaveURL(/\/mi-cuenta\/reservas$/)
+    await expect(page).toHaveURL(/\/mi-prius\/reservas$/)
   })
 
   test('"atrás" del navegador vuelve un paso y el stepper vuelve a los hechos', async ({ page }) => {
@@ -188,13 +188,13 @@ test.describe('Navegación', () => {
     }
   })
 
-  test('entradas: RESERVÁ del navbar, "Reservá" de Mi cuenta y "Carpas & Sombrillas" del cotizador', async ({ page }) => {
+  test('entradas: RESERVÁ del navbar, "Reservá" de Mi Prius y "Carpas & Sombrillas" del cotizador', async ({ page }) => {
     await prepararPagina(page, { cuenta: null, flow: null })
     await page.goto('/')
     await page.locator('header:visible [data-reserva-navbar]').click()
     await expect(page).toHaveURL(/\/reservar$/)
 
-    await page.goto('/mi-cuenta')
+    await page.goto('/mi-prius')
     await page.locator('.topbar .reserve-button').click()
     await expect(page).toHaveURL(/\/reservar$/)
 
@@ -248,7 +248,7 @@ test.describe('Login y persistencia', () => {
 })
 
 test.describe('Listo', () => {
-  test('confirmar → Listo con el pase y "Ver en mi cuenta"', async ({ page }, testInfo) => {
+  test('confirmar → Listo con el pase y "Ver en Mi Prius"', async ({ page }, testInfo) => {
     await prepararPagina(page, { cuenta: CUENTAS.confirmado, paso: 'confirmar' })
     await page.route('**/functions/v1/crear-reserva-publica', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, codigo: 'PRIUS-A3X9K2', total: 45000 }) }),
@@ -271,13 +271,13 @@ test.describe('Listo', () => {
     await page.screenshot({ path: `test-results/reservar-listo-${testInfo.project.name}.png`, fullPage: true })
 
     await page.locator('[data-ver-en-cuenta]').click()
-    await expect(page).toHaveURL(/\/mi-cuenta\/reservas\/PRIUS-A3X9K2$/)
+    await expect(page).toHaveURL(/\/mi-prius\/reservas\/PRIUS-A3X9K2$/)
   })
 
-  test('Listo recargado sin estado va a /mi-cuenta/reservas', async ({ page }) => {
+  test('Listo recargado sin estado va a /mi-prius/reservas', async ({ page }) => {
     await prepararPagina(page, { cuenta: CUENTAS.confirmado, flow: null })
     await page.goto('/reservar/listo')
-    await expect(page).toHaveURL(/\/mi-cuenta\/reservas$/)
+    await expect(page).toHaveURL(/\/mi-prius\/reservas$/)
   })
 })
 

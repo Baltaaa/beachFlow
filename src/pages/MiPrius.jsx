@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { AlertCircle, ArrowUpRight, Clock3, QrCode, ReceiptText, UserRound } from 'lucide-react'
+import { AlertCircle, ArrowUpRight, Clock3, Lock, QrCode, ReceiptText } from 'lucide-react'
+import '../styles/mi-prius.css'
 import { useCuentaCliente } from '../features/cuenta/useCuentaCliente'
 import { iniciarSesionGoogle, urlDeEstaPagina } from '../features/cuenta/auth'
 import {
@@ -16,6 +17,9 @@ import ShellCuenta from '../features/cuenta/pagina/ShellCuenta'
 import TarjetaQR, { ID_PASE } from '../features/cuenta/pagina/TarjetaQR'
 import { hoyArgentinaISO } from '../features/reservas/fechas'
 import { unidadConEmoji } from '../lib/unidadIcono'
+import { useTituloDocumento } from '../lib/useTituloDocumento'
+
+export const TITULO_MI_PRIUS = 'Mi Prius · Prius Playa Grande'
 
 const TABS = [
   { a: 'hoy', label: 'Hoy' },
@@ -25,26 +29,41 @@ const TABS = [
   { a: 'actividades', label: 'Actividades' },
 ]
 
-// /mi-cuenta (Fase 6B, Tarea 5) con el diseño de Bolt 1:1 (rebranding 12/2026):
-// ShellCuenta (topbar, hero, footer) + .account-grid con "Tu pase Prius" y el
-// panel de tabs. Tabs en la URL (/mi-cuenta/hoy, /unidad, /reservas, /pedidos,
-// /actividades) y el detalle de cada reserva en /mi-cuenta/reservas/<codigo>.
+const HERO = {
+  eyebrow: 'Mi Prius',
+  titulo: (
+    <>
+      Todo lo tuyo,
+      <br />
+      <em>en un lugar.</em>
+    </>
+  ),
+  bajada: 'Pedí desde tu carpa, mirá tus reservas y tu unidad, y mostrá tu QR.',
+}
+
+// /mi-prius (antes /mi-cuenta), con el diseño de Bolt 1:1: ShellCuenta
+// (topbar, hero, footer).
+//  - /mi-prius: entrada PÚBLICA, el centro de tarjetas (CentroMiPrius). Es
+//    a donde lleva el QR de las carpas (/q → /mi-prius?origen=qr).
+//  - /mi-prius/hoy, /unidad, /reservas, /reservas/:codigo, /pedidos,
+//    /actividades: lo personal. Sin sesión, candado y "Entrar con Google"
+//    que vuelve a la misma pestaña.
+//  - /mi-prius/pedir/:local vive afuera (su propio tema, ver App.jsx).
 //
 // Datos: SOLO mi_cuenta() vía useCuentaCliente (el mismo store del navbar y
-// del flujo de reserva), refrescado al entrar y al confirmar una reserva.
-// Vínculo pendiente: solo sus reservas web y el aviso de recepción (en el
-// .info-strip); nada del cliente existente.
-// Ocultos hasta que existan: el info-strip de consumos y la card "Recomendado
-// para vos". "Tu estadía" solo con un dato real.
-export default function MiCuenta() {
+// del flujo de reserva), refrescado al entrar. Vínculo pendiente: solo sus
+// reservas web y el aviso de recepción; nada del cliente existente.
+export default function MiPrius() {
+  useTituloDocumento(TITULO_MI_PRIUS)
   const { sesion, cuenta, cargando, refrescar } = useCuentaCliente()
   const userId = sesion?.user?.id ?? null
   const refrescadoRef = useRef(null)
   const hoy = hoyArgentinaISO()
   const { pathname } = useLocation()
-  const tab = TABS.find((t) => pathname.startsWith(`/mi-cuenta/${t.a}`)) ?? TABS[0]
-  // /mi-cuenta/reservas/<codigo>: el detalle arma su propia grilla (B.6).
-  const enDetalle = /^\/mi-cuenta\/reservas\/[^/]+/.test(pathname)
+  const enEntrada = pathname.replace(/\/+$/, '') === '/mi-prius'
+  const tab = TABS.find((t) => pathname.startsWith(`/mi-prius/${t.a}`)) ?? TABS[0]
+  // /mi-prius/reservas/<codigo>: el detalle arma su propia grilla.
+  const enDetalle = /^\/mi-prius\/reservas\/[^/]+/.test(pathname)
 
   // Al entrar a la sección (una vez por usuario): la cuenta puede venir
   // cacheada de la landing y estar vieja.
@@ -54,22 +73,28 @@ export default function MiCuenta() {
     refrescar()
   }, [userId, refrescar])
 
-  const hero = {
-    eyebrow: 'Mi cuenta Prius',
-    titulo: (
-      <>
-        Todo lo tuyo,
-        <br />
-        <em>en un lugar.</em>
-      </>
-    ),
-    bajada: 'Tus reservas, tu unidad y tus pedidos. Mostrá tu QR y listo.',
+  // La entrada es pública y es el LCP del QR: la foto del hero con prioridad
+  // solo acá.
+  if (enEntrada) {
+    return (
+      <ShellCuenta {...HERO} fotoPrioritaria>
+        <Outlet context={{ cuenta, sesion, hoy, cargando, refrescar }} />
+      </ShellCuenta>
+    )
   }
 
-  if (!sesion && cargando) return <ShellCuenta {...hero}><Cargando /></ShellCuenta>
-  if (!sesion) return <ShellCuenta {...hero}><Ingresar /></ShellCuenta>
+  const shell = { ...HERO, fotoPrioritaria: false }
+  if (!sesion && cargando) return <ShellCuenta {...shell}><Cargando /></ShellCuenta>
+  if (!sesion) {
+    return (
+      <ShellCuenta {...shell}>
+        <NavTabs />
+        <Bloqueado titulo={tab.label} />
+      </ShellCuenta>
+    )
+  }
   if (!cuenta) {
-    return <ShellCuenta {...hero}>{cargando ? <Cargando /> : <ErrorCuenta onReintentar={refrescar} />}</ShellCuenta>
+    return <ShellCuenta {...shell}>{cargando ? <Cargando /> : <ErrorCuenta onReintentar={refrescar} />}</ShellCuenta>
   }
 
   const reserva = reservaParaQR(cuenta.reservas_web, hoy)
@@ -88,7 +113,7 @@ export default function MiCuenta() {
 
   if (enDetalle) {
     return (
-      <ShellCuenta {...hero}>
+      <ShellCuenta {...shell}>
         <Outlet context={{ cuenta, sesion, hoy }} />
         {pendiente}
       </ShellCuenta>
@@ -96,17 +121,11 @@ export default function MiCuenta() {
   }
 
   return (
-    <ShellCuenta {...hero}>
+    <ShellCuenta {...shell}>
       <div className="account-grid">
         <TarjetaQR cuenta={cuenta} sesion={sesion} hoy={hoy} />
         <div className="dashboard-panel">
-          <nav className="tabs" aria-label="Secciones de tu cuenta">
-            {TABS.map((t) => (
-              <NavLink key={t.a} to={`/mi-cuenta/${t.a}`} className={({ isActive }) => (isActive ? 'tab active' : 'tab')}>
-                {t.label}
-              </NavLink>
-            ))}
-          </nav>
+          <NavTabs />
           <div className="dashboard-heading">
             <div>
               <span className="section-kicker">Tu experiencia Prius</span>
@@ -144,7 +163,7 @@ export default function MiCuenta() {
 
       {(reserva || unidad) && (
         <div className="lower-cards">
-          <Link to={reserva ? `/mi-cuenta/reservas/${reserva.codigo}` : '/mi-cuenta/unidad'} data-tu-estadia>
+          <Link to={reserva ? `/mi-prius/reservas/${reserva.codigo}` : '/mi-prius/unidad'} data-tu-estadia>
             <article>
               <div className="card-icon blue">
                 <ReceiptText size={19} />
@@ -167,6 +186,22 @@ export default function MiCuenta() {
   )
 }
 
+/** Tabs de lo personal, con "Inicio" para volver al centro de tarjetas. */
+function NavTabs() {
+  return (
+    <nav className="tabs" aria-label="Secciones de tu cuenta">
+      <NavLink to="/mi-prius" end className={({ isActive }) => (isActive ? 'tab active' : 'tab')} data-tab-inicio>
+        Inicio
+      </NavLink>
+      {TABS.map((t) => (
+        <NavLink key={t.a} to={`/mi-prius/${t.a}`} className={({ isActive }) => (isActive ? 'tab active' : 'tab')}>
+          {t.label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
 /** Cargando: la misma grilla (252px + panel) con skeletons, sin spinner. */
 function Cargando() {
   return (
@@ -181,7 +216,8 @@ function Cargando() {
   )
 }
 
-function Ingresar() {
+/** Pestaña personal sin sesión: candado y Google, que vuelve a esta misma pestaña. */
+function Bloqueado({ titulo }) {
   const [yendo, setYendo] = useState(false)
   async function ingresar() {
     setYendo(true)
@@ -189,18 +225,21 @@ function Ingresar() {
     if (!ok) setYendo(false)
   }
   return (
-    <div className="public-wrap">
+    <div className="public-wrap mp-bloqueado">
       <div className="empty-state" data-ingresar-cuenta>
         <div className="empty-icon">
-          <UserRound size={22} strokeWidth={1.8} />
+          <Lock size={22} strokeWidth={1.8} />
         </div>
-        <h2>Ingresá a tu cuenta</h2>
-        <p>Con tu cuenta de Google ves tus reservas y tu QR.</p>
+        <h2>{titulo}: entrá con tu cuenta</h2>
+        <p>Con tu cuenta de Google ves tus reservas, tu unidad y tu QR.</p>
         <div className="google-slot">
           <BotonGoogle onClick={ingresar} cargando={yendo}>
-            Continuar con Google
+            Entrar con Google
           </BotonGoogle>
         </div>
+        <Link className="mp-link-inicio" to="/mi-prius">
+          Volver a Mi Prius
+        </Link>
       </div>
     </div>
   )

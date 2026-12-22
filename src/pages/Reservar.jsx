@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { MessageCircle } from 'lucide-react'
+import { CalendarClock, MessageCircle } from 'lucide-react'
 import { supabaseConfigurado } from '../lib/supabase'
 import { useConfigReservas } from '../features/reservas/useConfigReservas'
 import { useTurnstile, turnstileConfigurado } from '../features/reservas/useTurnstile'
@@ -9,9 +9,9 @@ import { useEsAmplia } from '../features/reservas/marco/useEsAmplia'
 import { guardarFlow, leerErrorOAuth, limpiarFlow, limpiarUrlRetorno } from '../features/reservas/persistenciaFlow'
 import { hoyArgentinaISO, resumenFechas } from '../features/reservas/fechas'
 import {
-  DEJAR_CONSULTA,
   MENSAJE_RESERVAS_PAUSADAS,
   PAGO_FRANJA,
+  PAUSADAS_COTIZAR,
   PAUSADAS_TITULO,
   PASOS_RESERVAR,
   RESERVAR_EYEBROW,
@@ -64,7 +64,7 @@ function pasoDeRuta(pathname) {
  *
  * Guardas: sin fechas válidas (o sin tipo) cualquier paso vuelve a
  * /reservar; sin unidad elegida, Confirmar vuelve a Lugar; Listo sin una
- * reserva recién creada va a /mi-cuenta/reservas.
+ * reserva recién creada va a /mi-prius/reservas.
  */
 export default function Reservar() {
   const { pathname, state: estadoRuta } = useLocation()
@@ -147,7 +147,7 @@ export default function Reservar() {
   // Guardas.
   const { desde, hasta, tipoAlquiler } = state.fechas
   const fechasOk = !!desde && !!hasta && !!tipoAlquiler && desde >= hoyArgentinaISO()
-  if (paso === 'listo' && !state.resultado) return <Navigate to="/mi-cuenta/reservas" replace />
+  if (paso === 'listo' && !state.resultado) return <Navigate to="/mi-prius/reservas" replace />
   if (!pausado && paso !== 'listo' && !state.resultado) {
     if ((paso === 'lugar' || paso === 'confirmar' || paso === 'pago') && (!fechasOk || !state.tipo)) return <Navigate to="/reservar" replace />
     if (paso === 'confirmar' && !state.unidades.principal) return <Navigate to="/reservar/lugar" replace />
@@ -206,22 +206,29 @@ export default function Reservar() {
   )
 }
 
+/**
+ * Reservas online apagadas (config_reservas_publicas.activo = false, sin
+ * Supabase/Turnstile, o la RPC respondió reservas_desactivadas):
+ * "Reservas online · Próximamente", con el cotizador (#contacto, el mismo envío
+ * a n8n de siempre) y WhatsApp. Nunca un callejón sin salida.
+ */
 function Pausadas({ onConsulta }) {
   return (
     <div className="public-wrap">
-      <div className="empty-state" data-reservas-pausadas>
+      <div className="empty-state rv-proximamente" data-reservas-pausadas data-reservas-proximamente>
         <div className="empty-icon">
-          <MessageCircle size={22} strokeWidth={1.8} />
+          <CalendarClock size={22} strokeWidth={1.8} />
         </div>
+        <span className="section-kicker">Muy pronto</span>
         <h2>{PAUSADAS_TITULO}</h2>
         <p>{MENSAJE_RESERVAS_PAUSADAS}</p>
         <div className="rv-pausadas-acciones">
-          <a className="yellow-button" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-            WhatsApp
-          </a>
-          <button type="button" className="outline-button on-light" onClick={onConsulta}>
-            {DEJAR_CONSULTA}
+          <button type="button" className="yellow-button" onClick={onConsulta}>
+            {PAUSADAS_COTIZAR}
           </button>
+          <a className="outline-button on-light" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={14} /> WhatsApp
+          </a>
         </div>
       </div>
     </div>

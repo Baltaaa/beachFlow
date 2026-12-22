@@ -2,7 +2,7 @@
 // fuera de reservas.
 //
 // Fase 6B: un solo store para toda la app (navbar, flujo de reserva y
-// /mi-cuenta usan la misma sesión y la misma cuenta). Una sola suscripción a
+// /mi-prius usan la misma sesión y la misma cuenta). Una sola suscripción a
 // auth y un solo mi_cuenta() por usuario: lo que refresca uno lo ven todos.
 //
 // Contrato de mi_cuenta() (priusApp, Fase 5A + 6A.1), siempre jsonb:

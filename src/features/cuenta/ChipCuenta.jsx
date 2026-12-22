@@ -49,7 +49,7 @@ export function PuntoAviso({ anillo = 'ring-white' }) {
 //   xl y por debajo queda solo el ícono.
 // - Con sesión: chip con la foto de Google, el nombre y, si hoy tiene una
 //   unidad vigente (prioridad temporada), "Balta · Carpa 133". Por debajo de
-//   1280px, solo la foto. Al tocarlo: Mi cuenta, Mis reservas y Cerrar sesión.
+//   1280px, solo la foto. Al tocarlo: Mi Prius, Mis reservas y Cerrar sesión.
 // - Vínculo pendiente: punto de aviso y, en el menú, "Tu cuenta se confirma en
 //   recepción". Nada del cliente existente.
 // `claseBoton`: el dibujo del navbar en su estado actual (transparente,
@@ -156,11 +156,11 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
           </div>
         )}
 
-        <Link role="menuitem" to="/mi-cuenta" onClick={alNavegar} className={claseFila}>
+        <Link role="menuitem" to="/mi-prius" onClick={alNavegar} className={claseFila}>
           <UserRound size={16} className="text-gold-nav shrink-0" />
-          <span className={claseEtiqueta}>Mi cuenta</span>
+          <span className={claseEtiqueta}>Mi Prius</span>
         </Link>
-        <Link role="menuitem" to="/mi-cuenta/reservas" onClick={alNavegar} className={claseFila}>
+        <Link role="menuitem" to="/mi-prius/reservas" onClick={alNavegar} className={claseFila}>
           <Ticket size={16} className="text-gold-nav shrink-0" />
           <span className={claseEtiqueta}>Mis reservas</span>
         </Link>
@@ -228,15 +228,15 @@ export default function ChipCuenta({ variante = 'desktop', claseBoton = '', alin
           <div className="border-t border-hairline pt-1.5 flex flex-col">
             <Link
               role="menuitem"
-              to="/mi-cuenta"
+              to="/mi-prius"
               onClick={() => setAbierto(false)}
               className="flex items-center gap-3 h-11 px-3 rounded-xl text-sm hover:bg-neutral-100 transition-colors"
             >
-              <UserRound size={16} className="text-prius-black/60" /> Mi cuenta
+              <UserRound size={16} className="text-prius-black/60" /> Mi Prius
             </Link>
             <Link
               role="menuitem"
-              to="/mi-cuenta/reservas"
+              to="/mi-prius/reservas"
               onClick={() => setAbierto(false)}
               className="flex items-center gap-3 h-11 px-3 rounded-xl text-sm hover:bg-neutral-100 transition-colors"
             >

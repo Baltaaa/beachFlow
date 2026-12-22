@@ -1,0 +1,18 @@
+/* Selector "Carpa | Sombrilla" + número (pedido y completar datos). */
+.sel-unidad { --su-tinta: #18242d; --su-suave: #646e74; --su-borde: #e1e4e0; --su-fondo: #fff; --su-activo: #18242d; --su-activo-txt: #fff; --su-foco: #f7c943; --su-error: #b42318;
+  display: flex; flex-direction: column; gap: 6px; }
+.sel-unidad.tema-crema { --su-tinta: #114542; --su-suave: #3d6461; --su-borde: #d9cbb9; --su-fondo: #fffaf4; --su-activo: #114542; --su-activo-txt: #fbefe2; --su-foco: #114542; --su-error: #a1251b; }
+.sel-unidad-label { color: var(--su-suave); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.sel-unidad-fila { display: flex; gap: 8px; }
+.sel-unidad-seg { display: inline-flex; flex: 1 1 auto; padding: 3px; border: 1px solid var(--su-borde); border-radius: 12px; background: var(--su-fondo); }
+.sel-unidad-seg button { flex: 1 1 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; color: var(--su-tinta); background: transparent; font: 600 14px 'DM Sans', sans-serif; cursor: pointer; }
+.sel-unidad-seg button[aria-checked="true"] { color: var(--su-activo-txt); background: var(--su-activo); }
+.sel-unidad input { width: 96px; min-height: 50px; padding: 0 12px; border: 1px solid var(--su-borde); border-radius: 12px; color: var(--su-tinta); background: var(--su-fondo); font: 700 18px 'Space Grotesk', sans-serif; text-align: center; }
+.sel-unidad input:focus, .sel-unidad-seg button:focus-visible, .sel-unidad-chips button:focus-visible { outline: none; border-color: var(--su-foco); box-shadow: 0 0 0 3px color-mix(in srgb, var(--su-foco) 25%, transparent); }
+.sel-unidad input[aria-invalid="true"] { border-color: var(--su-error); }
+.sel-unidad small { color: var(--su-suave); font-size: 12px; }
+.sel-unidad small.sel-unidad-error { color: var(--su-error); }
+.sel-unidad-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sel-unidad-chips button { min-height: 44px; padding: 0 14px; border: 1px solid var(--su-borde); border-radius: 999px; color: var(--su-tinta); background: var(--su-fondo); font: 600 13px 'DM Sans', sans-serif; cursor: pointer; }
+.sel-unidad-chips button[aria-pressed="true"] { color: var(--su-activo-txt); background: var(--su-activo); border-color: var(--su-activo); }
+.sel-unidad.grande input { width: 110px; font-size: 22px; }

@@ -1,5 +1,5 @@
 import { Link, useOutletContext, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowUpRight, CalendarDays, House, SearchX, Sparkles, Ticket, Utensils } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, CalendarDays, Coffee, House, ReceiptText, SearchX, ShoppingBasket, Sparkles, Ticket, Utensils } from 'lucide-react'
 import { URL_RESERVA } from '../../../lib/reservas-contrato'
 import { useConfigReservas } from '../../reservas/useConfigReservas'
 import { formatoPesos, resumenFechas } from '../../reservas/fechas'
@@ -13,9 +13,15 @@ import {
 import { BadgeReserva } from './estadoReserva'
 import TarjetaQR from './TarjetaQR'
 import { unidadConEmoji } from '../../../lib/unidadIcono'
+import { useLocales, useMisPedidos } from '../../pedidos/hooks'
+import { estadoLocal, textoEstadoLocal } from '../../pedidos/horario'
+import { nombreCortoLocal } from '../../pedidos/mensaje'
+import { precio } from '../../pedidos/formato'
+import PildoraProximamente from '../../reservas/PildoraProximamente'
+import { useReservasOnline } from '../../reservas/useReservasOnline'
 
 export const VACIO_HOY = 'Todavía no tenés actividades programadas para hoy.'
-export const VACIO_PEDIDOS = 'Próximamente: vas a poder pedir del café y el mercado de playa desde tu carpa'
+export const VACIO_PEDIDOS = 'Cuando pidas al café o al mercado desde tu carpa, tus pedidos van a aparecer acá.'
 export const VACIO_ACTIVIDADES = 'Próximamente: actividades recreativas del balneario'
 export const VACIO_UNIDAD = 'Todavía no tenés una unidad asignada'
 
@@ -30,13 +36,14 @@ function IconoWhatsapp() {
   )
 }
 
-// Contenido de cada tab de /mi-cuenta dentro del .dashboard-panel de Bolt.
+// Contenido de cada tab de /mi-prius dentro del .dashboard-panel de Bolt.
 // El título de la tab (.dashboard-heading) lo pone MiCuenta. Los datos son
 // todos los de mi_cuenta(); el .empty-state solo aparece cuando no hay datos.
 
 /** .empty-state de Bolt. Sin `conReservar`, sin botón (Pedidos, Actividades). */
 function Vacio({ icono, titulo, texto, conReservar = false }) {
   const Icono = icono
+  const { activo } = useReservasOnline()
   return (
     <div className="empty-state" data-vacio>
       <div className="empty-icon">
@@ -46,7 +53,7 @@ function Vacio({ icono, titulo, texto, conReservar = false }) {
       {texto && <p>{texto}</p>}
       {conReservar && (
         <Link className="yellow-button" to="/reservar">
-          <CalendarDays size={16} /> Reservar ahora <ArrowUpRight size={15} />
+          <CalendarDays size={16} /> Reservar ahora {activo === false ? <PildoraProximamente /> : <ArrowUpRight size={15} />}
         </Link>
       )}
     </div>
@@ -56,7 +63,7 @@ function Vacio({ icono, titulo, texto, conReservar = false }) {
 /** Fila de una reserva web (lenguaje de .lower-cards article): abre su detalle con el QR. */
 function FilaReserva({ reserva }) {
   return (
-    <Link to={`/mi-cuenta/reservas/${reserva.codigo}`} data-reserva={reserva.codigo} className="account-row">
+    <Link to={`/mi-prius/reservas/${reserva.codigo}`} data-reserva={reserva.codigo} className="account-row">
       <div className="card-icon yellow">
         <Ticket size={19} />
       </div>
@@ -83,9 +90,10 @@ function FilaReserva({ reserva }) {
   )
 }
 
-function FilaUnidad({ unidad }) {
+function FilaUnidad({ unidad, hoy }) {
+  const esHoy = !!hoy && unidad.desde <= hoy && hoy <= unidad.hasta
   return (
-    <div data-unidad={`${unidad.tipo}-${unidad.numero}`} className="account-row">
+    <div data-unidad={`${unidad.tipo}-${unidad.numero}`} className={`account-row${esHoy ? ' mp-hoy' : ''}`} data-unidad-hoy={esHoy || undefined}>
       <div className="card-icon blue">
         <House size={19} />
       </div>
@@ -96,7 +104,28 @@ function FilaUnidad({ unidad }) {
           {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler} · {resumenFechas(unidad.desde, unidad.hasta)}
         </p>
       </div>
+      {esHoy && (
+        <div className="row-end">
+          <span className="qr-badge mp-badge-hoy">Hoy</span>
+        </div>
+      )}
     </div>
+  )
+}
+
+/** "¿Antojo?" en Hoy: solo si La Boyita está tomando pedidos (crema y verde). */
+function TarjetaAntojo() {
+  const { locales } = useLocales()
+  const boyita = locales?.find((l) => l.id === 'laboyita')
+  if (!boyita || estadoLocal(boyita).estado === 'proximamente') return null
+  return (
+    <Link className="mp-antojo" to="/mi-prius/pedir/laboyita" data-tarjeta-antojo>
+      <Coffee size={20} aria-hidden="true" />
+      <span>
+        <strong>¿Antojo?</strong> Pedí a La Boyita sin moverte de la carpa
+      </span>
+      <ArrowUpRight size={18} aria-hidden="true" />
+    </Link>
   )
 }
 
@@ -106,23 +135,31 @@ export function TabHoy() {
   const reservas = reservasDeHoy(cuenta?.reservas_web, hoy)
   const unidades = cuenta?.vinculo === 'confirmado' ? unidadesDeHoy(cuenta.unidades_vigentes, hoy, reservas) : []
   if (reservas.length === 0 && unidades.length === 0) {
-    return <Vacio icono={CalendarDays} titulo="Tu día empieza acá" texto={VACIO_HOY} conReservar />
+    return (
+      <>
+        <TarjetaAntojo />
+        <Vacio icono={CalendarDays} titulo="Tu día empieza acá" texto={VACIO_HOY} conReservar />
+      </>
+    )
   }
   return (
-    <div className="account-list">
-      {unidades.map((u) => (
-        <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} />
-      ))}
-      {reservas.map((r) => (
-        <FilaReserva key={r.codigo} reserva={r} />
-      ))}
-    </div>
+    <>
+      <TarjetaAntojo />
+      <div className="account-list">
+        {unidades.map((u) => (
+          <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} hoy={hoy} />
+        ))}
+        {reservas.map((r) => (
+          <FilaReserva key={r.codigo} reserva={r} />
+        ))}
+      </div>
+    </>
   )
 }
 
 /** Mi unidad: unidades_vigentes (solo con vínculo confirmado). */
 export function TabUnidad() {
-  const { cuenta } = useOutletContext()
+  const { cuenta, hoy } = useOutletContext()
   const unidades = cuenta?.vinculo === 'confirmado' ? cuenta.unidades_vigentes ?? [] : []
   if (unidades.length === 0) {
     const texto =
@@ -134,7 +171,7 @@ export function TabUnidad() {
   return (
     <div className="account-list">
       {unidades.map((u) => (
-        <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} />
+        <FilaUnidad key={`${u.tipo}-${u.numero}-${u.desde}`} unidad={u} hoy={hoy} />
       ))}
     </div>
   )
@@ -156,37 +193,10 @@ export function TabReservas() {
   )
 }
 
-/**
- * Detalle con el QR (también lo usa la página pública /r/:codigo). `datos` son
- * las filas [label, valor] y `acciones` los botones de abajo.
- */
-export function TarjetaDetalle({ codigo, estado, qr, explicacion, titular, datos, acciones, ...resto }) {
-  return (
-    <div className="detail-card" {...resto}>
-      <div className="detail-main">
-        <div className="qr-frame">{qr ? <img src={qr} alt={`QR de la reserva ${codigo}`} /> : <div className="qr-loading" />}</div>
-        <div className="detail-info">
-          <BadgeReserva estado={estado} />
-          <div className="detail-code">{codigo}</div>
-          {titular && <p className="detail-titular">{titular}</p>}
-          {explicacion && <p className="detail-note">{explicacion}</p>}
-          <dl className="detail-data">
-            {datos.map(([label, valor]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{valor}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
-      <div className="detail-actions">{acciones}</div>
-    </div>
-  )
-}
+export { TarjetaDetalle } from './TarjetaDetalle'
 
 /**
- * /mi-cuenta/reservas/:codigo — detalle con la misma grilla de 252px + panel:
+ * /mi-prius/reservas/:codigo — detalle con la misma grilla de 252px + panel:
  * a la izquierda "Tu pase Prius" con el QR de ESTA reserva y "Descargar QR";
  * a la derecha los datos, "Compartir por WhatsApp" y "Cómo llegar".
  */
@@ -197,7 +207,7 @@ export function DetalleReserva() {
   const reserva = cuenta?.reservas_web?.find((r) => r.codigo === codigo) ?? null
 
   const volver = (
-    <Link className="copy-button back-link" to="/mi-cuenta/reservas">
+    <Link className="copy-button back-link" to="/mi-prius/reservas">
       <ArrowLeft size={14} /> Volver a mis reservas
     </Link>
   )
@@ -263,8 +273,86 @@ export function DetalleReserva() {
   )
 }
 
+const ESTADO_PEDIDO = { generado: 'Generado', confirmado: 'Confirmado', entregado: 'Entregado', cancelado: 'Cancelado' }
+const FECHA_PEDIDO = new Intl.DateTimeFormat('es-AR', {
+  timeZone: 'America/Argentina/Buenos_Aires',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** Pedidos: los locales (para pedir) y "Mis pedidos" (pedidos_locales de esta cuenta). */
 export function TabPedidos() {
-  return <Vacio icono={Utensils} titulo="No hay pedidos activos" texto={VACIO_PEDIDOS} />
+  const { sesion } = useOutletContext()
+  const { locales } = useLocales()
+  const { pedidos, error } = useMisPedidos(sesion?.user?.id ?? null)
+  const nombres = Object.fromEntries((locales ?? []).map((l) => [l.id, nombreCortoLocal(l)]))
+  return (
+    <div className="account-list" data-tab-pedidos>
+      {(locales ?? []).map((l) => {
+        const estado = estadoLocal(l)
+        const activo = estado.estado !== 'proximamente'
+        const Icono = l.id === 'laboyita' ? Coffee : ShoppingBasket
+        const contenido = (
+          <>
+            <div className={`card-icon ${l.id === 'laboyita' ? 'cafe' : 'yellow'}`}>
+              <Icono size={19} />
+            </div>
+            <div className="row-body">
+              <span className="row-label">Pedí a</span>
+              <h3>{nombreCortoLocal(l)}</h3>
+              <p>{textoEstadoLocal(estado)}</p>
+            </div>
+            {activo && (
+              <div className="row-end">
+                <ArrowUpRight size={18} />
+              </div>
+            )}
+          </>
+        )
+        return activo ? (
+          <Link key={l.id} to={`/mi-prius/pedir/${l.id}`} className="account-row" data-local={l.id}>
+            {contenido}
+          </Link>
+        ) : (
+          <div key={l.id} className="account-row mp-inactiva" data-local={l.id}>
+            {contenido}
+          </div>
+        )
+      })}
+
+      <h3 className="mp-subtitulo">Mis pedidos</h3>
+      {error ? (
+        <p className="mp-nota">No pudimos cargar tus pedidos. Probá de nuevo en un momento.</p>
+      ) : pedidos === null ? (
+        <div className="skeleton sk-empty" aria-busy="true" aria-label="Cargando tus pedidos" />
+      ) : pedidos.length === 0 ? (
+        <Vacio icono={Utensils} titulo="Todavía no hiciste pedidos" texto={VACIO_PEDIDOS} />
+      ) : (
+        pedidos.map((p) => (
+          <div key={p.id} className="account-row" data-pedido={p.codigo}>
+            <div className="card-icon blue">
+              <ReceiptText size={19} />
+            </div>
+            <div className="row-body">
+              <span className="row-label">{nombres[p.local_id] ?? p.local_id}</span>
+              <h3>
+                #{p.codigo} · {p.unidad_label}
+              </h3>
+              <p>
+                {FECHA_PEDIDO.format(new Date(p.created_at))} · {precio(p.total)}
+              </p>
+            </div>
+            <div className="row-end">
+              <span className={`qr-badge${p.estado === 'cancelado' ? ' neutral' : ''}`}>{ESTADO_PEDIDO[p.estado] ?? p.estado}</span>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  )
 }
 
 export function TabActividades() {

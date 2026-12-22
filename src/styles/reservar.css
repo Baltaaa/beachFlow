@@ -524,3 +524,8 @@
   .prius-account.rv-pantalla .rv-listo-acciones > * { flex: 1; justify-content: center; padding-left: 10px; padding-right: 10px; letter-spacing: .04em; white-space: nowrap; }
   .prius-account.rv-pantalla .rv-calendario { min-height: 250px; }
 }
+
+/* ---------- Reservas online · Próximamente (activo = false) ---------- */
+.prius-account .rv-proximamente .section-kicker { justify-content: center; margin: 2px 0 6px; }
+.prius-account .rv-proximamente p { max-width: 340px; }
+.prius-account .rv-proximamente .outline-button.on-light { display: inline-flex; }

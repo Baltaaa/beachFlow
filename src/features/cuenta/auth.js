@@ -46,8 +46,12 @@ export async function iniciarSesionGoogle({ volverA } = {}) {
   }
 }
 
-/** completar_cuenta(p) — alta/vínculo del cliente web. Devuelve el jsonb crudo. */
-export async function completarCuenta({ nombre, apellido, telefonoE164, dni }) {
+/**
+ * completar_cuenta(p) — alta/vínculo del cliente web. Devuelve el jsonb crudo.
+ * `unidadTipo`/`unidadNumero` (opcionales, regla 2b de priusApp): solo se
+ * mandan si vienen; sin ellos el payload es el mismo de siempre.
+ */
+export async function completarCuenta({ nombre, apellido, telefonoE164, dni, unidadTipo, unidadNumero }) {
   if (!supabase) return { ok: false, error: 'interno' }
   try {
     const { data, error } = await supabase.rpc('completar_cuenta', {
@@ -56,6 +60,7 @@ export async function completarCuenta({ nombre, apellido, telefonoE164, dni }) {
         apellido,
         telefono_e164: telefonoE164,
         dni: dni || null,
+        ...(unidadTipo && unidadNumero ? { unidad_tipo: unidadTipo, unidad_numero: unidadNumero } : {}),
       },
     })
     if (error) throw error

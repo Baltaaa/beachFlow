@@ -63,7 +63,7 @@ export default function PasoListo() {
         </div>
       </div>
       <div className="rv-listo-acciones">
-        <Link className="yellow-button" to={`/mi-cuenta/reservas/${codigo}`} data-ver-en-cuenta>
+        <Link className="yellow-button" to={`/mi-prius/reservas/${codigo}`} data-ver-en-cuenta>
           {LISTO_VER_EN_CUENTA} <ArrowUpRight size={15} />
         </Link>
         <Link className="outline-button on-light" to="/">

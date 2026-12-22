@@ -22,8 +22,11 @@ export const MENSAJE_VENCIDA =
 
 export const MENSAJE_RESERVA_NO_ENCONTRADA = 'No encontramos esa reserva.'
 
+// Reservas online apagadas (config_reservas_publicas.activo = false, o la RPC
+// respondió reservas_desactivadas): "Próximamente", con salida al cotizador
+// y a WhatsApp.
 export const MENSAJE_RESERVAS_PAUSADAS =
-  'Las reservas online están pausadas por el momento. Escribinos por WhatsApp o dejanos tu consulta y te respondemos a la brevedad.'
+  'Muy pronto vas a poder reservar tu carpa o sombrilla online. Mientras tanto, pedí tu cotización o escribinos por WhatsApp y te respondemos a la brevedad.'
 
 export const MENSAJE_SIN_TARIFA =
   'Todavía no hay reservas online para esas fechas.'
@@ -158,7 +161,7 @@ export const CUENTA_GUARDAR = 'Guardar mis datos'
 export const CUENTA_GUARDANDO = 'Guardando…'
 
 export const LISTO_EYEBROW = 'Reserva preconfirmada'
-export const LISTO_VER_EN_CUENTA = 'Ver en mi cuenta'
+export const LISTO_VER_EN_CUENTA = 'Ver en Mi Prius'
 export const LISTO_VOLVER = 'Volver al inicio'
 export const LISTO_A_ABONAR = 'A abonar en recepción'
 export const LISTO_EMAIL = (email) => `También te lo enviamos a ${email}`
@@ -228,7 +231,8 @@ export const PAGO_RESUMEN = {
   monto: 'Monto',
 }
 
-export const PAUSADAS_TITULO = 'Reservas online pausadas'
+export const PAUSADAS_TITULO = 'Reservas online · Próximamente'
+export const PAUSADAS_COTIZAR = 'Pedir cotización'
 export const DEJAR_CONSULTA = 'Dejar mi consulta'
 export const CONSULTAR = 'Consultar'
 

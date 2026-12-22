@@ -1,0 +1,558 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Clock3, Minus, Plus, ShoppingBag, X } from 'lucide-react'
+import '../../../styles/pedir.css'
+import { useCuentaCliente } from '../../cuenta/useCuentaCliente'
+import { iniciarSesionGoogle } from '../../cuenta/auth'
+import { hoyArgentinaISO } from '../../reservas/fechas'
+import { eventoDataLayer } from '../../../lib/dataLayer'
+import { navegarA } from '../../../lib/navegar'
+import { useTituloDocumento } from '../../../lib/useTituloDocumento'
+import { useCarta, useRangosUnidades } from '../hooks'
+import { crearPedidoLocal } from '../api'
+import { cambiarCantidad, cantidadItems, guardarCarrito, leerCarrito, lineasCarrito, totalLineas } from '../carrito'
+import { estadoLocal, textoEstadoLocal } from '../horario'
+import { precio } from '../formato'
+import { FORMA_PAGO_LABEL, armarMensajePedido, nombreCortoLocal, urlWhatsapp } from '../mensaje'
+import { errorUnidad, etiquetaUnidad } from '../unidades'
+import { guardarDatosPedido, leerDatosPedido, precargaPedido } from '../datosPedido'
+import SelectorUnidad from '../SelectorUnidad'
+
+export const AVISO_ALCOHOL = 'Venta de alcohol solo a mayores de 18. Podemos pedirte DNI al entregar.'
+const MAX_NOTA = 280
+const claveConfirmacion = (localId) => `prius_pedido_enviado_${localId}`
+
+const MENSAJES_ERROR = {
+  LOCAL_INACTIVO: 'Este local todavía no toma pedidos por acá. Próximamente.',
+  LOCAL_CERRADO: 'El local está cerrado en este momento.',
+  UNIDAD_INVALIDA: 'Revisá el número de carpa o sombrilla.',
+  DATOS_INVALIDOS: 'Revisá nombre, apellido, forma de pago y nota.',
+  ITEM_INVALIDO: 'Uno de los productos ya no está disponible.',
+  LIMITE_PEDIDOS: 'Ya se hicieron varios pedidos desde esta unidad. Esperá unos minutos y probá de nuevo.',
+}
+
+function leerConfirmacion(localId) {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(claveConfirmacion(localId)) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+function guardarConfirmacion(localId, datos) {
+  try {
+    window.sessionStorage.setItem(claveConfirmacion(localId), JSON.stringify(datos))
+  } catch {
+    // sin sessionStorage: al volver no se muestra la confirmación
+  }
+}
+
+const limpio = (t) => (t ?? '').trim().replace(/\s+/g, ' ')
+const nombreValido = (t) => limpio(t).length >= 2 && limpio(t).length <= 60
+
+/**
+ * /mi-prius/pedir/:local — carta de un local y pedido por WhatsApp.
+ * Pública (sin login). El pedido se registra con crear_pedido_local() (precios
+ * y total del servidor) y después se abre WhatsApp con el mensaje armado. Si
+ * la red falla, se abre WhatsApp igual con los precios de la carta y sin
+ * código. Tema del local (crema/verde para La Boyita); el marco de Mi Prius
+ * sigue en negro y dorado.
+ */
+export default function PedirLocal() {
+  const { local: localId } = useParams()
+  const [params, setParams] = useSearchParams()
+  const { carta, estado: estadoCarta } = useCarta(localId)
+  const local = carta?.local ?? null
+  const nombreLocal = local ? nombreCortoLocal(local) : ''
+  useTituloDocumento(nombreLocal ? `Pedí a ${nombreLocal} · Mi Prius` : 'Mi Prius · Prius Playa Grande')
+
+  const [carrito, setCarrito] = useState(() => leerCarrito(localId))
+  const [confirmacion, setConfirmacion] = useState(() => leerConfirmacion(localId))
+  const [abierto, setAbierto] = useState(() => params.get('checkout') === '1')
+  const [ahora, setAhora] = useState(() => new Date())
+
+  useEffect(() => {
+    guardarCarrito(localId, carrito)
+  }, [localId, carrito])
+
+  // ?checkout=1 (vuelta de Google): se abre el checkout una vez y se limpia la URL.
+  useEffect(() => {
+    if (params.get('checkout') === '1') {
+      params.delete('checkout')
+      setParams(params, { replace: true })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // El estado abierto/cerrado se recalcula cada minuto.
+  useEffect(() => {
+    const t = setInterval(() => setAhora(new Date()), 60_000)
+    return () => clearInterval(t)
+  }, [])
+
+  const items = useMemo(() => carta?.items ?? [], [carta])
+  const lineas = useMemo(() => lineasCarrito(carrito, items), [carrito, items])
+  const cantidad = cantidadItems(lineas)
+  const total = totalLineas(lineas)
+  const estado = estadoLocal(local, ahora)
+  const tema = local?.tema ?? {}
+  const estilo = { '--pd-fondo': tema.fondo || '#FBEFE2', '--pd-tinta': tema.tinta || '#114542' }
+
+  function cambiar(itemId, delta) {
+    setCarrito((c) => cambiarCantidad(c, itemId, delta))
+  }
+
+  let contenido
+  if (estadoCarta === 'cargando' && !carta) {
+    contenido = <div className="pd-cargando" aria-busy="true" aria-label="Cargando la carta" />
+  } else if (estadoCarta === 'no_existe' || (estadoCarta === 'error' && !carta)) {
+    contenido = (
+      <div className="pd-vacio" data-local-no-disponible>
+        <h2>{estadoCarta === 'error' ? 'No pudimos cargar la carta' : 'Este local no existe'}</h2>
+        <p>{estadoCarta === 'error' ? 'Revisá tu conexión y probá de nuevo.' : 'Volvé a Mi Prius para ver los locales.'}</p>
+        <Link className="pd-boton secundario" to="/mi-prius">
+          Volver a Mi Prius
+        </Link>
+      </div>
+    )
+  } else if (confirmacion) {
+    contenido = (
+      <Confirmacion
+        confirmacion={confirmacion}
+        destino={localId === 'laboyita' ? 'al café' : 'al local'}
+        onOtro={() => {
+          try {
+            window.sessionStorage.removeItem(claveConfirmacion(localId))
+          } catch {
+            // nada
+          }
+          setConfirmacion(null)
+        }}
+      />
+    )
+  } else {
+    contenido = (
+      <>
+        {estado.estado === 'proximamente' && (
+          <div className="pd-aviso" data-local-proximamente>
+            <strong>Próximamente</strong>
+            <span>Muy pronto vas a poder pedir a {nombreLocal} desde tu carpa o sombrilla.</span>
+          </div>
+        )}
+        {estado.estado === 'cerrado' && (
+          <div className="pd-aviso" data-local-cerrado>
+            <Clock3 size={16} aria-hidden="true" />
+            <span>{estado.mensaje || `Ahora está cerrado. ${textoEstadoLocal(estado)}.`}</span>
+          </div>
+        )}
+        <Carta carta={carta} carrito={carrito} onCambiar={cambiar} habilitado={estado.estado !== 'proximamente'} />
+      </>
+    )
+  }
+
+  return (
+    <div className="pd-pagina" style={estilo} data-pedir-local={localId}>
+      <header className="pd-marco">
+        <Link to="/mi-prius" className="pd-volver" aria-label="Volver a Mi Prius">
+          <ArrowLeft size={16} /> <span>Mi Prius</span>
+        </Link>
+        <img className="pd-marco-logo" src="/images/prius-logo-white.png" alt="Prius Playa Grande" width="31" height="40" />
+      </header>
+
+      <section className="pd-cabecera">
+        <LogoLocal local={local} />
+        <div>
+          <h1>{local?.nombre ?? ' '}</h1>
+          {local && (
+            <span className={`pd-estado ${estado.estado}`} data-estado-local={estado.estado}>
+              {textoEstadoLocal(estado)}
+            </span>
+          )}
+        </div>
+      </section>
+
+      <main className="pd-contenido">{contenido}</main>
+
+      {!confirmacion && cantidad > 0 && !abierto && (
+        <div className="pd-barra">
+          <button type="button" className="pd-boton" onClick={() => setAbierto(true)} data-ver-pedido>
+            <ShoppingBag size={18} aria-hidden="true" />
+            <span>
+              Ver pedido · {cantidad} {cantidad === 1 ? 'ítem' : 'ítems'} · {precio(total)}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {abierto && !confirmacion && local && (
+        <Checkout
+          local={local}
+          estado={estado}
+          lineas={lineas}
+          total={total}
+          onCambiar={cambiar}
+          onCerrar={() => setAbierto(false)}
+          onEnviado={(datos) => {
+            guardarConfirmacion(localId, datos)
+            setCarrito({})
+            guardarCarrito(localId, {})
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function LogoLocal({ local }) {
+  const [fallo, setFallo] = useState(false)
+  const src = local?.tema?.logo
+  if (!src || fallo) return <div className="pd-logo-texto" aria-hidden="true">{(nombreCortoLocal(local) || '·').charAt(0)}</div>
+  return <img className="pd-logo" src={src} alt="" onError={() => setFallo(true)} />
+}
+
+function Carta({ carta, carrito, onCambiar, habilitado }) {
+  const categorias = useMemo(() => carta?.categorias ?? [], [carta])
+  const porCategoria = useMemo(() => {
+    const m = new Map(categorias.map((c) => [c.id, []]))
+    for (const i of carta?.items ?? []) m.get(i.categoria_id)?.push(i)
+    return m
+  }, [carta, categorias])
+  const conItems = categorias.filter((c) => porCategoria.get(c.id)?.length)
+
+  if (conItems.length === 0) {
+    return (
+      <div className="pd-vacio">
+        <h2>La carta está en camino</h2>
+        <p>Todavía no hay productos cargados.</p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <nav className="pd-chips" aria-label="Categorías">
+        {conItems.map((c) => (
+          <a key={c.id} href={`#cat-${c.id}`}>
+            {c.nombre}
+          </a>
+        ))}
+      </nav>
+      {conItems.map((c) => (
+        <section key={c.id} id={`cat-${c.id}`} className="pd-categoria" aria-labelledby={`tit-${c.id}`}>
+          <h2 id={`tit-${c.id}`}>{c.nombre}</h2>
+          <ul>
+            {porCategoria.get(c.id).map((i) => (
+              <ItemCarta key={i.id} item={i} cantidad={carrito[i.id] ?? 0} onCambiar={onCambiar} habilitado={habilitado} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
+}
+
+function ItemCarta({ item, cantidad, onCambiar, habilitado }) {
+  const sinStock = !item.disponible
+  return (
+    <li className={`pd-item${sinStock ? ' sin-stock' : ''}`} data-item={item.nombre}>
+      <div className="pd-item-texto">
+        <h3>{item.nombre}</h3>
+        {item.descripcion && <p>{item.descripcion}</p>}
+        {item.alcohol && <p className="pd-alcohol">{AVISO_ALCOHOL}</p>}
+        <span className="pd-precio">{sinStock ? 'Sin stock' : precio(item.precio)}</span>
+      </div>
+      {!sinStock && habilitado && <Stepper nombre={item.nombre} cantidad={cantidad} onCambiar={(d) => onCambiar(item.id, d)} />}
+    </li>
+  )
+}
+
+function Stepper({ nombre, cantidad, onCambiar }) {
+  if (cantidad === 0) {
+    return (
+      <button type="button" className="pd-agregar" onClick={() => onCambiar(1)} aria-label={`Agregar ${nombre}`}>
+        <Plus size={18} />
+      </button>
+    )
+  }
+  return (
+    <div className="pd-stepper" role="group" aria-label={`Cantidad de ${nombre}`}>
+      <button type="button" onClick={() => onCambiar(-1)} aria-label={`Quitar uno de ${nombre}`}>
+        <Minus size={16} />
+      </button>
+      <output aria-live="polite">{cantidad}</output>
+      <button type="button" onClick={() => onCambiar(1)} aria-label={`Agregar otro ${nombre}`} disabled={cantidad >= 20}>
+        <Plus size={16} />
+      </button>
+    </div>
+  )
+}
+
+function Checkout({ local, estado, lineas, total, onCambiar, onCerrar, onEnviado }) {
+  const { sesion, cuenta, cargando } = useCuentaCliente()
+  const rangos = useRangosUnidades()
+  const hoy = hoyArgentinaISO()
+  const [nombre, setNombre] = useState('')
+  const [apellido, setApellido] = useState('')
+  const [unidad, setUnidad] = useState({ tipo: null, numero: '' })
+  const [opciones, setOpciones] = useState([])
+  const [precargada, setPrecargada] = useState(false)
+  const formas = local.formas_pago?.length ? local.formas_pago : ['efectivo']
+  const [formaPago, setFormaPago] = useState(formas[0])
+  const [nota, setNota] = useState('')
+  const [tocado, setTocado] = useState({})
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState('')
+  const [yendoAGoogle, setYendoAGoogle] = useState(false)
+  const [precargaHecha, setPrecargaHecha] = useState(false)
+  const dialogoRef = useRef(null)
+
+  // Precarga una sola vez, cuando ya se sabe si hay sesión y cuenta (ajuste de
+  // estado durante el render, sin efecto).
+  const listoParaPrecargar = !cargando && (!sesion || !!cuenta)
+  if (listoParaPrecargar && !precargaHecha) {
+    setPrecargaHecha(true)
+    const p = precargaPedido({ sesion, cuenta, guardado: leerDatosPedido(), hoyISO: hoy })
+    setNombre((v) => v || p.nombre)
+    setApellido((v) => v || p.apellido)
+    if (p.unidad) {
+      setUnidad({ tipo: p.unidad.tipo, numero: String(p.unidad.numero) })
+      setPrecargada(true)
+    }
+    setOpciones(p.opciones)
+  }
+
+  useEffect(() => {
+    dialogoRef.current?.focus()
+    function tecla(e) {
+      if (e.key === 'Escape') onCerrar()
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [onCerrar])
+
+  const errores = {
+    nombre: nombreValido(nombre) ? null : 'Ingresá tu nombre.',
+    apellido: nombreValido(apellido) ? null : 'Ingresá tu apellido.',
+    unidad: errorUnidad(unidad, rangos),
+    nota: nota.length > MAX_NOTA ? `Máximo ${MAX_NOTA} caracteres.` : null,
+  }
+  const valido = !errores.nombre && !errores.apellido && !errores.unidad && !errores.nota && lineas.length > 0
+  const puedeEnviar = valido && estado.estado === 'abierto' && !enviando
+  const conAlcohol = lineas.some((l) => l.alcohol)
+  const etiqueta = etiquetaUnidad(unidad)
+
+  async function entrarConGoogle() {
+    setYendoAGoogle(true)
+    const url = new URL(window.location.href)
+    url.search = '?checkout=1'
+    url.hash = ''
+    const { ok } = await iniciarSesionGoogle({ volverA: url.toString() })
+    if (!ok) setYendoAGoogle(false)
+  }
+
+  function abrirWhatsapp(datos) {
+    onEnviado(datos)
+    navegarA(datos.url)
+  }
+
+  async function enviar(e) {
+    e.preventDefault()
+    setTocado({ nombre: true, apellido: true, unidad: true, nota: true })
+    if (!puedeEnviar) return
+    setEnviando(true)
+    setError('')
+    const datosPersona = { nombre: limpio(nombre), apellido: limpio(apellido) }
+    const res = await crearPedidoLocal({
+      local: local.id,
+      unidad,
+      ...datosPersona,
+      items: lineas,
+      formaPago,
+      nota: nota.trim(),
+    })
+
+    if (res.tipo === 'negocio') {
+      setEnviando(false)
+      setError(res.error === 'ITEM_INVALIDO' && res.item ? `"${res.item}" ya no está disponible. Sacalo del pedido.` : res.mensaje || MENSAJES_ERROR[res.error] || MENSAJES_ERROR.DATOS_INVALIDOS)
+      return
+    }
+    if (res.tipo === 'error') {
+      setEnviando(false)
+      setError('No pudimos generar el pedido. Probá de nuevo en un momento.')
+      return
+    }
+
+    guardarDatosPedido({ ...datosPersona, unidad }, hoy)
+    const conSesion = !!sesion
+    if (res.tipo === 'ok') {
+      const p = res.pedido
+      const mensaje = armarMensajePedido({
+        local,
+        codigo: p.codigo,
+        unidadLabel: p.unidad_label,
+        ...datosPersona,
+        items: p.items,
+        total: p.total,
+        formaPago: p.forma_pago,
+        nota: p.nota,
+      })
+      eventoDataLayer('pedido_generado', { local: local.id, total: Number(p.total), items: cantidadItems(lineas), con_sesion: conSesion })
+      abrirWhatsapp({ codigo: p.codigo, url: urlWhatsapp(p.whatsapp, mensaje) })
+      return
+    }
+    // Error de red: WhatsApp igual, con los precios de la carta y sin código.
+    const mensaje = armarMensajePedido({ local, codigo: null, unidadLabel: etiqueta, ...datosPersona, items: lineas, total, formaPago, nota })
+    eventoDataLayer('pedido_generado', { local: local.id, total, items: cantidadItems(lineas), con_sesion: conSesion, sin_codigo: true })
+    abrirWhatsapp({ codigo: null, url: urlWhatsapp(local.whatsapp, mensaje) })
+  }
+
+  return (
+    <div className="pd-sheet-fondo" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
+      <form
+        ref={dialogoRef}
+        tabIndex={-1}
+        className="pd-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pd-sheet-titulo"
+        onSubmit={enviar}
+        noValidate
+        data-checkout
+      >
+        <div className="pd-sheet-cabecera">
+          <h2 id="pd-sheet-titulo">Tu pedido</h2>
+          <button type="button" className="pd-cerrar" onClick={onCerrar} aria-label="Cerrar">
+            <X size={20} />
+          </button>
+        </div>
+
+        {!sesion && !cargando && (
+          <button type="button" className="pd-google" onClick={entrarConGoogle} disabled={yendoAGoogle} data-checkout-google>
+            {yendoAGoogle ? 'Abriendo Google…' : 'Entrá con Google y no vuelvas a escribir tus datos'}
+          </button>
+        )}
+
+        <ul className="pd-lineas">
+          {lineas.map((l) => (
+            <li key={l.id}>
+              <Stepper nombre={l.nombre} cantidad={l.cantidad} onCambiar={(d) => onCambiar(l.id, d)} />
+              <span className="pd-linea-nombre">{l.nombre}</span>
+              <span className="pd-linea-precio">{precio(l.subtotal)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="pd-total">
+          <span>Total</span>
+          <strong>{precio(total)}</strong>
+        </div>
+        {conAlcohol && <p className="pd-alcohol">{AVISO_ALCOHOL}</p>}
+
+        <div className="pd-campos">
+          <label className="pd-campo">
+            <span>Nombre</span>
+            <input
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              onBlur={() => setTocado((t) => ({ ...t, nombre: true }))}
+              autoComplete="given-name"
+              maxLength={60}
+              aria-invalid={!!(tocado.nombre && errores.nombre)}
+            />
+            {tocado.nombre && errores.nombre && <small role="alert">{errores.nombre}</small>}
+          </label>
+          <label className="pd-campo">
+            <span>Apellido</span>
+            <input
+              value={apellido}
+              onChange={(e) => setApellido(e.target.value)}
+              onBlur={() => setTocado((t) => ({ ...t, apellido: true }))}
+              autoComplete="family-name"
+              maxLength={60}
+              aria-invalid={!!(tocado.apellido && errores.apellido)}
+            />
+            {tocado.apellido && errores.apellido && <small role="alert">{errores.apellido}</small>}
+          </label>
+        </div>
+
+        <SelectorUnidad
+          id="pd-unidad"
+          tema="crema"
+          grande
+          etiqueta="¿Dónde estás?"
+          ayuda={precargada ? '¿Estás en otra unidad? Cambiala acá.' : null}
+          valor={unidad}
+          opciones={opciones}
+          onCambiar={(u) => {
+            setUnidad(u)
+            setTocado((t) => ({ ...t, unidad: true }))
+          }}
+          error={(tocado.unidad || unidad.numero) && errores.unidad ? errores.unidad : null}
+        />
+
+        <fieldset className="pd-pago">
+          <legend>Forma de pago</legend>
+          <div className="pd-pago-chips">
+            {formas.map((f) => (
+              <button key={f} type="button" aria-pressed={formaPago === f} onClick={() => setFormaPago(f)}>
+                {FORMA_PAGO_LABEL[f] ?? f}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="pd-campo">
+          <span>Nota (opcional)</span>
+          <textarea
+            value={nota}
+            onChange={(e) => setNota(e.target.value)}
+            rows={2}
+            maxLength={MAX_NOTA + 20}
+            placeholder="Ej.: uno sin azúcar"
+            aria-invalid={!!errores.nota}
+          />
+          <small className={errores.nota ? 'pd-error-txt' : ''}>
+            {nota.length}/{MAX_NOTA}
+          </small>
+        </label>
+
+        {etiqueta && !errores.unidad && (
+          <div className="pd-resumen" data-resumen-unidad>
+            <span>Te lo llevamos a</span>
+            <strong>{etiqueta.toUpperCase()}</strong>
+          </div>
+        )}
+
+        {error && (
+          <p className="pd-error" role="alert" data-error-pedido>
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className="pd-boton pd-enviar" disabled={!puedeEnviar} data-enviar-pedido>
+          {enviando
+            ? 'Generando pedido…'
+            : estado.estado === 'cerrado'
+              ? textoEstadoLocal(estado)
+              : estado.estado === 'proximamente'
+                ? 'Próximamente'
+                : 'Enviar pedido por WhatsApp'}
+        </button>
+      </form>
+    </div>
+  )
+}
+
+function Confirmacion({ confirmacion, destino, onOtro }) {
+  return (
+    <div className="pd-confirmacion" role="status" data-pedido-generado={confirmacion.codigo ?? ''}>
+      <h2>{confirmacion.codigo ? `Pedido #${confirmacion.codigo} generado.` : 'Pedido armado.'}</h2>
+      <p>Tocá Enviar en WhatsApp para que le llegue {destino}.</p>
+      <a className="pd-boton" href={confirmacion.url}>
+        Abrir WhatsApp de nuevo
+      </a>
+      <button type="button" className="pd-boton secundario" onClick={onOtro}>
+        Hacer otro pedido
+      </button>
+    </div>
+  )
+}
