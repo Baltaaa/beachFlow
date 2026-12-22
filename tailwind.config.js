@@ -65,6 +65,14 @@ export default {
           soft: '#DCEEF1',
           icon: '#286A7C',
         },
+        // Mercado Playa (12/2026): solo en su sección de la landing y en su
+        // tarjeta de Mi Prius. Celeste del logo, bordó de la "M".
+        mercado: {
+          celeste: '#A9D8EA',
+          bordo: '#620B1E',
+          'bordo-700': '#4A0816',
+          crema: '#F7F4EE',
+        },
         // Alias heredados, apuntando a los tokens nuevos.
         hairline: '#E7E9E5',
         prius: {
@@ -76,6 +84,8 @@ export default {
       fontFamily: {
         sans: ['"DM Sans"', 'sans-serif'],
         display: ['"Space Grotesk"', 'sans-serif'],
+        // Antetítulos y etiquetas de Mercado Playa (tipo máquina de escribir).
+        mono: ['"Space Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
         lg: '8px',

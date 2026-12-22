@@ -92,7 +92,7 @@ export default function Footer() {
               </span>
               <a href="#" className="text-xs text-on-dark hover:text-gold-text transition-colors">Inicio</a>
               <a href="#servicios" className="text-xs text-on-dark hover:text-gold-text transition-colors">Playa & Servicios</a>
-              <a href="#eventos" className="text-xs text-on-dark hover:text-gold-text transition-colors">Eventos Privados</a>
+              <a href="#mercado-playa" className="text-xs text-on-dark hover:text-gold-text transition-colors">Mercado Playa</a>
               <a href="#testimonios" className="text-xs text-on-dark hover:text-gold-text transition-colors">Opiniones</a>
               <a href="#contacto" className="text-xs text-on-dark hover:text-gold-text transition-colors">Cotizador & Reservas</a>
             </div>

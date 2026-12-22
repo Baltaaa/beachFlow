@@ -1,0 +1,21 @@
+categoria,orden_categoria,nombre,descripcion,precio,alcohol,orden
+Frituras,1,Croquetas,"Croquetas de mortadela, salsa bechamel y queso parmesano. Tres unidades.",12000,false,1
+Frituras,1,Rabas,,25000,false,2
+Frituras,1,Papas bravas,,14000,false,3
+Frituras,1,Bocata de calamar,,17000,false,4
+Bocadillos,2,Bocadillo de carne,,18000,false,1
+Bocadillos,2,Bocadillo de pollo,,16000,false,2
+Bocadillos,2,Bocadillo de atún,,15000,false,3
+Bebidas,3,Limonada,,8000,false,1
+Bebidas,3,Soda de hibisco,,8000,false,2
+Bebidas,3,Agua sin gas,,5500,false,3
+Bebidas,3,Agua con gas,,5500,false,4
+Bebidas,3,Coca-Cola lata,,5500,false,5
+Bebidas,3,Coca-Cola Zero,,5500,false,6
+Bebidas,3,Sprite,,5500,false,7
+Bebidas,3,Sprite Zero,,5500,false,8
+Bebidas,3,Heineken sin alcohol,,5000,false,9
+Bebidas,3,Heineken porrón,,5000,true,10
+Bebidas,3,Copa de vino blanco,,8000,true,11
+Bebidas,3,Copa de vino tinto,,8000,true,12
+Bebidas,3,Sangría,,10000,true,13

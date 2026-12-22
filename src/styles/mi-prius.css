@@ -59,3 +59,12 @@
   .prius-account .mp-tarjetas { grid-template-columns: 1fr; }
   .prius-account .mp-arriba { flex-direction: column; align-items: stretch; }
 }
+
+/* Mercado Playa: celeste #A9D8EA y bordó #620B1E (sus colores, sin dorado). */
+.prius-account .mp-mercado article { border-color: #8fc3d8; background: #a9d8ea; }
+.prius-account .mp-mercado span, .prius-account .mp-mercado p, .prius-account .mp-mercado h3, .prius-account .mp-mercado article > svg { color: #620b1e; }
+.prius-account a.mp-mercado:hover article { border-color: #620b1e; }
+.prius-account .mp-mercado.inactiva article { opacity: 1; }
+.prius-account .mp-mercado .mp-pill { color: #fff; background: #620b1e; }
+.prius-account .card-icon.mercado { color: #a9d8ea; background: #620b1e; overflow: hidden; }
+.prius-account .card-icon.mercado .mp-logo-mercado { max-width: 100%; max-height: 100%; object-fit: contain; }

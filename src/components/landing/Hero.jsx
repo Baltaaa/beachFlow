@@ -35,10 +35,10 @@ export default function Hero() {
           <div className="hidden lg:flex flex-wrap gap-3 3xl:gap-4 mb-6 3xl:mb-8">
             <span className="inline-flex select-none items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/30 bg-white/10 px-4 py-2 3xl:px-6 3xl:py-2.5 text-[11px] sm:text-[0.8125rem] 3xl:text-sm font-medium text-white backdrop-blur-md">
               <Check size={14} className="text-gold-text" strokeWidth={3} />
-              Salón Privado Climatizado
+              Mercado Playa · Cocinas a la vista
             </span>
             <span className="inline-flex select-none items-center whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-4 py-2 3xl:px-6 3xl:py-2.5 text-[11px] sm:text-[0.8125rem] 3xl:text-sm font-medium text-white/90 backdrop-blur-md">
-              Eventos Corporativos & Sociales
+              Grab & Go a pasos de tu carpa
             </span>
           </div>
 
@@ -69,12 +69,12 @@ export default function Hero() {
                   <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
 
-                {/* Botón Secundario: Salón de Eventos */}
+                {/* Botón Secundario: Mercado Playa */}
                 <button 
-                  onClick={() => scrollToSection('eventos')}
+                  onClick={() => scrollToSection('mercado-playa')}
                   className="group btn-ghost gap-2.5 h-12 3xl:h-14 w-full sm:w-auto py-0 px-7 3xl:px-9 3xl:text-lg active:scale-[0.98]"
                 >
-                  <span>SALÓN DE EVENTOS</span>
+                  <span>MERCADO PLAYA</span>
                   <ArrowUpRight size={15} className="text-gold-text transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
 
@@ -87,7 +87,7 @@ export default function Hero() {
         <div className="mx-auto w-full px-6 sm:px-8 max-w-[1140px] 3xl:max-w-[1600px] relative z-10 mt-auto pb-6 sm:pb-8 shrink-0">
           <div className="transition-all duration-500 opacity-100">
             <button
-              onClick={() => scrollToSection('eventos')}
+              onClick={() => scrollToSection('mercado-playa')}
               className="group mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border border-white/40 bg-ink-900/35 py-1 pl-1 pr-3 backdrop-blur-md transition-colors hover:border-white hover:bg-white/[0.12] sm:py-1.5 sm:pl-1.5 sm:pr-4 3xl:px-6 cursor-pointer"
             >
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold px-2.5 py-0.5 text-[11px] 3xl:text-xs font-bold text-ink-950 sm:gap-1.5 sm:px-3 sm:py-1">
@@ -96,11 +96,11 @@ export default function Hero() {
               </span>
               
               <span className="block sm:hidden text-[11px] font-medium text-white/90 font-sans">
-                Espacio frente al mar
+                Mercado Playa · Cocinas a la vista
               </span>
 
               <span className="hidden sm:block text-[0.8125rem] sm:text-[0.875rem] 3xl:text-base font-medium text-white/90 font-sans">
-                Descubrí nuestro exclusivo espacio de eventos privados
+                <span className="font-semibold">MERCADO PLAYA</span> · Cocinas a la vista en la esquina de Playa Grande
               </span>
 
               <ArrowUpRight size={14} className="shrink-0 text-white/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -4,7 +4,7 @@ import {
   Menu,
   X,
   LayoutGrid,
-  Calendar,
+  UtensilsCrossed,
   MessageSquare,
 } from 'lucide-react'
 import ChipCuenta, { PuntoAviso } from '../../features/cuenta/ChipCuenta'
@@ -20,7 +20,7 @@ const ETIQUETA_MENU = 'text-[15px] font-semibold uppercase tracking-[0.02em] tex
 
 const SECTIONS = [
   { id: 'servicios', label: 'Playa & Servicios', icon: LayoutGrid },
-  { id: 'eventos', label: 'Salón de Eventos', icon: Calendar },
+  { id: 'mercado-playa', label: 'Mercado Playa', icon: UtensilsCrossed },
   { id: 'testimonios', label: 'Opiniones', icon: MessageSquare },
 ]
 

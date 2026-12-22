@@ -7,18 +7,32 @@ const CLAVE_LOCALES = 'prius_locales_v1'
 const CLAVE_RANGOS = 'prius_rangos_unidades_v1'
 const claveCarta = (localId) => `prius_carta_v1_${localId}`
 
-/** Locales (stale-while-revalidate). */
+// Locales: UNA consulta por carga de página, compartida por la landing
+// (sección Mercado Playa) y Mi Prius. Se muestra lo cacheado al instante.
+let localesEnMemoria = null
+let pedidoLocales = null
+function cargarLocales() {
+  if (!pedidoLocales) {
+    pedidoLocales = obtenerLocales().then((data) => {
+      localesEnMemoria = data
+      guardarCache(CLAVE_LOCALES, data)
+      return data
+    })
+    pedidoLocales.catch(() => {
+      pedidoLocales = null // un error no queda pegado: el próximo componente reintenta
+    })
+  }
+  return pedidoLocales
+}
+
+/** Locales (stale-while-revalidate, una sola consulta compartida). */
 export function useLocales() {
-  const [locales, setLocales] = useState(() => leerCache(CLAVE_LOCALES))
+  const [locales, setLocales] = useState(() => localesEnMemoria ?? leerCache(CLAVE_LOCALES))
   const [error, setError] = useState(null)
   useEffect(() => {
     let vivo = true
-    obtenerLocales()
-      .then((data) => {
-        if (!vivo) return
-        setLocales(data)
-        guardarCache(CLAVE_LOCALES, data)
-      })
+    cargarLocales()
+      .then((data) => vivo && setLocales(data))
       .catch((err) => vivo && setError(err))
     return () => {
       vivo = false

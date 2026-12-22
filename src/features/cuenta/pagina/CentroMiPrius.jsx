@@ -10,6 +10,7 @@ import { estadoLocal, textoEstadoLocal } from '../../pedidos/horario'
 import { nombreCortoLocal } from '../../pedidos/mensaje'
 import { leerDatosPedido, nombreDeGoogle, unidadGuardadaDeHoy } from '../../pedidos/datosPedido'
 import { eventoDataLayer } from '../../../lib/dataLayer'
+import LogoMercado from '../../../components/landing/LogoMercado'
 import { hoyArgentinaISO } from '../../reservas/fechas'
 
 export const PENDIENTE_CENTRO = 'Estamos confirmando tu cuenta con recepción'
@@ -55,7 +56,7 @@ export default function CentroMiPrius() {
 
       <div className="mp-tarjetas">
         <TarjetaLocal local={boyita} id="laboyita" titulo="Pedí a La Boyita" bajada="Café, tostados y algo fresco, sin moverte de la carpa." icono={Coffee} destacada={desdeQr} cafe />
-        <TarjetaLocal local={mercado} id="mercadoplaya" titulo="Mercado Playa" bajada="Lo que te falta para el día de playa." icono={ShoppingBasket} />
+        <TarjetaLocal local={mercado} id="mercadoplaya" titulo="Mercado Playa" bajada="Cocinas a la vista en la esquina de Playa Grande." icono={ShoppingBasket} mercado />
         <TarjetaPersonal a="/mi-prius/unidad" icono={House} titulo="Tu unidad" bajada="Tu carpa o sombrilla y sus fechas." sesion={sesion} vinculo={vinculo} />
         <TarjetaPersonal a="/mi-prius/reservas" icono={Ticket} titulo="Tus reservas" bajada="Las reservas que hiciste online." sesion={sesion} vinculo={vinculo} conPendiente={false} />
         <TarjetaPersonal a="/mi-prius/actividades" icono={Sparkles} titulo="Actividades" bajada="Lo que pasa hoy en el balneario." sesion={sesion} vinculo={vinculo} conPendiente={false} />
@@ -183,14 +184,14 @@ function CompletarCuentaMiPrius({ sesion, cuenta }) {
   )
 }
 
-function TarjetaLocal({ local, id, titulo, bajada, icono, destacada = false, cafe = false }) {
+function TarjetaLocal({ local, id, titulo, bajada, icono, destacada = false, cafe = false, mercado = false }) {
   const Icono = icono
   const estado = local ? estadoLocal(local) : null
   const proximamente = !local || estado.estado === 'proximamente'
   const cuerpo = (
     <article>
-      <div className={`card-icon ${cafe ? 'cafe' : 'yellow'}`}>
-        <Icono size={19} />
+      <div className={`card-icon ${cafe ? 'cafe' : mercado ? 'mercado' : 'yellow'}`}>
+        {mercado ? <LogoMercado variante="icono" className="mp-logo-mercado" alt="" reemplazo={<Icono size={19} />} /> : <Icono size={19} />}
       </div>
       <div>
         <span>{local ? nombreCortoLocal(local) : cafe ? 'La Boyita' : 'Mercado Playa'}</span>
@@ -203,7 +204,7 @@ function TarjetaLocal({ local, id, titulo, bajada, icono, destacada = false, caf
       {!proximamente && <ArrowUpRight size={18} />}
     </article>
   )
-  const clase = `mp-tarjeta${cafe ? ' mp-cafe' : ''}${destacada ? ' destacada' : ''}${proximamente ? ' inactiva' : ''}`
+  const clase = `mp-tarjeta${cafe ? ' mp-cafe' : ''}${mercado ? ' mp-mercado' : ''}${destacada ? ' destacada' : ''}${proximamente ? ' inactiva' : ''}`
   if (proximamente) {
     return (
       <div className={clase} data-tarjeta-local={id} aria-disabled="true">

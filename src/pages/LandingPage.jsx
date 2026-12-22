@@ -7,7 +7,7 @@ import Navbar from '../components/landing/Navbar'
 import Hero from '../components/landing/Hero'
 import Partners from '../components/landing/Partners'
 import Services from '../components/landing/Services'
-import Events from '../components/landing/Events'
+import MercadoPlaya from '../components/landing/MercadoPlaya'
 import Testimonials from '../components/landing/Testimonials'
 import ContactSection from '../components/ContactSection'
 import Footer from '../components/landing/Footer'
@@ -80,8 +80,9 @@ export default function LandingPage() {
         <div id="servicios" className="reveal" data-theme="light">
           <Services />
         </div>
-        <div id="eventos" className="reveal" data-theme="dark">
-          <Events />
+        {/* Mercado Playa (antes "Eventos con sello Prius"): fondo celeste → header claro. */}
+        <div id="mercado-playa" className="reveal" data-theme="light">
+          <MercadoPlaya />
         </div>
         <div id="testimonios" className="reveal" data-theme="light">
           <Testimonials />

@@ -208,6 +208,8 @@ test('pedido a La Boyita: carta, checkout, crear_pedido_local y WhatsApp con el 
   await enviar.click()
 
   await expect.poll(() => whatsapp.url).not.toBeNull()
+  // Que termine la navegación a wa.me antes de volver (si no, el goto de abajo se pisa con ella).
+  await page.waitForURL(/^https:\/\/wa\.me\//)
   const url = new URL(whatsapp.url)
   expect(url.origin + url.pathname).toBe(`https://wa.me/${LOCAL_ACTIVO.whatsapp}`)
   expect(url.searchParams.get('text')).toBe(MENSAJE_ESPERADO)

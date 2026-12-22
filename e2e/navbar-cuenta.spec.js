@@ -248,7 +248,7 @@ test('mobile: RESERVÁ a la vista y la cuenta adentro del burger', async ({ page
   const menuMobile = menuBurger(page)
   await expect(menuMobile.getByText(/whatsapp|contacto/i)).toHaveCount(0)
   await expect(menuMobile.locator('a[href*="wa.me"]')).toHaveCount(0)
-  await expect(menuMobile.getByRole('button', { name: /^(Playa & Servicios|Salón de Eventos|Opiniones)$/ })).toHaveCount(3)
+  await expect(menuMobile.getByRole('button', { name: /^(Playa & Servicios|Mercado Playa|Opiniones)$/ })).toHaveCount(3)
   await expect(menuMobile.getByRole('button')).toHaveCount(3) // solo las 3 secciones
   await expect(menuMobile.getByRole('menuitem')).toHaveText(['Mi Prius', 'Mis reservas', 'Cerrar sesión'])
   // Con el menú abierto, RESERVÁ sigue en la barra y lleva a /reservar.
