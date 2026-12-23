@@ -26,7 +26,7 @@ async function irALugar(page, { flow = flowLugar(), unidades = [UNIDAD], cuenta 
   await expect(marco(page)).toBeVisible({ timeout: 10000 })
 }
 
-test('el marco ocupa todo el alto debajo de la topbar y el stepper (mobile: sin topbar)', async ({ page }, testInfo) => {
+test('el marco ocupa todo el alto debajo del header y el stepper (mobile: sin header)', async ({ page }, testInfo) => {
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   await irALugar(page)
@@ -38,11 +38,11 @@ test('el marco ocupa todo el alto debajo de la topbar y el stepper (mobile: sin 
   expect(Math.round(lugar.y + lugar.height)).toBeLessThanOrEqual(vp.height)
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true)
   if (vp.width < 768) {
-    await expect(page.locator('.topbar')).toBeHidden()
+    await expect(page.locator('[data-navbar]:visible')).toHaveCount(0)
     await expect(page.locator('.rv-stepper-compacto')).toContainText('2 de 3')
     await expect(page.locator('.rv-stepper-compacto')).toContainText('Elegí tu lugar')
   } else {
-    await expect(page.locator('.topbar')).toBeVisible()
+    await expect(page.locator('[data-navbar]:visible')).toHaveCount(1)
     await expect(page.locator('[data-stepper-reserva] [aria-current="step"]')).toContainText('Lugar')
   }
   // Es una página, no una ventana: sin X, sin overlay, sin body lock.

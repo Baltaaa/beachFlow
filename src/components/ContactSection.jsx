@@ -172,7 +172,7 @@ export default function ContactSection() {
   }
 
   return (
-    <section className="pt-12 md:pt-16 pb-0 -mb-28 sm:-mb-40 lg:-mb-52 relative z-30 px-margin-mobile md:px-margin-desktop text-strong">
+    <section className="pt-12 md:pt-16 pb-0 -mb-28 sm:-mb-40 lg:-mb-52 relative z-30 px-margin-mobile sm:px-6 lg:px-margin-desktop text-strong">
       
       {/* Fondo Fotográfico de sección */}
       <div className="absolute inset-0 z-0 select-none pointer-events-none overflow-hidden">

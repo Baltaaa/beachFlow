@@ -62,11 +62,13 @@ async function colores(page) {
       const el = document.querySelector(sel)
       return el ? getComputedStyle(el).backgroundColor : null
     }
+    // RESERVÁ del header único (Navbar): el visible en este ancho.
+    const reserva = [...document.querySelectorAll('[data-reserva-navbar]')].find((el) => el.offsetParent !== null)
     return {
-      topbar: fondo('.prius-account .topbar'),
+      topbarVieja: document.querySelectorAll('.prius-account .topbar').length,
       tabActiva: fondo('.prius-account .tab.active'),
       banda: fondo('.prius-account .quick-actions'),
-      reserva: fondo('.prius-account .reserve-button'),
+      reserva: reserva ? getComputedStyle(reserva).backgroundColor : null,
     }
   })
 }
@@ -321,7 +323,7 @@ test('Bolt · con reserva: QR real, badge, Copiar código, banda teal y "Tu esta
 
   // Colores exactos de la referencia.
   expect(await colores(page)).toEqual({
-    topbar: 'rgb(16, 26, 34)',
+    topbarVieja: 0,
     tabActiva: 'rgb(18, 23, 25)',
     banda: 'rgb(21, 61, 74)',
     reserva: 'rgb(247, 201, 67)',
@@ -350,10 +352,16 @@ test('Bolt · sin reserva: marco sin QR, "Reservar", sin banda ni "Tu estadía"'
   await expect(page.locator('main [data-vacio]').getByRole('link')).toHaveCount(0)
 })
 
-test('Bolt · sin sesión: shell completo, empty-state con Google y "Ingresar" en la barra', async ({ page }) => {
+/** Mobile: la cuenta del header vive adentro del burger. */
+async function abrirMenuMobile(page) {
+  if (page.viewportSize().width >= 768) return
+  await page.getByRole('button', { name: 'Menu' }).click()
+}
+
+test('Bolt · sin sesión: shell completo, empty-state con Google y "Ingresar" en el header', async ({ page }) => {
   await prepararPagina(page, { cuenta: null })
   await abrir(page, '/mi-prius/hoy')
-  await expect(page.locator('.prius-account .topbar')).toBeVisible()
+  await expect(page.locator('[data-navbar]:visible')).toHaveCount(1)
   await expect(page.locator('.account-footer')).toContainText('PRIUS · PLAYA GRANDE')
   const card = page.locator('.empty-state[data-ingresar-cuenta]')
   await expect(card).toContainText('Hoy: entrá con tu cuenta')
@@ -368,9 +376,10 @@ test('Bolt · sin sesión: shell completo, empty-state con Google y "Ingresar" e
   await expect(google).toBeVisible()
   await expect(google).toHaveCSS('font-size', '12px')
   expect((await google.boundingBox()).height).toBe(40)
-  await expect(page.locator('[data-ingresar-topbar]')).toContainText('Ingresar')
-  await expect(page.locator('[data-perfil-cuenta]')).toHaveCount(0)
   await expect(page.locator('[data-tarjeta-qr]')).toHaveCount(0)
+  await abrirMenuMobile(page)
+  await expect(page.locator('[data-ingresar-navbar]:visible')).toHaveCount(1)
+  await expect(page.locator('[data-cuenta-navbar]')).toHaveCount(0)
 })
 
 test('Bolt · vínculo pendiente: aviso en el info-strip, sin botón y sin datos del cliente existente', async ({ page }) => {
@@ -379,46 +388,51 @@ test('Bolt · vínculo pendiente: aviso en el info-strip, sin botón y sin datos
   const aviso = page.locator('.info-strip[data-aviso-pendiente]')
   await expect(aviso).toContainText('Tu cuenta se confirma en recepción')
   await expect(aviso.getByRole('button')).toHaveCount(0)
-  await expect(page.locator('[data-perfil-cuenta]')).toContainText('Lucía')
+  if (page.viewportSize().width >= 768) {
+    await expect(page.getByRole('button', { name: /^Tu cuenta: Lucía/ })).toBeVisible()
+  } else {
+    await abrirMenuMobile(page)
+    await expect(page.getByRole('menu', { name: 'Tu cuenta' })).toContainText('Lucía Pérez')
+    await page.getByRole('button', { name: 'Menu' }).click()
+  }
   // Mi unidad: nada del cliente existente.
   await page.getByRole('navigation', { name: 'Secciones de tu cuenta' }).getByRole('link', { name: 'Mi unidad' }).click()
   await expect(page.locator('main [data-unidad]')).toHaveCount(0)
 })
 
-test('Bolt · barra: anclas reales, popover con "Mis reservas" y "Cerrar sesión", menú mobile', async ({ page }) => {
+test('Bolt · header único: el Navbar de la landing, la cuenta y las secciones a /#seccion', async ({ page }) => {
   await prepararPagina(page, { cuenta: CASOS['confirmado-con-unidad'], nombreGoogle: 'Mariana Gómez' })
   await abrir(page, '/mi-prius/hoy')
-  const barra = page.locator('.prius-account .topbar')
-  await expect(barra.getByRole('link', { name: 'Reservá' })).toHaveAttribute('href', '/reservar')
-  if (page.viewportSize().width <= 800) {
-    await barra.getByRole('button', { name: 'Abrir menú' }).click()
-    const menu = barra.locator('.mobile-menu')
-    // Con sesión, además de las anclas: "Mis reservas" y "Cerrar sesión".
-    await expect(menu.getByRole('link')).toHaveText(['Playa & servicios', 'Salón de eventos', 'Opiniones', 'Mis reservas'])
-    await expect(menu.getByRole('link', { name: 'Opiniones' })).toHaveAttribute('href', '/#testimonios')
-    await expect(menu.getByRole('link', { name: 'Mis reservas' })).toHaveAttribute('href', '/mi-prius/reservas')
-    await expect(menu.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
-    await barra.getByRole('button', { name: 'Abrir menú' }).click()
-    await expect(menu).toHaveCount(0)
-  } else {
-    const nav = barra.getByRole('navigation', { name: 'Navegación principal' })
-    await expect(nav.getByRole('link', { name: /Playa & servicios/ })).toHaveAttribute('href', '/#servicios')
-    await expect(nav.getByRole('link', { name: /Salón de eventos/ })).toHaveAttribute('href', '/#eventos')
-    await expect(nav.getByRole('link', { name: /Opiniones/ })).toHaveAttribute('href', '/#testimonios')
-  }
+  // Ni la topbar de Bolt ni "Salón de eventos".
+  await expect(page.locator('.prius-account .topbar')).toHaveCount(0)
+  await expect(page.getByText('Salón de eventos')).toHaveCount(0)
+  await expect(page.locator('[data-reserva-navbar]:visible')).toHaveCount(1)
+  const mobile = page.viewportSize().width < 768
 
-  await page.locator('[data-perfil-cuenta]').click()
-  const popover = page.getByRole('menu', { name: 'Tu cuenta' })
-  await expect(popover).toContainText('Mariana Gómez')
-  await expect(popover).toContainText('cliente@example.com')
-  await expect(popover.getByRole('menuitem')).toHaveText(['Mis reservas', 'Cerrar sesión'])
-  await popover.getByRole('menuitem', { name: 'Mis reservas' }).click()
+  // La cuenta: en desktop el chip con su menú; en mobile, adentro del burger.
+  const abrirCuenta = async () => {
+    if (mobile) await abrirMenuMobile(page)
+    else await page.getByRole('button', { name: /^Tu cuenta: Mariana/ }).click()
+    return page.getByRole('menu', { name: 'Tu cuenta' })
+  }
+  let menu = await abrirCuenta()
+  await expect(menu).toContainText('Mariana Gómez')
+  await expect(menu).toContainText('cliente@example.com')
+  await expect(menu.getByRole('menuitem')).toHaveText(['Mi Prius', 'Mis reservas', 'Cerrar sesión'])
+  await menu.getByRole('menuitem', { name: 'Mis reservas' }).click()
   await expect(page).toHaveURL(/\/mi-prius\/reservas$/)
-  await expect(popover).toHaveCount(0)
+  await expect(page.getByRole('menu', { name: 'Tu cuenta' })).toHaveCount(0)
+
+  // Las secciones de la landing van a /#seccion.
+  if (mobile) await abrirMenuMobile(page)
+  await page.getByRole('button', { name: 'Opiniones' }).locator('visible=true').click()
+  await expect(page).toHaveURL(/\/#testimonios$/)
+  await expect(page.locator('#testimonios')).toBeInViewport()
 
   // Cerrar sesión: el mismo signOut del store; la página vuelve a "Ingresá con Google".
-  await page.locator('[data-perfil-cuenta]').click()
-  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
+  await abrir(page, '/mi-prius/hoy')
+  menu = await abrirCuenta()
+  await menu.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
   await expect(page.locator('[data-ingresar-cuenta]')).toBeVisible()
 })
 

@@ -10,7 +10,7 @@ import { estadoLocal, textoEstadoLocal } from '../../pedidos/horario'
 import { nombreCortoLocal } from '../../pedidos/mensaje'
 import { leerDatosPedido, nombreDeGoogle, unidadGuardadaDeHoy } from '../../pedidos/datosPedido'
 import { eventoDataLayer } from '../../../lib/dataLayer'
-import LogoMercado from '../../../components/landing/LogoMercado'
+import LogoLocal from '../../pedidos/LogoLocal'
 import { hoyArgentinaISO } from '../../reservas/fechas'
 
 export const PENDIENTE_CENTRO = 'Estamos confirmando tu cuenta con recepción'
@@ -190,9 +190,17 @@ function TarjetaLocal({ local, id, titulo, bajada, icono, destacada = false, caf
   const proximamente = !local || estado.estado === 'proximamente'
   const cuerpo = (
     <article>
-      <div className={`card-icon ${cafe ? 'cafe' : mercado ? 'mercado' : 'yellow'}`}>
-        {mercado ? <LogoMercado variante="icono" className="mp-logo-mercado" alt="" reemplazo={<Icono size={19} />} /> : <Icono size={19} />}
-      </div>
+      {/* El logo del local en lugar del ícono; sin archivo, el ícono de siempre. */}
+      <LogoLocal
+        local={local}
+        id={id}
+        className="mp-logo-local"
+        reemplazo={
+          <div className={`card-icon ${cafe ? 'cafe' : mercado ? 'mercado' : 'yellow'}`}>
+            <Icono size={19} />
+          </div>
+        }
+      />
       <div>
         <span>{local ? nombreCortoLocal(local) : cafe ? 'La Boyita' : 'Mercado Playa'}</span>
         <h3>{titulo}</h3>

@@ -12,12 +12,21 @@ test('sección Mercado Playa: textos, carta en Fu.do (inactivo), Instagram y sin
   await page.goto('/#mercado-playa')
   const s = seccion(page)
   await expect(s).toBeInViewport({ ratio: 0.2 })
-  await expect(s.getByRole('heading', { level: 2, name: 'Mercado Playa' })).toBeVisible()
-  await expect(s).toContainText('Nuevo en Prius')
+  await expect(s.getByRole('heading', { level: 2, name: 'Fácil, rico y rápido.' })).toBeVisible()
+  await expect(s).toContainText('Nuevo en la esquina de Playa Grande')
+  await expect(s).toContainText('Para que no pierdas ni un minuto de sol. Cocinas a la vista, platos para compartir y bebidas frías: venís, pedís y te vas.')
   await expect(s).toContainText('Cocinas a la vista')
   await expect(s).toContainText('Playa Grande · Balneario 7')
   await expect(s).toContainText('Un espacio de Prius Playa Grande')
-  await expect(s.locator('[data-logo-mercado="texto"]')).toHaveText('Mercado Playa.')
+  // "Mercado Playa" se ve una sola vez: el logo (archivo), nunca como texto.
+  await expect(s.locator('[data-logo-mercado="archivo"]')).toBeVisible()
+  await expect(s.locator('[data-logo-mercado="archivo"]')).toHaveAttribute('alt', 'Mercado Playa')
+  expect(await s.innerText()).not.toMatch(/mercado playa/i)
+  // Fotos del local con srcset; las copias del salón ya no se usan.
+  await expect(s.locator('img[src*="event"]')).toHaveCount(0)
+  for (const img of await s.locator('img:not([data-pulpo]):not([data-logo-mercado])').all()) {
+    await expect(img).toHaveAttribute('srcset', /\/images\/mercado\/.+ \d+w/)
+  }
   // "Ver la carta" y los tres "Ver carta": Fu.do en otra pestaña.
   const cartas = s.locator('[data-ver-carta]')
   await expect(cartas).toHaveCount(4)
@@ -36,6 +45,21 @@ test('sección Mercado Playa: textos, carta en Fu.do (inactivo), Instagram y sin
   await s.scrollIntoViewIfNeeded()
   await page.waitForTimeout(600)
   await s.screenshot({ path: `test-results/mercado-playa-${testInfo.project.name}.png` })
+})
+
+test('transiciones: sin el difuminado dorado al final de Servicios, rayas arriba y abajo de la sección', async ({ page }) => {
+  await prepararPagina(page, { cuenta: null, flow: null })
+  await page.goto('/')
+  const fondos = await page.locator('section#servicios > div').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundImage).join(' '))
+  expect(fondos).not.toMatch(/at 50% 100%/)
+  const s = seccion(page)
+  for (const borde of ['arriba', 'abajo']) {
+    const rayas = s.locator(`[data-rayas-borde="${borde}"]`)
+    await expect(rayas).toHaveCSS('background-image', /repeating-linear-gradient/)
+    const caja = await rayas.boundingBox()
+    expect(caja.height).toBeGreaterThanOrEqual(8)
+    expect(caja.height).toBeLessThanOrEqual(12)
+  }
 })
 
 test('Mercado Playa activo: "Ver la carta" lleva al pedido de Mi Prius', async ({ page }) => {

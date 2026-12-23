@@ -59,7 +59,7 @@ test('activo=false: RESERVÁ del navbar y "Reservá" de Mi Prius con "Próximame
   await expect(page).toHaveURL(/\/reservar$/)
   await expect(page.locator('[data-reservas-proximamente]')).toBeVisible()
   await page.goto('/mi-prius')
-  const reservaTopbar = page.locator('.topbar .reserve-button')
+  const reservaTopbar = page.locator('header:visible [data-reserva-navbar]')
   await expect(reservaTopbar.locator('[data-proximamente]')).toHaveText('Próximamente')
   await reservaTopbar.click()
   await expect(page.locator('[data-reservas-proximamente]')).toBeVisible()

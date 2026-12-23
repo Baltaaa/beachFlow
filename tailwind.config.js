@@ -94,7 +94,7 @@ export default {
       },
       spacing: {
         'margin-desktop': '64px',
-        'margin-mobile': '20px',
+        'margin-mobile': '16px',
         'gutter': '24px',
       },
     },

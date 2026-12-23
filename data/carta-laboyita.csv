@@ -1,4 +1,59 @@
 categoria,orden_categoria,nombre,descripcion,precio,alcohol,orden
-Cafetería,1,EJEMPLO Café con leche,EJEMPLO: reemplazá esta fila por la carta real,3500,no,1
-Tostados,2,EJEMPLO Tostado de jamón y queso,EJEMPLO: reemplazá esta fila por la carta real,7500,no,1
-Bebidas,3,EJEMPLO Cerveza lata 473 ml,EJEMPLO: reemplazá esta fila por la carta real,4000,si,1
+Cafés,1,Espresso,,4500,false,1
+Cafés,1,Americano,,4500,false,2
+Cafés,1,Cortado,,4500,false,3
+Cafés,1,Lágrima,,4500,false,4
+Cafés,1,Café con leche,,5000,false,5
+Cafés,1,Long black,,5000,false,6
+Cafés,1,Cappuccino,,5800,false,7
+Cafés,1,Latte,,5000,false,8
+Cafés,1,Latte saborizado,Indicá el sabor en la nota del pedido.,5800,false,9
+Cafés,1,Flat white,,5500,false,10
+Cafés,1,Submarino,,5500,false,11
+Cafés,1,Cafetita,,7200,false,12
+Cafés,1,Ice coffee,,6500,false,13
+Cafés,1,Ice coffee saborizado,Indicá el sabor en la nota del pedido.,7000,false,14
+Cafés,1,Té en hebras,,4500,false,15
+Cafés,1,Take away chico,Café para llevar.,4500,false,16
+Cafés,1,Take away grande,Café para llevar.,5500,false,17
+Desayunos y meriendas,2,Clásico,"Café, 2 medialunas y exprimido chico.",10500,false,1
+Desayunos y meriendas,2,Tostis,"Café, tostadas y exprimido chico.",15000,false,2
+Desayunos y meriendas,2,Tostado,Jugo o café + tostado.,15000,false,3
+Desayunos y meriendas,2,Avocado,Jugo o café + avocado toast.,18000,false,4
+Desayunos y meriendas,2,Griego,Café + yogur griego con granola + exprimido chico.,15000,false,5
+Para acompañar,3,Medialuna,,2000,false,1
+Para acompañar,3,Medialuna con jamón y queso,,4000,false,2
+Para acompañar,3,Roll de canela,,3500,false,3
+Para acompañar,3,Cookie,,4500,false,4
+Para acompañar,3,Cookie especial,,5500,false,5
+Para acompañar,3,Torta,,9500,false,6
+Para acompañar,3,Tostadas con dulce y queso crema,,8000,false,7
+Para acompañar,3,Tostadas con palta natural y queso crema,,9500,false,8
+Para acompañar,3,Tostado de jamón y queso,,9500,false,9
+Para acompañar,3,Tostado de chipá,,9500,false,10
+Para acompañar,3,Tostado especial,"Pan de papa, jamón crudo, rúcula y cherry.",12000,false,11
+Para acompañar,3,Avocado toast,"Tostada, huevo revuelto, palta natural y cherry.",15000,false,12
+Para acompañar,3,Huevos revueltos,Con dos tostadas y dip de queso crema.,9500,false,13
+Para acompañar,3,Yogur griego con granola y arándanos,,8000,false,14
+Para acompañar,3,Waffle dulce o salado,Indicá dulce o salado en la nota del pedido.,8000,false,15
+Para almorzar al paso,4,Empanada de carne,,4000,false,1
+Para almorzar al paso,4,Empanada de choclo,,4000,false,2
+Para almorzar al paso,4,Empanada de cebolla y queso,,4000,false,3
+Para almorzar al paso,4,Empanada de jamón y queso,,4000,false,4
+Para almorzar al paso,4,Empanadas x3 + bebida línea Coca,Indicá los gustos y la bebida en la nota del pedido.,15000,false,5
+Jugos y bebidas sin alcohol,5,Exprimido,,7000,false,1
+Jugos y bebidas sin alcohol,5,Limonada,,6000,false,2
+Jugos y bebidas sin alcohol,5,Licuado de frutas,,8000,false,3
+Jugos y bebidas sin alcohol,5,Agua sin gas,,4000,false,4
+Jugos y bebidas sin alcohol,5,Agua con gas,,4000,false,5
+Jugos y bebidas sin alcohol,5,Coca-Cola,,4800,false,6
+Jugos y bebidas sin alcohol,5,Aquarius,,4500,false,7
+Drinks,6,Daiquiri,,10000,true,1
+Drinks,6,Vasuveda,,10000,true,2
+Drinks,6,Ginlet de mango y mandarina,,10000,true,3
+Drinks,6,Cynar Chelsea,,10000,true,4
+Drinks,6,Campari,,8000,true,5
+Drinks,6,Gin tonic,,8000,true,6
+Drinks,6,Fernet,,8000,true,7
+Drinks,6,Vermouth,,7000,true,8
+Drinks,6,Cerveza 330 ml,,6000,true,9

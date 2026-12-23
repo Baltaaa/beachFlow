@@ -26,7 +26,7 @@ export default function Footer() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink-950/40 to-ink-950 pointer-events-none" />
 
         {/* Floating Glassmorphism "Volver Arriba" Button - Alineado al contenedor global */}
-        <div className="absolute bottom-8 left-0 right-0 z-20 px-4 sm:px-8">
+        <div className="absolute bottom-8 left-0 right-0 z-20 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-[1140px] 2xl:max-w-[1600px] 3xl:max-w-[1800px] flex justify-end">
             <button
               onClick={scrollToTop}
@@ -42,7 +42,7 @@ export default function Footer() {
       {/* ========================================================= */}
       {/* BANDA 2: Información de Pie de Página (Fondo Oscuro)       */}
       {/* ========================================================= */}
-      <div className="bg-ink-950 pt-4 pb-12 px-4 sm:px-8 relative z-10">
+      <div className="bg-ink-950 pt-4 pb-12 px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="mx-auto w-full max-w-[1140px] 2xl:max-w-[1600px] 3xl:max-w-[1800px]">
 
           {/* Main Footer Grid */}

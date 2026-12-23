@@ -102,7 +102,7 @@ Reglas de contraste (medidas con WCAG, solo landing):
 
 ### Secciones reales del sitio (orden actual)
 
-`hero` → `partners` (Socios Estratégicos) → `servicios` → `eventos` → `testimonios` → `contacto`
+`hero` → `partners` (Socios Estratégicos) → `servicios` → `mercado-playa` (antes `eventos`; el ancla vieja sigue llegando) → `testimonios` → `contacto`
 
 Headings de servicios confirmados en producción (útil para no duplicar/inventar nombres):
 Deck Principal, Reposeras Ergonómicas, Solárium & Pileta, Sabores de Costa, Lanzamientos y
@@ -171,11 +171,23 @@ Esto aplica automáticamente sin que haga falta pedirlo en cada prompt puntual.
 - Assets ya establecidos: `prius-logo-white.png` (fondo transparente, texto blanco,
   para navbar), logo original, favicons completos (múltiples tamaños + Apple touch icon)
 
-## Navbar sticky
+## Navbar sticky (header único de toda la web, 12/2026)
 
 Adaptativo, con `prius-logo-white.png` siempre visible: transparente arriba de
 todo, `ink-900` sobre secciones oscuras y claro (blanco, bordes `line`, textos
-`text-strong`, íconos `gold-ink`) sobre secciones claras.
+`text-strong`, íconos `gold-ink`) sobre secciones claras. El color sale del
+`data-theme` de lo que tiene detrás.
+
+**Es el mismo componente en toda la web:** landing, Mi Prius (`ShellCuenta`),
+`/r/:codigo`, la carta de cada local y `/reservar`. No hay otra topbar.
+- `solido`: sin el estado transparente (páginas sin hero oscuro: la carta y
+  `/reservar`).
+- `ocultarEnCompacto`: `/reservar` en mobile y en pantallas ≤ 620px de alto,
+  donde manda el stepper compacto (la página no scrollea).
+- Fuera de la landing, las secciones van a `/#seccion` y el logo a `/`.
+- Pinta `<meta name="theme-color">` con el color del header en cada estado.
+- `ShellCuenta` deja 84px (`.shell-lugar-navbar`) cuando no hay hero, el alto
+  de la topbar vieja, así los pasos sin scroll de `/reservar` no cambiaron.
 
 ## Bug conocido pendiente
 
@@ -882,12 +894,9 @@ son exactos, y en Mi cuenta se respetan los tamaños de la referencia (hay
 textos de 8–10px a propósito; el piso de 11px es solo de la landing). Lo que
 Bolt no tenía (filas, detalle, QR real, badges por estado) va en la sección
 "Extensiones" al final del mismo CSS.
-- `ShellCuenta.jsx`: topbar de Bolt (logo, nav a `/#servicios`, `/#eventos`,
-  `/#testimonios`, "Reservá" a `/#contacto` como el RESERVÁ de la landing,
-  pill de perfil con popover "Mis reservas" / "Cerrar sesión" que se cierra
-  con click afuera o Escape; sin sesión, la pill "Ingresar"; menú mobile con
-  las anclas y, con sesión, "Mis reservas" y "Cerrar sesión"), hero oscuro
-  con los dos orbes y footer. Avatar: foto de Google con `referrerPolicy="no-referrer"` y
+- `ShellCuenta.jsx`: el `Navbar` de la landing (desde 12/2026; la topbar de
+  Bolt y su menú se borraron), hero oscuro con la foto (sin los orbes dorados)
+  y footer. Avatar: foto de Google con `referrerPolicy="no-referrer"` y
   fallback a las iniciales sobre el degradé neutro. Lo usan `/mi-cuenta` y
   `/r/:codigo` (`CabeceraPagina` ya no existe).
 - **Ocultos hasta que existan:** el info-strip de consumos y la card

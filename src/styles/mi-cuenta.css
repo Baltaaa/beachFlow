@@ -26,7 +26,7 @@
 :where(.prius-account) button { cursor: pointer; }
 :where(.prius-account) a { color: inherit; text-decoration: none; }
 
-.prius-account.app-shell { min-height: 100vh; background: #f6f6f4; }
+.prius-account.app-shell { min-height: 100vh; min-height: 100svh; background: #f6f6f4; }
 
 /* ---------- Topbar ---------- */
 .prius-account .topbar { position: relative; z-index: 10; height: 84px; background: #101a22; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -287,4 +287,23 @@
     background:
       linear-gradient(180deg, rgba(11,17,22,.55) 0%, rgba(11,17,22,.15) 35%, rgba(11,17,22,.20) 65%, rgba(11,17,22,.90) 100%),
       linear-gradient(180deg, rgba(11,17,22,.65) 0%, rgba(11,17,22,.55) 50%, rgba(11,17,22,.92) 100%); }
+}
+
+/* ---------- Header único (12/2026) ----------
+ * La topbar de Bolt se reemplazó por el Navbar de la landing (fixed, encima
+ * del hero). El texto del hero baja lo que antes ocupaba la topbar; sin hero
+ * (/reservar) el header va sólido y .shell-lugar-navbar le deja su lugar
+ * (84px, el alto de la topbar vieja: los pasos sin scroll no cambian). */
+.prius-account .hero-inner { padding-top: 153px; }
+.prius-account .shell-lugar-navbar { flex-shrink: 0; height: 84px; }
+@media (max-width: 767px), (max-height: 620px) {
+  .prius-account.rv-pantalla .shell-lugar-navbar { display: none; }
+}
+@media (max-width: 767px) {
+  .prius-account .hero-inner { padding-top: 132px; }
+  .prius-account .shell-lugar-navbar { height: 64px; }
+}
+/* Márgenes laterales: 16px en el celular, 24px desde 640px (como la landing). */
+@media (max-width: 639px) {
+  .prius-account .hero-inner, .prius-account .account-content, .prius-account .account-footer { width: calc(100% - 32px); }
 }

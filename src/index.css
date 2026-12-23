@@ -360,3 +360,9 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+/* --- HEADER ÚNICO (Navbar) ---
+   /reservar no scrollea: en mobile y en pantallas bajas el header se oculta y
+   manda el stepper compacto (igual que la topbar vieja). */
+@media (max-width: 767px), (max-height: 620px) {
+  .navbar-oculto-compacto { display: none !important; }
+}

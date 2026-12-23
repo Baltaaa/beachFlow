@@ -8,6 +8,7 @@ import { hoyArgentinaISO } from '../../reservas/fechas'
 import { eventoDataLayer } from '../../../lib/dataLayer'
 import { navegarA } from '../../../lib/navegar'
 import { useTituloDocumento } from '../../../lib/useTituloDocumento'
+import Navbar from '../../../components/landing/Navbar'
 import { useCarta, useRangosUnidades } from '../hooks'
 import { crearPedidoLocal } from '../api'
 import { cambiarCantidad, cantidadItems, guardarCarrito, leerCarrito, lineasCarrito, totalLineas } from '../carrito'
@@ -17,6 +18,8 @@ import { FORMA_PAGO_LABEL, armarMensajePedido, nombreCortoLocal, urlWhatsapp } f
 import { errorUnidad, etiquetaUnidad } from '../unidades'
 import { guardarDatosPedido, leerDatosPedido, precargaPedido } from '../datosPedido'
 import SelectorUnidad from '../SelectorUnidad'
+import LogoLocal from '../LogoLocal'
+import { temaLocal } from '../marcaLocal'
 
 export const AVISO_ALCOHOL = 'Venta de alcohol solo a mayores de 18. Podemos pedirte DNI al entregar.'
 const MAX_NOTA = 280
@@ -55,8 +58,9 @@ const nombreValido = (t) => limpio(t).length >= 2 && limpio(t).length <= 60
  * Pública (sin login). El pedido se registra con crear_pedido_local() (precios
  * y total del servidor) y después se abre WhatsApp con el mensaje armado. Si
  * la red falla, se abre WhatsApp igual con los precios de la carta y sin
- * código. Tema del local (crema/verde para La Boyita); el marco de Mi Prius
- * sigue en negro y dorado.
+ * código. Arriba, el header de toda la web (Navbar); debajo, el encabezado
+ * del local con sus colores (locales.tema, o el respaldo de marcaLocal.js),
+ * su logo y "← Mi Prius".
  */
 export default function PedirLocal() {
   const { local: localId } = useParams()
@@ -95,7 +99,7 @@ export default function PedirLocal() {
   const cantidad = cantidadItems(lineas)
   const total = totalLineas(lineas)
   const estado = estadoLocal(local, ahora)
-  const tema = local?.tema ?? {}
+  const tema = temaLocal(local, localId)
   const estilo = { '--pd-fondo': tema.fondo || '#FBEFE2', '--pd-tinta': tema.tinta || '#114542' }
 
   function cambiar(itemId, delta) {
@@ -146,29 +150,35 @@ export default function PedirLocal() {
           </div>
         )}
         <Carta carta={carta} carrito={carrito} onCambiar={cambiar} habilitado={estado.estado !== 'proximamente'} />
+        {tema.nota_carta && carta?.items?.length > 0 && (
+          <p className="pd-nota-carta" data-nota-carta>
+            {tema.nota_carta}
+          </p>
+        )}
       </>
     )
   }
 
   return (
-    <div className="pd-pagina" style={estilo} data-pedir-local={localId}>
-      <header className="pd-marco">
-        <Link to="/mi-prius" className="pd-volver" aria-label="Volver a Mi Prius">
-          <ArrowLeft size={16} /> <span>Mi Prius</span>
-        </Link>
-        <img className="pd-marco-logo" src="/images/prius-logo-white.png" alt="Prius Playa Grande" width="31" height="40" />
-      </header>
+    <div className="pd-pagina" style={estilo} data-pedir-local={localId} data-theme="light">
+      <Navbar solido />
 
       <section className="pd-cabecera">
-        <LogoLocal local={local} />
-        <div>
-          <h1>{local?.nombre ?? ' '}</h1>
-          {local && (
-            <span className={`pd-estado ${estado.estado}`} data-estado-local={estado.estado}>
-              {textoEstadoLocal(estado)}
-            </span>
+        <Link to="/mi-prius" className="pd-volver" aria-label="Volver a Mi Prius">
+          <ArrowLeft size={16} aria-hidden="true" /> <span>Mi Prius</span>
+        </Link>
+        <h1 className="pd-titulo">
+          {local ? (
+            <LogoLocal local={local} id={localId} className="pd-logo" alt={local.nombre} reemplazo={<span className="pd-nombre">{local.nombre}</span>} />
+          ) : (
+            ' '
           )}
-        </div>
+        </h1>
+        {local && (
+          <span className={`pd-estado ${estado.estado}`} data-estado-local={estado.estado}>
+            {textoEstadoLocal(estado)}
+          </span>
+        )}
       </section>
 
       <main className="pd-contenido">{contenido}</main>
@@ -203,13 +213,6 @@ export default function PedirLocal() {
   )
 }
 
-function LogoLocal({ local }) {
-  const [fallo, setFallo] = useState(false)
-  const src = local?.tema?.logo
-  if (!src || fallo) return <div className="pd-logo-texto" aria-hidden="true">{(nombreCortoLocal(local) || '·').charAt(0)}</div>
-  return <img className="pd-logo" src={src} alt="" onError={() => setFallo(true)} />
-}
-
 function Carta({ carta, carrito, onCambiar, habilitado }) {
   const categorias = useMemo(() => carta?.categorias ?? [], [carta])
   const porCategoria = useMemo(() => {
@@ -230,13 +233,7 @@ function Carta({ carta, carrito, onCambiar, habilitado }) {
 
   return (
     <>
-      <nav className="pd-chips" aria-label="Categorías">
-        {conItems.map((c) => (
-          <a key={c.id} href={`#cat-${c.id}`}>
-            {c.nombre}
-          </a>
-        ))}
-      </nav>
+      <ChipsCategorias categorias={conItems} />
       {conItems.map((c) => (
         <section key={c.id} id={`cat-${c.id}`} className="pd-categoria" aria-labelledby={`tit-${c.id}`}>
           <h2 id={`tit-${c.id}`}>{c.nombre}</h2>
@@ -248,6 +245,74 @@ function Carta({ carta, carrito, onCambiar, habilitado }) {
         </section>
       ))}
     </>
+  )
+}
+
+/**
+ * Chips de categorías: sticky debajo del header, con scroll horizontal. La
+ * activa sigue al scroll de la carta; tocar una baja a su sección.
+ */
+function ChipsCategorias({ categorias }) {
+  const [activa, setActiva] = useState(categorias[0]?.id ?? null)
+  const navRef = useRef(null)
+
+  useEffect(() => {
+    let cuadro = 0
+    function medir() {
+      cuadro = 0
+      const nav = navRef.current
+      if (!nav) return
+      // La sección activa es la última cuyo título ya pasó por debajo de los chips.
+      const limite = nav.getBoundingClientRect().bottom + 12
+      let actual = categorias[0]?.id ?? null
+      for (const c of categorias) {
+        const el = document.getElementById(`cat-${c.id}`)
+        if (el && el.getBoundingClientRect().top <= limite) actual = c.id
+      }
+      // Al fondo de la página, la última (puede no llegar a pasar el límite).
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) actual = categorias.at(-1)?.id ?? actual
+      setActiva(actual)
+    }
+    function alScroll() {
+      if (!cuadro) cuadro = requestAnimationFrame(medir)
+    }
+    medir()
+    window.addEventListener('scroll', alScroll, { passive: true })
+    window.addEventListener('resize', alScroll)
+    return () => {
+      cancelAnimationFrame(cuadro)
+      window.removeEventListener('scroll', alScroll)
+      window.removeEventListener('resize', alScroll)
+    }
+  }, [categorias])
+
+  // La activa, a la vista dentro de la fila (solo scroll horizontal).
+  useEffect(() => {
+    const nav = navRef.current
+    const chip = nav?.querySelector(`[data-chip="${activa}"]`)
+    if (!nav || !chip) return
+    const izquierda = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2
+    nav.scrollTo({ left: Math.max(0, izquierda), behavior: 'smooth' })
+  }, [activa])
+
+  return (
+    <nav ref={navRef} className="pd-chips" aria-label="Categorías">
+      {categorias.map((c) => (
+        <a
+          key={c.id}
+          href={`#cat-${c.id}`}
+          data-chip={c.id}
+          aria-current={activa === c.id ? 'true' : undefined}
+          onClick={(e) => {
+            e.preventDefault()
+            setActiva(c.id)
+            document.getElementById(`cat-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }}
+        >
+          {c.nombre}
+        </a>
+      ))}
+    </nav>
   )
 }
 
@@ -320,6 +385,18 @@ function Checkout({ local, estado, lineas, total, onCambiar, onCerrar, onEnviado
     }
     setOpciones(p.opciones)
   }
+
+  // Con el sheet abierto, la página de atrás no scrollea (solo el sheet).
+  useEffect(() => {
+    const html = document.documentElement
+    const antes = { html: html.style.overflow, body: document.body.style.overflow }
+    html.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+    return () => {
+      html.style.overflow = antes.html
+      document.body.style.overflow = antes.body
+    }
+  }, [])
 
   useEffect(() => {
     dialogoRef.current?.focus()
@@ -426,117 +503,122 @@ function Checkout({ local, estado, lineas, total, onCambiar, onCerrar, onEnviado
           </button>
         </div>
 
-        {!sesion && !cargando && (
-          <button type="button" className="pd-google" onClick={entrarConGoogle} disabled={yendoAGoogle} data-checkout-google>
-            {yendoAGoogle ? 'Abriendo Google…' : 'Entrá con Google y no vuelvas a escribir tus datos'}
-          </button>
-        )}
+        <div className="pd-sheet-cuerpo">
 
-        <ul className="pd-lineas">
-          {lineas.map((l) => (
-            <li key={l.id}>
-              <Stepper nombre={l.nombre} cantidad={l.cantidad} onCambiar={(d) => onCambiar(l.id, d)} />
-              <span className="pd-linea-nombre">{l.nombre}</span>
-              <span className="pd-linea-precio">{precio(l.subtotal)}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="pd-total">
-          <span>Total</span>
-          <strong>{precio(total)}</strong>
-        </div>
-        {conAlcohol && <p className="pd-alcohol">{AVISO_ALCOHOL}</p>}
+          {!sesion && !cargando && (
+            <button type="button" className="pd-google" onClick={entrarConGoogle} disabled={yendoAGoogle} data-checkout-google>
+              {yendoAGoogle ? 'Abriendo Google…' : 'Entrá con Google y no vuelvas a escribir tus datos'}
+            </button>
+          )}
 
-        <div className="pd-campos">
-          <label className="pd-campo">
-            <span>Nombre</span>
-            <input
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              onBlur={() => setTocado((t) => ({ ...t, nombre: true }))}
-              autoComplete="given-name"
-              maxLength={60}
-              aria-invalid={!!(tocado.nombre && errores.nombre)}
-            />
-            {tocado.nombre && errores.nombre && <small role="alert">{errores.nombre}</small>}
-          </label>
-          <label className="pd-campo">
-            <span>Apellido</span>
-            <input
-              value={apellido}
-              onChange={(e) => setApellido(e.target.value)}
-              onBlur={() => setTocado((t) => ({ ...t, apellido: true }))}
-              autoComplete="family-name"
-              maxLength={60}
-              aria-invalid={!!(tocado.apellido && errores.apellido)}
-            />
-            {tocado.apellido && errores.apellido && <small role="alert">{errores.apellido}</small>}
-          </label>
-        </div>
-
-        <SelectorUnidad
-          id="pd-unidad"
-          tema="crema"
-          grande
-          etiqueta="¿Dónde estás?"
-          ayuda={precargada ? '¿Estás en otra unidad? Cambiala acá.' : null}
-          valor={unidad}
-          opciones={opciones}
-          onCambiar={(u) => {
-            setUnidad(u)
-            setTocado((t) => ({ ...t, unidad: true }))
-          }}
-          error={(tocado.unidad || unidad.numero) && errores.unidad ? errores.unidad : null}
-        />
-
-        <fieldset className="pd-pago">
-          <legend>Forma de pago</legend>
-          <div className="pd-pago-chips">
-            {formas.map((f) => (
-              <button key={f} type="button" aria-pressed={formaPago === f} onClick={() => setFormaPago(f)}>
-                {FORMA_PAGO_LABEL[f] ?? f}
-              </button>
+          <ul className="pd-lineas">
+            {lineas.map((l) => (
+              <li key={l.id}>
+                <Stepper nombre={l.nombre} cantidad={l.cantidad} onCambiar={(d) => onCambiar(l.id, d)} />
+                <span className="pd-linea-nombre">{l.nombre}</span>
+                <span className="pd-linea-precio">{precio(l.subtotal)}</span>
+              </li>
             ))}
+          </ul>
+          <div className="pd-total">
+            <span>Total</span>
+            <strong>{precio(total)}</strong>
           </div>
-        </fieldset>
+          {conAlcohol && <p className="pd-alcohol">{AVISO_ALCOHOL}</p>}
 
-        <label className="pd-campo">
-          <span>Nota (opcional)</span>
-          <textarea
-            value={nota}
-            onChange={(e) => setNota(e.target.value)}
-            rows={2}
-            maxLength={MAX_NOTA + 20}
-            placeholder="Ej.: uno sin azúcar"
-            aria-invalid={!!errores.nota}
+          <div className="pd-campos">
+            <label className="pd-campo">
+              <span>Nombre</span>
+              <input
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                onBlur={() => setTocado((t) => ({ ...t, nombre: true }))}
+                autoComplete="given-name"
+                maxLength={60}
+                aria-invalid={!!(tocado.nombre && errores.nombre)}
+              />
+              {tocado.nombre && errores.nombre && <small role="alert">{errores.nombre}</small>}
+            </label>
+            <label className="pd-campo">
+              <span>Apellido</span>
+              <input
+                value={apellido}
+                onChange={(e) => setApellido(e.target.value)}
+                onBlur={() => setTocado((t) => ({ ...t, apellido: true }))}
+                autoComplete="family-name"
+                maxLength={60}
+                aria-invalid={!!(tocado.apellido && errores.apellido)}
+              />
+              {tocado.apellido && errores.apellido && <small role="alert">{errores.apellido}</small>}
+            </label>
+          </div>
+
+          <SelectorUnidad
+            id="pd-unidad"
+            tema="crema"
+            grande
+            etiqueta="¿Dónde estás?"
+            ayuda={precargada ? '¿Estás en otra unidad? Cambiala acá.' : null}
+            valor={unidad}
+            opciones={opciones}
+            onCambiar={(u) => {
+              setUnidad(u)
+              setTocado((t) => ({ ...t, unidad: true }))
+            }}
+            error={(tocado.unidad || unidad.numero) && errores.unidad ? errores.unidad : null}
           />
-          <small className={errores.nota ? 'pd-error-txt' : ''}>
-            {nota.length}/{MAX_NOTA}
-          </small>
-        </label>
 
-        {etiqueta && !errores.unidad && (
-          <div className="pd-resumen" data-resumen-unidad>
-            <span>Te lo llevamos a</span>
-            <strong>{etiqueta.toUpperCase()}</strong>
-          </div>
-        )}
+          <fieldset className="pd-pago">
+            <legend>Forma de pago</legend>
+            <div className="pd-pago-chips">
+              {formas.map((f) => (
+                <button key={f} type="button" aria-pressed={formaPago === f} onClick={() => setFormaPago(f)}>
+                  {FORMA_PAGO_LABEL[f] ?? f}
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
-        {error && (
-          <p className="pd-error" role="alert" data-error-pedido>
-            {error}
-          </p>
-        )}
+          <label className="pd-campo">
+            <span>Nota (opcional)</span>
+            <textarea
+              value={nota}
+              onChange={(e) => setNota(e.target.value)}
+              rows={2}
+              maxLength={MAX_NOTA + 20}
+              placeholder="Ej.: uno sin azúcar"
+              aria-invalid={!!errores.nota}
+            />
+            <small className={errores.nota ? 'pd-error-txt' : ''}>
+              {nota.length}/{MAX_NOTA}
+            </small>
+          </label>
 
-        <button type="submit" className="pd-boton pd-enviar" disabled={!puedeEnviar} data-enviar-pedido>
-          {enviando
-            ? 'Generando pedido…'
-            : estado.estado === 'cerrado'
-              ? textoEstadoLocal(estado)
-              : estado.estado === 'proximamente'
-                ? 'Próximamente'
-                : 'Enviar pedido por WhatsApp'}
-        </button>
+          {etiqueta && !errores.unidad && (
+            <div className="pd-resumen" data-resumen-unidad>
+              <span>Te lo llevamos a</span>
+              <strong>{etiqueta.toUpperCase()}</strong>
+            </div>
+          )}
+        </div>
+
+        <div className="pd-sheet-pie">
+          {error && (
+            <p className="pd-error" role="alert" data-error-pedido>
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="pd-boton pd-enviar" disabled={!puedeEnviar} data-enviar-pedido>
+            {enviando
+              ? 'Generando pedido…'
+              : estado.estado === 'cerrado'
+                ? textoEstadoLocal(estado)
+                : estado.estado === 'proximamente'
+                  ? 'Próximamente'
+                  : 'Enviar pedido por WhatsApp'}
+          </button>
+        </div>
       </form>
     </div>
   )

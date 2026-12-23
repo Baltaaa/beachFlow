@@ -70,7 +70,7 @@ export default function Testimonials() {
   }
 
   return (
-    <section className="min-h-screen flex flex-col justify-center py-20 px-margin-mobile md:px-margin-desktop bg-canvas border-t border-line">
+    <section className="min-h-screen flex flex-col justify-center py-20 px-margin-mobile sm:px-6 lg:px-margin-desktop bg-canvas border-t border-line">
       <div className="max-w-[1440px] mx-auto w-full">
         
         {/* Encabezado */}

@@ -9,9 +9,9 @@ export default function Hero() {
   }
 
   return (
-    <section className="relative w-full bg-canvas flex flex-col justify-end p-2 sm:p-4 min-h-screen">
+    <section className="relative w-full bg-canvas flex flex-col justify-end p-2 sm:p-4 min-h-svh">
       
-      <div className="relative mx-auto flex min-h-[calc(100vh-1rem)] sm:min-h-[calc(100vh-2rem)] w-full max-w-[1920px] 3xl:max-w-[2400px] flex-col overflow-hidden rounded-[24px] sm:rounded-[28px] 3xl:rounded-[36px] bg-ink-950">
+      <div className="relative mx-auto flex min-h-[calc(100svh-1rem)] sm:min-h-[calc(100svh-2rem)] w-full max-w-[1920px] 3xl:max-w-[2400px] flex-col overflow-hidden rounded-[24px] sm:rounded-[28px] 3xl:rounded-[36px] bg-ink-950">
         
         <div className="absolute inset-0 z-0 select-none pointer-events-none">
           <picture className="absolute inset-0 w-full h-full">
@@ -30,7 +30,7 @@ export default function Hero() {
           <div className="absolute inset-0 hero-overlay" />
         </div>
 
-        <div className="mx-auto w-full px-6 sm:px-8 max-w-[1140px] 3xl:max-w-[1600px] relative z-10 pt-28 sm:pt-36 3xl:pt-48 mb-auto">
+        <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 max-w-[1140px] 3xl:max-w-[1600px] relative z-10 pt-28 sm:pt-36 3xl:pt-48 mb-auto">
           
           <div className="hidden lg:flex flex-wrap gap-3 3xl:gap-4 mb-6 3xl:mb-8">
             <span className="inline-flex select-none items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/30 bg-white/10 px-4 py-2 3xl:px-6 3xl:py-2.5 text-[11px] sm:text-[0.8125rem] 3xl:text-sm font-medium text-white backdrop-blur-md">
@@ -84,7 +84,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="mx-auto w-full px-6 sm:px-8 max-w-[1140px] 3xl:max-w-[1600px] relative z-10 mt-auto pb-6 sm:pb-8 shrink-0">
+        <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 max-w-[1140px] 3xl:max-w-[1600px] relative z-10 mt-auto pb-6 sm:pb-8 shrink-0">
           <div className="transition-all duration-500 opacity-100">
             <button
               onClick={() => scrollToSection('mercado-playa')}

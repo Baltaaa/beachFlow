@@ -8,27 +8,39 @@ import { INSTAGRAM_MERCADO, MOSTRAR_FIRMA_SOCIOS, destinoCarta } from './datosMe
 // funcionaba el Salón de Eventos. Misma estructura que la sección anterior
 // ("Eventos con sello Prius"): encabezado, tarjeta grande y tres tarjetas.
 // Colores propios (celeste y bordó), sin el dorado de Prius salvo la firma.
+// El nombre se ve una sola vez: el logo de la tarjeta grande.
+// Fotos del local (scripts/imagenes/mercado.mjs): WebP en varios anchos.
+
+const foto = (nombre, anchos) => ({
+  src: `/images/mercado/${nombre}-${anchos[0]}.webp`,
+  srcSet: anchos.map((w) => `/images/mercado/${nombre}-${w}.webp ${w}w`).join(', '),
+})
+
+const PRINCIPAL = foto('mercado-principal', [800, 1400, 2268])
+
+// Rayas bordó y blancas, como sus bolsas (solo CSS).
+const RAYAS = { backgroundImage: 'repeating-linear-gradient(90deg, #620B1E 0 14px, #FFFFFF 14px 28px)' }
 
 const TARJETAS = [
   {
-    img: '/images/mercado/mercado-frituras.webp',
-    alt: 'Porciones de frituras para compartir en Mercado Playa',
+    ...foto('mercado-frituras', [480, 800]),
+    alt: 'Redes de pesca colgadas y el cartel "Pedir aquí: rabas, croquetas, papas bravas"',
     badge: 'Frituras',
     antetitulo: 'Para compartir',
     titulo: 'Rabas, croquetas y papas bravas',
     texto: 'Croquetas de mortadela con bechamel y parmesano, rabas y papas bravas recién salidas de la cocina.',
   },
   {
-    img: '/images/mercado/mercado-bocadillos.webp',
-    alt: 'Bocadillos en pan de focaccia de Mercado Playa',
+    ...foto('mercado-bocadillos', [480, 800]),
+    alt: 'Carteles "Come y bebe, la vida es breve" y "Tortillas, arroces" debajo de las redes',
     badge: 'Bocadillos',
     antetitulo: 'En pan de focaccia',
     titulo: 'De carne, pollo o atún',
     texto: 'Bocadillos para comer en la arena, y el bocata de calamar para los que no negocian.',
   },
   {
-    img: '/images/mercado/mercado-grab.webp',
-    alt: 'Bebidas frías para llevar a la carpa desde Mercado Playa',
+    ...foto('mercado-grab', [480, 800]),
+    alt: 'Bolsa rayada bordó y blanca con el logo, para llevar a la carpa',
     badge: 'Grab & Go',
     antetitulo: 'Venís, pedís y te vas',
     titulo: 'Bebidas frías para la carpa',
@@ -57,25 +69,41 @@ export default function MercadoPlaya() {
 
   return (
     <section
-      className="min-h-screen flex flex-col justify-center pt-20 pb-24 3xl:pt-32 3xl:pb-36 px-margin-mobile md:px-margin-desktop bg-mercado-celeste text-mercado-bordo relative overflow-hidden"
+      className="min-h-screen flex flex-col justify-center pt-20 pb-24 3xl:pt-32 3xl:pb-36 px-margin-mobile sm:px-6 lg:px-margin-desktop bg-mercado-celeste text-mercado-bordo relative overflow-hidden"
       aria-labelledby="titulo-mercado-playa"
       data-seccion-mercado
     >
       {/* Ancla vieja: los links a #eventos siguen llegando acá. */}
       <span id="eventos" className="absolute top-0 left-0" aria-hidden="true" />
 
+      {/* Corte limpio con las secciones de arriba y de abajo: una franja fina de rayas. */}
+      <div className="absolute inset-x-0 top-0 h-2.5 z-10" style={RAYAS} aria-hidden="true" data-rayas-borde="arriba" />
+      <div className="absolute inset-x-0 bottom-0 h-2.5 z-10" style={RAYAS} aria-hidden="true" data-rayas-borde="abajo" />
+
       <div className="absolute top-10 right-10 w-[500px] h-[500px] bg-white/30 rounded-full blur-[140px] pointer-events-none z-0" />
       <div className="absolute bottom-10 left-10 w-[600px] h-[600px] bg-white/20 rounded-full blur-[160px] pointer-events-none z-0" />
+
+      {/* El pulpo de su gráfica, asomando a la derecha del encabezado. Nunca
+          detrás de texto: en mobile el título va centrado y no se muestra. */}
+      <img
+        src="/images/mercado/mercado-pulpo.webp"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        className="hidden md:block absolute top-2 -right-20 lg:-right-12 w-[300px] lg:w-[360px] 3xl:w-[480px] opacity-[0.14] pointer-events-none select-none z-0 rotate-[8deg]"
+        data-pulpo
+      />
 
       <div className="max-w-[1200px] 3xl:max-w-[1990px] mx-auto w-full relative z-10">
         <div className="max-w-[1240px] 3xl:max-w-[1200px] mx-auto flex flex-col gap-10 3xl:gap-16">
 
           <div className="text-center md:text-left">
             <span className="font-mono font-bold text-[11px] 3xl:text-xs uppercase tracking-[0.14em] text-mercado-bordo flex justify-center md:justify-start mb-2">
-              Nuevo en Prius
+              Nuevo en la esquina de Playa Grande
             </span>
             <h2 id="titulo-mercado-playa" className="h2-section text-3xl md:text-5xl 3xl:text-7xl text-mercado-bordo leading-tight uppercase">
-              Mercado Playa
+              Fácil, rico y rápido.
             </h2>
             <p className="mt-2 text-[11px] 3xl:text-xs font-semibold uppercase tracking-[0.11em] text-mercado-bordo/85 flex items-center justify-center md:justify-start gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true" />
@@ -83,16 +111,18 @@ export default function MercadoPlaya() {
             </p>
           </div>
 
-          {/* TARJETA GRANDE: la foto de fondo (del mismo local) y el texto sobre celeste */}
-          <div className="relative w-full min-h-[420px] sm:min-h-[480px] 3xl:min-h-[580px] rounded-3xl 3xl:rounded-[36px] overflow-hidden border border-mercado-bordo/20 bg-white group flex flex-col justify-between p-7 sm:p-12 3xl:p-20 shadow-2xl transition-all duration-500">
+          {/* TARJETA GRANDE: la foto del local de fondo y el texto sobre celeste */}
+          <div className="relative w-full min-h-[420px] sm:min-h-[480px] 3xl:min-h-[580px] rounded-3xl 3xl:rounded-[36px] overflow-hidden border border-mercado-bordo/20 bg-white group flex flex-col justify-between p-6 sm:p-12 3xl:p-20 shadow-2xl transition-all duration-500">
 
             <div className="absolute inset-0 z-0 overflow-hidden">
               <img
-                src="/images/mercado/mercado-principal.webp"
-                alt="La esquina de Playa Grande donde funciona Mercado Playa, con sus cocinas a la vista"
+                src={PRINCIPAL.src}
+                srcSet={PRINCIPAL.srcSet}
+                sizes="(min-width: 1280px) 1200px, 100vw"
+                alt="Redes de pesca colgadas del techo y los carteles de pedido sobre las cocinas"
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full object-cover object-[center_70%] group-hover:scale-105 transition-transform duration-700"
               />
               {/* Celeste sólido donde va el texto (contraste AA del bordó) y la foto a la vista del otro lado. */}
               <div className="absolute inset-0 bg-gradient-to-t from-mercado-celeste via-mercado-celeste/95 via-75% to-mercado-celeste/55 md:hidden" />
@@ -110,11 +140,11 @@ export default function MercadoPlaya() {
             </div>
 
             <div className="relative z-10 max-w-2xl my-6">
-              <h3 className="text-[36px] sm:text-[52px] md:text-[62px] 3xl:text-[84px] font-semibold tracking-[-0.04em] leading-none text-mercado-bordo font-display uppercase mb-3">
-                <LogoMercado className="inline-block max-h-[1.4em] w-auto" />
+              <h3 className="text-[36px] sm:text-[52px] md:text-[62px] 3xl:text-[84px] font-semibold tracking-[-0.04em] leading-none text-mercado-bordo font-display uppercase mb-5">
+                <LogoMercado className="block h-[120px] sm:h-[150px] md:h-[170px] 3xl:h-[220px] w-auto object-contain" />
               </h3>
               <p className="text-mercado-bordo text-sm md:text-base 3xl:text-xl leading-relaxed max-w-xl font-medium">
-                La mítica esquina de Playa Grande ahora es un mercado de playa. Cocinas a la vista, platos para compartir y bebidas frías. Venís, pedís y te vas: nunca más llevás comida a la playa.
+                Para que no pierdas ni un minuto de sol. Cocinas a la vista, platos para compartir y bebidas frías: venís, pedís y te vas.
               </p>
             </div>
 
@@ -140,12 +170,7 @@ export default function MercadoPlaya() {
           </div>
 
           {/* Franja de rayas bordó y blancas, como sus bolsas (solo CSS). */}
-          <div
-            className="w-full h-2 rounded-full my-1"
-            style={{ backgroundImage: 'repeating-linear-gradient(90deg, #620B1E 0 14px, #FFFFFF 14px 28px)' }}
-            aria-hidden="true"
-            data-rayas-mercado
-          />
+          <div className="w-full h-2 rounded-full my-1" style={RAYAS} aria-hidden="true" data-rayas-mercado />
 
           {/* 3 TARJETAS */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 3xl:gap-8">
@@ -157,7 +182,9 @@ export default function MercadoPlaya() {
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-mercado-crema border-b border-mercado-bordo/10">
                   <img
-                    src={t.img}
+                    src={t.src}
+                    srcSet={t.srcSet}
+                    sizes="(min-width: 768px) 400px, 100vw"
                     alt={t.alt}
                     loading="lazy"
                     decoding="async"

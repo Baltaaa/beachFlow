@@ -8,7 +8,7 @@ export default function Partners() {
 
   return (
     <section className="py-12 md:py-16 bg-canvas border-b border-line overflow-hidden select-none">
-      <div className="max-w-[1920px] mx-auto px-margin-mobile md:px-margin-desktop mb-8">
+      <div className="max-w-[1920px] mx-auto px-margin-mobile sm:px-6 lg:px-margin-desktop mb-8">
         <div className="max-w-[1440px] mx-auto">
           <span className="kicker-light flex">
             Socios Estratégicos

@@ -30,8 +30,10 @@ describe('cargar-carta: CSV', () => {
     expect(() => leerCarta(`${ENCABEZADO}\nCafé,1,Café,,gratis,no,1\n`)).toThrow(/precio/)
     expect(() => leerCarta('categoria,nombre\nCafé,Café\n')).toThrow(/Faltan columnas/)
   })
-  it('el CSV del repo todavía tiene las filas de ejemplo (no se puede cargar por error)', async () => {
+  it('el CSV del repo es la carta oficial de La Boyita (58 productos, sin filas de ejemplo)', async () => {
     const fs = await import('node:fs')
-    expect(() => leerCarta(fs.readFileSync('data/carta-laboyita.csv', 'utf8'))).toThrow(/EJEMPLO/)
+    const carta = leerCarta(fs.readFileSync('data/carta-laboyita.csv', 'utf8'))
+    expect(carta.items).toHaveLength(58)
+    expect(carta.items.some((i) => /EJEMPLO/i.test(i.nombre))).toBe(false)
   })
 })

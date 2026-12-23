@@ -1,23 +1,23 @@
 /*
  * /mi-prius/pedir/:local — carta y checkout de un local.
- * Colores del local desde locales.tema (--pd-fondo / --pd-tinta; La Boyita:
- * crema #FBEFE2 y verde #114542). El dorado de Prius NO aparece acá salvo en
- * el marco superior de Mi Prius (negro y dorado).
+ * Colores del local desde locales.tema o el respaldo de marcaLocal.js
+ * (--pd-fondo / --pd-tinta; La Boyita: crema #FBEFE2 y verde #114542; Mercado
+ * Playa: celeste #A9D8EA y bordó #620B1E). Arriba va el header de toda la web
+ * (Navbar, fixed): 64px en mobile; en desktop la píldora termina en 76px.
  */
 .pd-pagina { --pd-fondo: #fbefe2; --pd-tinta: #114542; --pd-tinta-suave: color-mix(in srgb, var(--pd-tinta) 72%, var(--pd-fondo));
   --pd-linea: color-mix(in srgb, var(--pd-tinta) 14%, var(--pd-fondo)); --pd-tarjeta: color-mix(in srgb, #fff 55%, var(--pd-fondo));
-  min-height: 100dvh; padding-bottom: 104px; color: var(--pd-tinta); background: var(--pd-fondo); font-family: 'DM Sans', system-ui, sans-serif; }
+  --pd-navbar: 64px; --pd-chips: 60px;
+  min-height: 100dvh; padding-top: var(--pd-navbar); padding-bottom: calc(104px + env(safe-area-inset-bottom)); color: var(--pd-tinta); background: var(--pd-fondo); font-family: 'DM Sans', system-ui, sans-serif; overflow-x: clip; }
+@media (min-width: 768px) { .pd-pagina { --pd-navbar: 84px; } }
 
-/* Marco de Mi Prius (negro y dorado) */
-.pd-marco { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: #0b1116; }
-.pd-volver { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #f4c83f; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
-.pd-marco-logo { width: auto; height: 36px; }
-
-/* Cabecera del local */
-.pd-cabecera { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 0 auto; padding: 22px 16px 10px; }
-.pd-logo { width: 64px; height: 64px; object-fit: contain; }
-.pd-logo-texto { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--pd-fondo); background: var(--pd-tinta); font: 700 28px 'Space Grotesk', sans-serif; }
-.pd-cabecera h1 { margin: 0; font: 700 clamp(24px, 6vw, 32px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
+/* Encabezado del local: "← Mi Prius", el logo (o el nombre) y el estado. */
+.pd-cabecera { display: flex; flex-direction: column; align-items: flex-start; max-width: 760px; margin: 0 auto; padding: 8px 16px 6px; }
+.pd-volver { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -4px; padding: 0 4px; color: var(--pd-tinta); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+.pd-volver:focus-visible { outline: 3px solid color-mix(in srgb, var(--pd-tinta) 45%, transparent); outline-offset: 2px; border-radius: 8px; }
+.pd-titulo { display: flex; margin: 6px 0 4px; font: 700 clamp(26px, 7vw, 34px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
+.pd-logo { height: 64px; width: auto; }
+@media (min-width: 768px) { .pd-logo { height: 80px; } }
 .pd-estado { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--pd-tinta); background: var(--pd-linea); }
 .pd-estado::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .55; }
 .pd-estado.abierto { color: var(--pd-fondo); background: var(--pd-tinta); }
@@ -34,12 +34,15 @@
 .pd-vacio h2 { margin: 0 0 6px; font: 700 20px 'Space Grotesk', sans-serif; }
 .pd-vacio p { margin: 0 0 16px; color: var(--pd-tinta-suave); }
 
-/* Chips de categorías (sticky debajo del marco) */
-.pd-chips { position: sticky; top: 56px; z-index: 20; display: flex; gap: 8px; margin: 0 -16px; padding: 10px 16px; overflow-x: auto; background: var(--pd-fondo); scrollbar-width: none; }
+/* Chips de categorías: sticky debajo del header; la activa, resaltada. */
+.pd-chips { position: sticky; top: var(--pd-navbar); z-index: 20; display: flex; gap: 8px; margin: 0 -16px; padding: 8px 16px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--pd-fondo); box-shadow: 0 1px 0 var(--pd-linea); scrollbar-width: none; }
+@media (min-width: 768px) { .pd-chips { top: calc(var(--pd-navbar) - 8px); } }
 .pd-chips::-webkit-scrollbar { display: none; }
-.pd-chips a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--pd-linea); border-radius: 999px; color: var(--pd-tinta); background: var(--pd-tarjeta); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.pd-chips a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--pd-linea); border-radius: 999px; color: var(--pd-tinta); background: var(--pd-tarjeta); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
+.pd-chips a[aria-current="true"] { color: var(--pd-fondo); background: var(--pd-tinta); border-color: var(--pd-tinta); }
 
-.pd-categoria { scroll-margin-top: 120px; padding-top: 14px; }
+.pd-categoria { scroll-margin-top: calc(var(--pd-navbar) + var(--pd-chips) + 4px); padding-top: 14px; }
+.pd-nota-carta { margin: 20px 0 0; color: var(--pd-tinta-suave); font-size: 12px; line-height: 1.45; }
 .pd-categoria h2 { margin: 0 0 6px; font: 700 18px 'Space Grotesk', sans-serif; letter-spacing: -.01em; }
 .pd-categoria ul { margin: 0; padding: 0; list-style: none; }
 .pd-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--pd-linea); }
@@ -65,10 +68,15 @@
 .pd-boton:disabled { opacity: .45; cursor: not-allowed; }
 .pd-boton.secundario { color: var(--pd-tinta); background: transparent; border: 1.5px solid var(--pd-tinta); }
 
-/* Checkout (bottom sheet) */
-.pd-sheet-fondo { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(11, 17, 22, .45); }
-.pd-sheet { width: 100%; max-width: 640px; max-height: 92dvh; overflow-y: auto; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; color: var(--pd-tinta); background: var(--pd-fondo); box-shadow: 0 -12px 40px rgba(0,0,0,.2); outline: none; }
-.pd-sheet-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+/* Checkout (bottom sheet): a todo el ancho en el celular (máx. 560px
+   centrado), cabecera arriba, cuerpo con scroll propio y el botón fijo abajo.
+   Nada se desborda a lo ancho: las columnas son minmax(0, 1fr). */
+.pd-sheet-fondo { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(11, 17, 22, .45); overscroll-behavior: contain; }
+.pd-sheet { box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: 92dvh; overflow: hidden; border-radius: 22px 22px 0 0; color: var(--pd-tinta); background: var(--pd-fondo); box-shadow: 0 -12px 40px rgba(0,0,0,.2); outline: none; }
+.pd-sheet *, .pd-sheet *::before, .pd-sheet *::after { box-sizing: border-box; }
+.pd-sheet-cabecera { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 8px; }
+.pd-sheet-cuerpo { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 20px 12px; }
+.pd-sheet-pie { flex-shrink: 0; padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--pd-linea); background: var(--pd-fondo); }
 .pd-sheet-cabecera h2 { margin: 0; font: 700 22px 'Space Grotesk', sans-serif; }
 .pd-cerrar { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--pd-tinta); background: var(--pd-linea); cursor: pointer; }
 .pd-google { width: 100%; min-height: 44px; margin: 4px 0 10px; padding: 10px 14px; border: 1px dashed var(--pd-tinta); border-radius: 14px; color: var(--pd-tinta); background: transparent; font: 600 14px 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
@@ -78,10 +86,10 @@
 .pd-linea-precio { font-weight: 700; font-size: 14px; }
 .pd-total { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 4px; font-size: 16px; }
 .pd-total strong { font: 700 22px 'Space Grotesk', sans-serif; }
-.pd-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-.pd-campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 4px; }
+.pd-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.pd-campo { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin-bottom: 4px; }
 .pd-campo > span, .pd-pago legend { color: var(--pd-tinta-suave); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.pd-campo input, .pd-campo textarea { min-height: 48px; padding: 10px 12px; border: 1px solid var(--pd-linea); border-radius: 12px; color: var(--pd-tinta); background: #fffaf4; font: 500 16px 'DM Sans', sans-serif; resize: vertical; }
+.pd-campo input, .pd-campo textarea { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid var(--pd-linea); border-radius: 12px; color: var(--pd-tinta); background: #fffaf4; font: 500 16px 'DM Sans', sans-serif; resize: vertical; }
 .pd-campo input:focus, .pd-campo textarea:focus { outline: none; border-color: var(--pd-tinta); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pd-tinta) 20%, transparent); }
 .pd-campo input[aria-invalid="true"], .pd-campo textarea[aria-invalid="true"] { border-color: #a1251b; }
 .pd-campo small { color: var(--pd-tinta-suave); font-size: 12px; }
@@ -94,7 +102,8 @@
 .pd-resumen span { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pd-tinta-suave); }
 .pd-resumen strong { font: 700 clamp(30px, 9vw, 40px)/1 'Space Grotesk', sans-serif; letter-spacing: .02em; }
 .pd-error { margin: 10px 0; padding: 10px 12px; border-radius: 12px; color: #7a1a12; background: #fde6e2; font-size: 14px; line-height: 1.4; }
-.pd-enviar { margin-top: 10px; }
+.pd-enviar { margin-top: 0; }
+.pd-sheet-pie .pd-error { margin: 0 0 10px; }
 
 /* Confirmación (al volver de WhatsApp) */
 .pd-confirmacion { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; padding: 22px 18px; border-radius: 20px; background: var(--pd-tarjeta); text-align: center; }
@@ -105,6 +114,6 @@
   .pd-sheet-fondo { align-items: center; }
   .pd-sheet { border-radius: 22px; }
 }
-@media (max-width: 380px) {
-  .pd-campos { grid-template-columns: 1fr; }
+@media (max-width: 419px) {
+  .pd-campos { grid-template-columns: minmax(0, 1fr); }
 }

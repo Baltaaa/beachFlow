@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Menu,
   X,
@@ -24,13 +24,34 @@ const SECTIONS = [
   { id: 'testimonios', label: 'Opiniones', icon: MessageSquare },
 ]
 
-export default function Navbar() {
+// Color de la barra del navegador en el celular (meta theme-color): el mismo
+// del header en cada estado. Arriba de todo, sobre el hero oscuro, el ink-950.
+const COLOR_HEADER = { oscuro: '#101A22', claro: '#F6F6F4', hero: '#0B1116' }
+
+function pintarBarraNavegador(color) {
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta && meta.getAttribute('content') !== color) meta.setAttribute('content', color)
+}
+
+/**
+ * El header de toda la web: la landing, Mi Prius, la carta de cada local,
+ * /r/:codigo y /reservar.
+ * - `solido`: sin el estado transparente de arriba de todo (páginas sin hero
+ *   oscuro: la carta y /reservar). Se ve como el header scrolleado.
+ * - `ocultarEnCompacto`: /reservar, donde en mobile y en pantallas bajas manda
+ *   el stepper compacto (la página no scrollea; ver reservar.css).
+ * Fuera de la landing, las secciones van a /#seccion y el logo a /.
+ */
+export default function Navbar({ solido = false, ocultarEnCompacto = false }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const enLanding = pathname === '/'
   // Reservas online apagadas (config_reservas_publicas.activo = false): RESERVÁ
   // sigue llevando a /reservar, que muestra "Próximamente" con salidas.
   const { activo: reservasActivas } = useReservasOnline()
   const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [scrolledReal, setScrolled] = useState(false)
+  const scrolled = solido || scrolledReal
   const [theme, setTheme] = useState('dark')
   // Mobile: la cuenta vive adentro del burger; el punto de "vínculo
   // pendiente" se muestra sobre el burger para que no se pierda.
@@ -96,12 +117,26 @@ export default function Navbar() {
 
   const scrollToSection = (id) => {
     setIsOpen(false)
+    if (!enLanding) {
+      navigate(`/#${id}`)
+      return
+    }
     setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }, 150)
   }
 
   const isDark = theme === 'dark'
+
+  useEffect(() => {
+    pintarBarraNavegador(!scrolled ? COLOR_HEADER.hero : isDark ? COLOR_HEADER.oscuro : COLOR_HEADER.claro)
+  }, [scrolled, isDark])
+
+  const irAlInicio = () => {
+    if (enLanding) window.scrollTo({ top: 0, behavior: 'smooth' })
+    else navigate('/')
+  }
+  const ocultar = ocultarEnCompacto ? ' navbar-oculto-compacto' : ''
 
   // --- Clases derivadas del estado (scrolled x theme), desktop ---
   const desktopInnerClass = !scrolled
@@ -160,11 +195,11 @@ export default function Navbar() {
   return (
     <>
       {/* ===== Desktop / Tablet ===== */}
-      <header className="hidden md:block fixed z-50 left-0 right-0 mx-auto top-4 px-8 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]">
+      <header data-navbar className={`hidden md:block fixed z-50 left-0 right-0 mx-auto top-4 px-8 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]${ocultar}`}>
         <div className={`mx-auto relative grid grid-cols-[1fr_auto_1fr] items-center gap-4 border transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full ${desktopInnerClass}`}>
 
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={irAlInicio}
             className="justify-self-start bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
           >
             <img
@@ -214,14 +249,15 @@ export default function Navbar() {
 
       {/* ===== Mobile ===== */}
       <header
-        className={`md:hidden fixed inset-x-0 top-0 z-50 box-border transition-[height] duration-500 ease-out ${scrolled ? 'h-16' : 'h-24'}`}
+        data-navbar
+        className={`md:hidden fixed inset-x-0 top-0 z-50 box-border transition-[height] duration-500 ease-out ${scrolled ? 'h-16' : 'h-24'}${ocultar}`}
       >
         <div style={mobileDarkLayerStyle} />
         <div style={mobileLightLayerStyle} />
 
-        <div className="relative h-full flex items-center justify-between gap-3 px-8">
+        <div className="relative h-full flex items-center justify-between gap-3 px-4 sm:px-6">
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={irAlInicio}
             className="shrink-0 bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
           >
             <img

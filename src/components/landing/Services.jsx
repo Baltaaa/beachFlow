@@ -388,13 +388,12 @@ export default function Services() {
   }, [selectedIdx])
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-center py-16 md:py-24 2xl:py-32 px-margin-mobile md:px-8 bg-canvas border-t border-line" id="servicios">
+    <section className="relative min-h-screen flex flex-col justify-center py-16 md:py-24 2xl:py-32 px-margin-mobile sm:px-6 lg:px-8 bg-canvas border-t border-line" id="servicios">
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: `
-      radial-gradient(ellipse 80% 50% at 90% 0%, rgba(247,201,67,0.5), transparent 90%),
-      radial-gradient(ellipse 100% 60% at 50% 100%, rgba(247,201,67,0.35), transparent 80%)
+      radial-gradient(ellipse 80% 50% at 90% 0%, rgba(247,201,67,0.5), transparent 90%)
     `
         }}
       />

@@ -173,7 +173,7 @@ export default function Reservar() {
       {/* Toda la página entra en la pantalla (100dvh) y nunca scrollea: cada
           paso se arma con el alto que queda (ver reservar.css). En Fechas, la
           foto del hero es el fondo de la página. */}
-      <ShellCuenta sinReservar pantalla ancho={enLugar} fondo={paso === 'fechas' && !pausado}>
+      <ShellCuenta pantalla ancho={enLugar} fondo={paso === 'fechas' && !pausado}>
         <div className="rv-turnstile" aria-hidden="true">
           {widget}
         </div>

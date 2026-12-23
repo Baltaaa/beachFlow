@@ -35,12 +35,13 @@ test.describe('Paso 1 — Fechas', () => {
     page.on('pageerror', (e) => errores.push(e.message))
     await irAFechas(page)
 
-    // Título (H1 desde 1024px), stepper y nada de "Reservá" en la topbar. En
-    // mobile no hay topbar ni H1: el stepper compacto dice "1 de 3 · Fechas".
+    // Título (H1 desde 1024px), stepper y el header de toda la web (Navbar).
+    // En mobile no hay header ni H1: el stepper compacto dice "1 de 3 · Fechas".
     const ancho = page.viewportSize().width
     if (ancho >= 1024) await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu lugar en la playa')
     else await expect(page.getByRole('heading', { level: 1 })).toBeHidden()
-    await expect(page.locator('.topbar .reserve-button')).toHaveCount(0)
+    await expect(page.locator('.topbar')).toHaveCount(0)
+    await expect(page.locator('[data-navbar]:visible')).toHaveCount(ancho >= 768 ? 1 : 0)
     if (ancho >= 768) await expect(page.locator('[data-stepper-reserva] [aria-current="step"]')).toContainText('Fechas')
     else await expect(page.locator('.rv-stepper-compacto')).toContainText('1 de 3')
 
@@ -195,7 +196,7 @@ test.describe('Navegación', () => {
     await expect(page).toHaveURL(/\/reservar$/)
 
     await page.goto('/mi-prius')
-    await page.locator('.topbar .reserve-button').click()
+    await page.locator('header:visible [data-reserva-navbar]').click()
     await expect(page).toHaveURL(/\/reservar$/)
 
     await page.goto('/#contacto')
