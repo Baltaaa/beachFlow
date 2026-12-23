@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
+import LogoLocal from '../../features/pedidos/LogoLocal'
+import { MARCA_LOCAL } from '../../features/pedidos/marcaLocal'
 import {
   ChevronLeft,
   ChevronRight,
@@ -31,21 +34,21 @@ const SECTORS = [
     ],
   },
   {
-    id: 'gastronomia-eventos',
-    label: 'Gastronomía & Eventos',
-    tagline: 'Gastronomía gourmet y salones para tus celebraciones.',
-    cover: '/images/salon-interior-dia.webp',
+    id: 'gastronomia',
+    label: 'Gastronomía',
+    tagline: 'Platos, tragos y algo rico al paso, frente al mar.',
+    cover: '/images/gastronomia-platos.webp',
     images: [
-      { src: '/images/salon-interior-dia.webp', title: 'El Salón de Día', desc: 'Un salón luminoso y con identidad propia, ideal para almorzar en un ambiente relajado frente al mar.' },
+      // Mercado Playa (12/2026) ocupa el lugar del salón; `link` agrega un botón en la ficha.
+      { src: '/images/mercado/mercado-principal-1400.webp', title: 'Mercado Playa', desc: 'Cocinas a la vista. Venís, pedís y te vas.', link: { a: '#mercado-playa', texto: 'Conocé Mercado Playa' } },
       { src: '/images/gastronomia-platos.webp', title: 'Platos Seleccionados', desc: 'Exquisita propuesta gastronómica con ensaladas frescas, ingredientes premium y platos de estación servidos frente al mar.' },
       { src: '/images/gastronomia-trago-mar.webp', title: 'Tu Trago Junto al Mar', desc: 'Tomate un descanso y disfruta tu trago favorito junto al mar' },
       { src: '/images/gastronomia-amigos.webp', title: 'Momentos Compartidos', desc: 'Disfrutá de un almuerzo distendido con amigos, tragos frescos y la mejor energía de Playa Grande.' },
       { src: '/images/gastronomia-charla.webp', title: 'Tardes de Encuentro', desc: 'Charlas inolvidables acompañadas de cervezas artesanales y una vista inigualable de la costa.' },
       { src: '/images/gastronomia-barra.webp', title: 'Barra de tragos', desc: 'Tragos frescos con y sin alcohol servidos con la calidez que caracteriza a nuestro equipo.' },
       { src: '/images/gastronomia-atencion.webp', title: 'Atencion personalizada', desc: 'Camareros capacitados para brindarles una excelente experiencia.' },
-      { src: '/images/eventos-fiesta.webp', title: 'Música en Vivo & Fiestas', desc: 'Eventos nocturnos con bandas en vivo, iluminación profesional y una atmósfera inigualable frente al Atlántico.' },
-      { src: '/images/eventos-cumpleanos.webp', title: 'Celebraciones Privadas', desc: 'Cumpleaños y eventos sociales en un ambiente festivo, con excelente barra de tragos y diseño interior de vanguardia.' },
-      { src: '/images/eventos-salon-noche.webp', title: 'Salón de Eventos Nocturno', desc: 'La mítica esquina de Playa Grande iluminada de noche, lista para albergar las celebraciones más exclusivas frente al mar.' },
+      // La Boyita: sin foto propia todavía, el logo sobre su verde (`tile`).
+      { tile: 'laboyita', title: 'La Boyita Café', desc: 'Café de especialidad, desayunos y algo rico al paso, a metros de tu carpa.', link: { a: '/mi-prius', texto: 'Pedir desde Mi Prius' } },
     ],
   },
   {
@@ -127,7 +130,7 @@ const SECTORS = [
     tagline: 'Las marcas que confían en Prius Playa Grande.',
     cover: '/images/marca-banco-macro.webp',
     images: [
-      { src: '/images/marca-banco-macro.webp', title: 'Banco Macro', desc: 'Banco Macro acompañó un evento exclusivo junto a la pileta de Prius Playa Grande.' },
+      { src: '/images/marca-banco-macro.webp', title: 'Banco Macro', desc: 'Banco Macro acompañó una jornada exclusiva junto a la pileta de Prius Playa Grande.' },
       { src: '/images/marca-hawk-sancor.webp', title: 'Hawk Group & Sancor Seguros', desc: 'Alianza estratégica con Hawk Group y Sancor Seguros en experiencias y beneficios exclusivos para sus socios y clientes.' },
       { src: '/images/marca-medife.webp', title: 'Medifé', desc: 'Medifé se sumó a nuestras propuestas de bienestar y salud durante el verano.' },
       { src: '/images/marca-dermaglos.webp', title: 'Dermaglós', desc: 'Dermaglós presente con una activación de cuidado solar y juegos para toda la familia.' },
@@ -169,12 +172,67 @@ function useImageLoaded(src) {
   return [cargada === src, () => setCargada(src)]
 }
 
+// Foto de la galería, o un "tile" de marca (logo sobre el color del local)
+// para lo que todavía no tiene foto (La Boyita).
+function FotoGaleria({ image, onLoad, visible, className, altoLogo }) {
+  if (image.tile) {
+    const marca = MARCA_LOCAL[image.tile]
+    return (
+      <div
+        className="w-full max-w-[640px] aspect-[4/3] max-h-full rounded-xl flex items-center justify-center"
+        style={{ background: marca.tinta, color: marca.fondo }}
+        data-tile-galeria={image.tile}
+      >
+        <LogoLocal local={{ id: image.tile, nombre: image.title }} alto={altoLogo} alt={image.title} />
+      </div>
+    )
+  }
+  return (
+    <img
+      key={image.src}
+      src={image.src}
+      alt={image.title}
+      onLoad={onLoad}
+      className={className}
+      style={{ opacity: visible ? 1 : 0 }}
+    />
+  )
+}
+
+// Botón de la ficha (Mercado Playa baja a su sección; La Boyita va a Mi Prius).
+function LinkFicha({ link, alCerrar }) {
+  if (!link) return null
+  const clase = 'inline-flex items-center gap-1.5 mt-5 min-h-[44px] text-[11px] 2xl:text-xs font-extrabold uppercase tracking-[0.09em] text-gold-ink hover:text-strong transition-colors'
+  if (link.a.startsWith('#')) {
+    return (
+      <a
+        href={link.a}
+        className={clase}
+        data-link-ficha={link.a}
+        onClick={(e) => {
+          e.preventDefault()
+          alCerrar()
+          setTimeout(() => document.getElementById(link.a.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+        }}
+      >
+        {link.texto} <ArrowRight size={14} />
+      </a>
+    )
+  }
+  return (
+    <Link to={link.a} className={clase} data-link-ficha={link.a}>
+      {link.texto} <ArrowRight size={14} />
+    </Link>
+  )
+}
+
 // --- Modal Desktop: layout lateral (imagen 65% / info 35%), coherente con el
 // modal previo del sitio pero ahora navega dentro de la galería del sector.
 function DesktopModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
   const { sector, close, next, prev } = useModalNavigation(selectedIdx, setSelectedIdx, imageIdx, setImageIdx)
   const image = sector?.images[imageIdx]
-  const [loaded, onLoad] = useImageLoaded(image?.src)
+  const [cargada, onLoad] = useImageLoaded(image?.src)
+  const loaded = !!image?.tile || cargada
   if (!sector) return null
 
   return (
@@ -202,13 +260,12 @@ function DesktopModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
             <Loader2 size={30} className="animate-spin text-white/30" />
           </div>
 
-          <img
-            key={image.src}
-            src={image.src}
-            alt={image.title}
+          <FotoGaleria
+            image={image}
             onLoad={onLoad}
+            visible={loaded}
+            altoLogo={150}
             className="max-w-full max-h-full object-contain rounded-xl shadow-xl transition-opacity duration-300 ease-out"
-            style={{ opacity: loaded ? 1 : 0 }}
           />
 
           <button
@@ -259,6 +316,7 @@ function DesktopModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
           <p className="text-sm 2xl:text-base text-body leading-relaxed">
             {image.desc}
           </p>
+          <LinkFicha link={image.link} alCerrar={close} />
         </div>
       </div>
     </div>
@@ -271,7 +329,8 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
   const { sector, close, next, prev } = useModalNavigation(selectedIdx, setSelectedIdx, imageIdx, setImageIdx)
   const touchX = useRef(0)
   const image = sector?.images[imageIdx]
-  const [loaded, onLoad] = useImageLoaded(image?.src)
+  const [cargada, onLoad] = useImageLoaded(image?.src)
+  const loaded = !!image?.tile || cargada
 
   if (!sector) return null
 
@@ -296,13 +355,12 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
           <Loader2 size={26} className="animate-spin text-white/30" />
         </div>
 
-        <img
-          key={image.src}
-          src={image.src}
-          alt={image.title}
+        <FotoGaleria
+          image={image}
           onLoad={onLoad}
+          visible={loaded}
+          altoLogo={96}
           className="max-w-full max-h-full object-contain rounded-xl transition-opacity duration-300 ease-out"
-          style={{ opacity: loaded ? 1 : 0 }}
         />
 
         <button
@@ -354,6 +412,7 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
         <p className="text-[13px] text-body leading-relaxed">
           {image.desc}
         </p>
+        <LinkFicha link={image.link} alCerrar={close} />
       </div>
     </div>
   )
@@ -364,7 +423,7 @@ function MobileModal({ selectedIdx, setSelectedIdx, imageIdx, setImageIdx }) {
 // ancla (2x2), el resto ocupa una sola celda o una franja angosta.
 const SECTOR_AREA = {
   carpas: 'a',
-  'gastronomia-eventos': 'b',
+  gastronomia: 'b',
   pileta: 'c',
   wellness: 'd',
   coworking: 'e',
@@ -447,7 +506,7 @@ export default function Services() {
               <div
                 className="absolute inset-0 transition-opacity duration-300"
                 style={{
-                  background: `linear-gradient(to top, rgba(11,17,22,0.97) 0%, rgba(11,17,22,0.9) 22%, rgba(11,17,22,0.62) 45%, transparent ${sector.id === 'carpas' || sector.id === 'gastronomia-eventos' ? 82 : 74}%)`,
+                  background: `linear-gradient(to top, rgba(11,17,22,0.97) 0%, rgba(11,17,22,0.9) 22%, rgba(11,17,22,0.62) 45%, transparent ${sector.id === 'carpas' || sector.id === 'gastronomia' ? 82 : 74}%)`,
                 }}
               />
 

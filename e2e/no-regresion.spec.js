@@ -38,3 +38,17 @@ test('landing completa sin regresión visual', async ({ page }) => {
 
   await expect(page).toHaveScreenshot('landing-completa.png', { fullPage: true, maxDiffPixelRatio: 0.01 })
 })
+
+// Eventos salió del sitio (12/2026, lo reemplazó Mercado Playa): ni en el
+// texto visible ni en el <head> (meta, JSON-LD) de la landing y de Mi Prius.
+for (const ruta of ['/', '/mi-prius']) {
+  test(`sin "evento", "Salón de Eventos" ni "Salón de Día" en ${ruta}`, async ({ page }) => {
+    await page.goto(ruta)
+    await page.waitForLoadState('networkidle')
+    const { texto, cabeza } = await page.evaluate(() => ({ texto: document.body.innerText, cabeza: document.head.innerHTML }))
+    for (const prohibido of [/evento/i, /sal[oó]n de eventos/i, /sal[oó]n de d[ií]a/i]) {
+      expect(texto, `texto visible: ${prohibido}`).not.toMatch(prohibido)
+      expect(cabeza, `<head>: ${prohibido}`).not.toMatch(prohibido)
+    }
+  })
+}

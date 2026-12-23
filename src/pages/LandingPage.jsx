@@ -80,7 +80,7 @@ export default function LandingPage() {
         <div id="servicios" className="reveal" data-theme="light">
           <Services />
         </div>
-        {/* Mercado Playa (antes "Eventos con sello Prius"): fondo celeste → header claro. */}
+        {/* Mercado Playa: fondo celeste → header claro. */}
         <div id="mercado-playa" className="reveal" data-theme="light">
           <MercadoPlaya />
         </div>

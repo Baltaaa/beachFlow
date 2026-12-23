@@ -8,7 +8,6 @@ import { hoyArgentinaISO } from '../../reservas/fechas'
 import { eventoDataLayer } from '../../../lib/dataLayer'
 import { navegarA } from '../../../lib/navegar'
 import { useTituloDocumento } from '../../../lib/useTituloDocumento'
-import Navbar from '../../../components/landing/Navbar'
 import { useCarta, useRangosUnidades } from '../hooks'
 import { crearPedidoLocal } from '../api'
 import { cambiarCantidad, cantidadItems, guardarCarrito, leerCarrito, lineasCarrito, totalLineas } from '../carrito'
@@ -32,6 +31,17 @@ const MENSAJES_ERROR = {
   DATOS_INVALIDOS: 'Revisá nombre, apellido, forma de pago y nota.',
   ITEM_INVALIDO: 'Uno de los productos ya no está disponible.',
   LIMITE_PEDIDOS: 'Ya se hicieron varios pedidos desde esta unidad. Esperá unos minutos y probá de nuevo.',
+}
+
+/** La barra del navegador del celular toma el fondo del local mientras se ve la carta. */
+function useColorBarraNavegador(color) {
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (!meta) return
+    const antes = meta.getAttribute('content')
+    meta.setAttribute('content', color)
+    return () => meta.setAttribute('content', antes)
+  }, [color])
 }
 
 function leerConfirmacion(localId) {
@@ -58,9 +68,11 @@ const nombreValido = (t) => limpio(t).length >= 2 && limpio(t).length <= 60
  * Pública (sin login). El pedido se registra con crear_pedido_local() (precios
  * y total del servidor) y después se abre WhatsApp con el mensaje armado. Si
  * la red falla, se abre WhatsApp igual con los precios de la carta y sin
- * código. Arriba, el header de toda la web (Navbar); debajo, el encabezado
- * del local con sus colores (locales.tema, o el respaldo de marcaLocal.js),
- * su logo y "← Mi Prius".
+ * código. Es una app propia del local (también se abre desde el QR de las
+ * mesas del café): sin el header de la landing. Encabezado con sus colores
+ * (locales.tema, o el respaldo de marcaLocal.js): "← Mi Prius" a la
+ * izquierda, el logo y el estado al centro; la barra del navegador toma el
+ * fondo del local (theme-color).
  */
 export default function PedirLocal() {
   const { local: localId } = useParams()
@@ -101,6 +113,7 @@ export default function PedirLocal() {
   const estado = estadoLocal(local, ahora)
   const tema = temaLocal(local, localId)
   const estilo = { '--pd-fondo': tema.fondo || '#FBEFE2', '--pd-tinta': tema.tinta || '#114542' }
+  useColorBarraNavegador(tema.fondo || '#FBEFE2')
 
   function cambiar(itemId, delta) {
     setCarrito((c) => cambiarCantidad(c, itemId, delta))
@@ -160,10 +173,9 @@ export default function PedirLocal() {
   }
 
   return (
-    <div className="pd-pagina" style={estilo} data-pedir-local={localId} data-theme="light">
-      <Navbar solido />
-
-      <section className="pd-cabecera">
+    <div className="pd-pagina" style={estilo} data-pedir-local={localId}>
+      {/* Grilla 1fr · auto · 1fr: el logo queda en el centro real de la pantalla. */}
+      <header className="pd-cabecera">
         <Link to="/mi-prius" className="pd-volver" aria-label="Volver a Mi Prius">
           <ArrowLeft size={16} aria-hidden="true" /> <span>Mi Prius</span>
         </Link>
@@ -174,12 +186,14 @@ export default function PedirLocal() {
             ' '
           )}
         </h1>
+        <span aria-hidden="true" />
+        {/* Segunda fila, debajo del logo: así "← Mi Prius" queda centrado con el logo. */}
         {local && (
           <span className={`pd-estado ${estado.estado}`} data-estado-local={estado.estado}>
             {textoEstadoLocal(estado)}
           </span>
         )}
-      </section>
+      </header>
 
       <main className="pd-contenido">{contenido}</main>
 
@@ -235,8 +249,14 @@ function Carta({ carta, carrito, onCambiar, habilitado }) {
     <>
       <ChipsCategorias categorias={conItems} />
       {conItems.map((c) => (
-        <section key={c.id} id={`cat-${c.id}`} className="pd-categoria" aria-labelledby={`tit-${c.id}`}>
-          <h2 id={`tit-${c.id}`}>{c.nombre}</h2>
+        <section key={c.id} id={`cat-${c.id}`} className="pd-categoria" aria-labelledby={`tit-${c.id}`} data-categoria={c.nombre}>
+          {/* Divisor de sección: la línea va arriba (CSS) y es el único corte acá. */}
+          <div className="pd-categoria-titulo">
+            <h2 id={`tit-${c.id}`}>{c.nombre}</h2>
+            <span className="pd-categoria-cantidad" aria-label={`${porCategoria.get(c.id).length} productos`}>
+              {porCategoria.get(c.id).length}
+            </span>
+          </div>
           <ul>
             {porCategoria.get(c.id).map((i) => (
               <ItemCarta key={i.id} item={i} cantidad={carrito[i.id] ?? 0} onCambiar={onCambiar} habilitado={habilitado} />

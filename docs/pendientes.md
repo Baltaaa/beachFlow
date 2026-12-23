@@ -18,4 +18,8 @@ Cuando llegue el original:
 
 - **Firma de socios:** "Mercado Playa · Prius + Barrabrava" está oculta (`MOSTRAR_FIRMA_SOCIOS = false` en `src/components/landing/datosMercado.js`).
 - **Colores en la base:** `locales.tema` de `mercadoplaya` está vacío; el front usa el respaldo de `marcaLocal.js` (celeste `#A9D8EA`, bordó `#620B1E`). Se puede cargar en la base cuando se active el local.
-- **Eventos en el cotizador:** la opción "Eventos" sigue en `src/components/ContactSection.jsx` (decisión pendiente).
+
+## Cartas de los locales
+
+- **QR de mesas del café:** definir si el checkout pide "Mesa N" en lugar de carpa/sombrilla (requiere cambio en `crear_pedido_local`). Hoy la carta se abre igual desde el QR de las mesas, pero el pedido sigue pidiendo carpa o sombrilla.
+- **La Boyita en Servicios → Gastronomía:** sin foto propia, se muestra el logo sobre su verde. Cuando haya una foto del café, reemplazar el `tile` por la foto en `src/components/landing/Services.jsx`.

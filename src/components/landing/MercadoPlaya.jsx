@@ -4,9 +4,8 @@ import LogoMercado from './LogoMercado'
 import { useLocales } from '../../features/pedidos/hooks'
 import { INSTAGRAM_MERCADO, MOSTRAR_FIRMA_SOCIOS, destinoCarta } from './datosMercado'
 
-// Mercado Playa (12/2026): la propuesta gastronómica nueva en la esquina donde
-// funcionaba el Salón de Eventos. Misma estructura que la sección anterior
-// ("Eventos con sello Prius"): encabezado, tarjeta grande y tres tarjetas.
+// Mercado Playa (12/2026): la propuesta gastronómica nueva en la esquina de
+// Playa Grande: encabezado, tarjeta grande y tres tarjetas.
 // Colores propios (celeste y bordó), sin el dorado de Prius salvo la firma.
 // El nombre se ve una sola vez: el logo de la tarjeta grande.
 // Fotos del local (scripts/imagenes/mercado.mjs): WebP en varios anchos.
@@ -73,9 +72,6 @@ export default function MercadoPlaya() {
       aria-labelledby="titulo-mercado-playa"
       data-seccion-mercado
     >
-      {/* Ancla vieja: los links a #eventos siguen llegando acá. */}
-      <span id="eventos" className="absolute top-0 left-0" aria-hidden="true" />
-
       {/* Corte limpio con las secciones de arriba y de abajo: una franja fina de rayas. */}
       <div className="absolute inset-x-0 top-0 h-2.5 z-10" style={RAYAS} aria-hidden="true" data-rayas-borde="arriba" />
       <div className="absolute inset-x-0 bottom-0 h-2.5 z-10" style={RAYAS} aria-hidden="true" data-rayas-borde="abajo" />

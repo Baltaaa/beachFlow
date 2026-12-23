@@ -11,7 +11,6 @@ import {
   ChevronRight,
   Umbrella,
   Shield,
-  Sparkles,
   HelpCircle,
   Clock,
   Zap,
@@ -23,10 +22,11 @@ import PildoraProximamente from "../features/reservas/PildoraProximamente";
 
 const ID_RESERVA_CARPAS_SOMBRILLAS = "Reserva de carpas / sombrillas";
 
+// Sin "Eventos" desde 12/2026 (lo reemplazó Mercado Playa). El payload a n8n
+// no cambió: `asunto` sigue siendo el id de la opción elegida.
 const ASUNTO_OPTIONS = [
   { id: ID_RESERVA_CARPAS_SOMBRILLAS, label: "Carpas & Sombrillas", icon: Umbrella, desc: "Reserva de sombra en Playa Grande" },
   { id: "Cabinas & lockers", label: "Cabinas & Lockers", icon: Shield, desc: "Vestuarios y seguridad privada" },
-  { id: "Eventos (corporativo, cumpleaños, casamiento)", label: "Eventos", icon: Sparkles, desc: "Corporativos, cumpleaños, casamientos y más" },
   { id: "Otra consulta", label: "Otra Consulta", icon: HelpCircle, desc: "Consultas generales al equipo" },
 ];
 
@@ -359,7 +359,7 @@ export default function ContactSection() {
                               key={opt.id}
                               type="button"
                               onClick={() => handleSelectAsunto(opt.id)}
-                              className={`p-3 rounded-xl border text-left transition-all duration-300 flex items-center justify-between gap-3 cursor-pointer w-full ${
+                              className={`p-3 rounded-xl border text-left transition-all duration-300 flex items-center justify-between gap-3 cursor-pointer w-full sm:last:odd:col-span-2 ${
                                 isSelected
                                   ? "border-gold bg-gold-soft text-strong shadow-sm"
                                   : "border-line bg-surface hover:border-gold/60 hover:bg-gold-soft/50 text-body"

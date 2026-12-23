@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { LOCALES, prepararPagina } from './soporte'
 
-// Landing (12/2026): la sección "Eventos con sello Prius" pasa a ser Mercado
-// Playa. Locales simulados (Mercado Playa inactivo, como en la base).
+// Landing (12/2026): la sección Mercado Playa (reemplazó a la de eventos).
+// Locales simulados (Mercado Playa inactivo, como en la base).
 
 const FUDO = 'https://menu.fu.do/mercadoplaya/qr-menu'
 const seccion = (page) => page.locator('[data-seccion-mercado]')
@@ -71,10 +71,11 @@ test('Mercado Playa activo: "Ver la carta" lleva al pedido de Mi Prius', async (
   await expect(principal).not.toHaveAttribute('target', '_blank')
 })
 
-test('anclas: #eventos (viejo) y #mercado-playa llegan a la sección; navbar, hero y footer apuntan ahí', async ({ page }) => {
+test('ancla #mercado-playa: llega a la sección; navbar, hero y footer apuntan ahí (ya no hay #eventos)', async ({ page }) => {
   await prepararPagina(page, { cuenta: null, flow: null })
-  await page.goto('/#eventos')
+  await page.goto('/#mercado-playa')
   await expect(seccion(page)).toBeInViewport({ ratio: 0.2 })
+  await expect(page.locator('#eventos')).toHaveCount(0)
   await page.goto('/')
   await expect(page.locator('footer').getByRole('link', { name: 'Mercado Playa' })).toHaveAttribute('href', '#mercado-playa')
   // El botón del hero (mobile y desktop) baja a la sección.

@@ -102,7 +102,13 @@ Reglas de contraste (medidas con WCAG, solo landing):
 
 ### Secciones reales del sitio (orden actual)
 
-`hero` → `partners` (Socios Estratégicos) → `servicios` → `mercado-playa` (antes `eventos`; el ancla vieja sigue llegando) → `testimonios` → `contacto`
+`hero` → `partners` (Socios Estratégicos) → `servicios` → `mercado-playa` → `testimonios` → `contacto`
+
+⚠️ **Eventos salió del sitio (12/2026, lo reemplazó Mercado Playa):** no hay
+sección, ancla `#eventos`, pestaña de Servicios ("Gastronomía", con Mercado
+Playa y La Boyita en lugar del salón) ni opción "Eventos" en el cotizador.
+`no-regresion.spec.js` verifica que no aparezca "evento" en `/` ni en
+`/mi-prius`. No volver a agregarlo.
 
 Headings de servicios confirmados en producción (útil para no duplicar/inventar nombres):
 Deck Principal, Reposeras Ergonómicas, Solárium & Pileta, Sabores de Costa, Lanzamientos y
@@ -449,8 +455,8 @@ diferencias (si priusApp no está al lado, avisa y sale sin error).
 ### Flujo implementado
 En el Paso 1 del cotizador existente (`ContactSection.jsx`), la opción
 **"Carpas & Sombrillas"** lleva a `/reservar` (desde 12/2026; antes abría el
-flujo de 6 pasos) en vez de ir directo al Paso 2 de datos de siempre. Las otras 3 opciones (Cabinas & Lockers, Eventos, Otra
-consulta) siguen exactamente igual, con el mismo `fetch` al webhook de n8n
+flujo de 6 pasos) en vez de ir directo al Paso 2 de datos de siempre. Las otras opciones (Cabinas & Lockers y Otra
+consulta; "Eventos" se sacó en 12/2026) siguen exactamente igual, con el mismo `fetch` al webhook de n8n
 de siempre — nada de su código se tocó.
 
 ### Regla de branding
