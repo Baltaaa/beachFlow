@@ -180,9 +180,10 @@ export default function Reservar() {
 
   // Fila de título y stepper según el paso (el resultado aprobado del
   // simulador es el "Listo" del pago).
-  let titulo = TITULOS_RESERVAR.fechas
+  let titulo = TITULOS_RESERVAR.pausadas
   let stepper = null
   if (!pausado) {
+    titulo = TITULOS_RESERVAR.fechas
     if (paso === 'lugar' || paso === 'confirmar') titulo = TITULOS_RESERVAR[paso]
     else if (paso === 'listo') titulo = TITULOS_RESERVAR.listo
     else if (paso === 'pago') titulo = pagoAprobado(pathname, state.pago) ? TITULOS_RESERVAR.listoSimulado : TITULOS_RESERVAR.pago

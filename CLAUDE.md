@@ -283,8 +283,12 @@ oscuro** (`Navbar forzarOscuro`), la fila de título (textos en
 van adentro con `<Outlet />`: el shell no se desmonta al cambiar de paso
 (`data-shell-id` estable; `e2e/reservar-una-pagina.spec.js`); solo el
 contenido de la card hace un fundido de 200 ms (sin animación con
-`prefers-reduced-motion`). En Lugar, Confirmar, el simulador y Listo, título y
-stepper van en una línea (≥ 1024). Mobile y pantallas ≤ 620px de alto: sin
+`prefers-reduced-motion`). **La fila de título es la misma en todos los pasos,
+Fechas incluido** (eyebrow y título a la izquierda, stepper a la derecha,
+centrados entre sí; ≥ 1024 en una línea, de 768 a 1023 apilados): el stepper,
+el título y el top de la card no se mueven al cambiar de paso
+(`e2e/reservar-fila-titulo.spec.js` lo mide a 1288×693, 1440×900 y
+1920×1080, ±1px). Mobile y pantallas ≤ 620px de alto: sin
 fila de título ni navbar, el stepper compacto y la card (en Confirmar, el
 simulador y Listo la card es transparente: sus secciones ya son cards; Lugar
 casi de borde a borde). `verificarSinScroll` también verifica el shell (foto,
@@ -303,8 +307,9 @@ navegador vuelve un paso:
    (vía `disponibilidad_publica`) y el precio en efectivo de `cotizar`; sin
    tarifa dice "Sin tarifa online" y queda deshabilitada; si el grupo necesita
    más que `max_unidades_por_reserva`, lo avisa y ofrece la consulta. La foto
-   del hero es el fondo de la página (≥ 768px) y arriba va el H1 en una línea
-   (ver "Sin scroll").
+   del hero es el fondo de la página (≥ 768px) y arriba va la fila de título
+   de todos los pasos ("Reservá online · Paso 1 de 3" / "Elegí tus fechas").
+   Ver "Sin scroll".
 2. **`/reservar/lugar` — Lugar** (`pagina/PasoLugar.jsx` +
    `pagina/usePlanoLugar.jsx`): el plano de priusApp sin excepciones
    (`MarcoPlanoClaro` + `PlanoClaro` + `CeldaClara`) a todo el alto debajo de
@@ -412,14 +417,24 @@ scroll"). No se resuelve con texto por debajo de 11px: dentro de `/reservar`
 hay un piso de 11px también para las clases de Mi cuenta (que fuera de acá
 mantienen los tamaños de Bolt).
 - **Fechas:**
-  - Desde 1024px: la foto del hero de fondo, eyebrow y H1 en una línea, y una
-    card de dos columnas: calendario a la izquierda, personas, tipo y el botón
-    a la derecha.
-  - De 768 a 1023px: igual, pero sin H1.
+  - Desde 768px (y > 620px de alto): las dos columnas son **un bloque
+    centrado** (vertical y horizontal) en la card, que conserva el alto del
+    shell. Izquierda: "¿Cuándo venís?" + Día/Período, el calendario (la
+    columna mide lo que sus 7 días) y el resumen pegado debajo. Derecha,
+    separada por una línea `#EDF0ED`: personas, las dos cards de tipo
+    (estiradas para que el botón quede alineado con el resumen), el link de
+    temporada y "Ver lugares libres". El día crece con el espacio de la card
+    (`--rv-dia-f`, container query sobre el contenido de la card: 32 a 56px);
+    `--rv-fijo` es lo que no son días. En pantallas grandes los días quedan en
+    56px y sobra margen arriba y abajo (parejo).
+  - Tests: `e2e/reservar-fila-titulo.spec.js` (1288×693 … 2560×1440): ningún
+    hueco vertical > 48px entre elementos, márgenes arriba/abajo ±8px, sin
+    scroll.
   - Mobile: una columna, sin topbar, con el stepper compacto ("← · 1 de 3 ·
     Fechas"), las cards de tipo lado a lado y el botón abajo a todo el ancho.
   - El calendario siempre tiene 6 semanas (`fixedWeeks`). El tamaño de cada día
-    sale del alto de su caja (container queries): 32–48px, o 34–44px en mobile.
+    sale del alto disponible (container queries): 32–56px desde 768, 34–44px en
+    mobile y 32–48px en pantallas bajas.
 - **Pantallas bajas (≤ 620px de alto):** sin topbar y con el stepper compacto.
   Con ≤ 520px y ancho de tablet (apaisado), el resumen de fechas sube a la fila
   de Día / Período y Confirmar usa la franja de resumen.

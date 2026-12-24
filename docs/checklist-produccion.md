@@ -77,16 +77,20 @@ El mismo comportamiento existe del lado del cliente (React Router), por si el na
    ```
    Mientras `activo = false` o `whatsapp` es null, Mi Prius la muestra como **Próximamente** (no como error).
 
-## 6. QA de regresión en Preview (domingo)
+## 6. QA de regresión y verificación antes del merge a `main`
 
-- [ ] Landing: hero, servicios, eventos, opiniones, partners, footer; navbar desktop y mobile (RESERVÁ con la píldora **Próximamente**).
-- [ ] Cotizador: "Carpas & Sombrillas" (con reservas apagadas) sigue al Paso 2 → envío → **llega a n8n** → **aparece la fila en `leads`** del CRM. Repetir con otro asunto.
-- [ ] `/reservar`: "Reservas online · Próximamente", "Pedir cotización" (cotizador) y WhatsApp (`wa.me/542235765482`).
+- [ ] Landing: hero, servicios (Gastronomía con Mercado Playa y La Boyita; **sin eventos**), Mercado Playa, opiniones, partners, footer; navbar desktop y mobile. En el build de `main`, RESERVÁ lleva al cotizador (`/#contacto`) **sin** la píldora "Próximamente".
+- [ ] Cotizador: **3 opciones** (Carpas & Sombrillas, Cabinas & Lockers, Otra consulta; "Eventos" salió en 12/2026). "Carpas & Sombrillas" (con reservas apagadas) sigue al Paso 2 → envío → **llega a n8n** → **aparece la fila en `leads`** del CRM. Esta prueba la hace el dueño a mano: **nunca se manda un lead de prueba desde una sesión automatizada**.
+- [ ] `/reservar` (y `/reservar/*`): "Reservas online · Próximamente" en el shell de la página, con `<meta name="robots" content="noindex">`, "Pedir cotización" (cotizador) y WhatsApp (`wa.me/542235765482`).
 - [ ] Login con Google (en los dos dominios si Preview lo permite) y vuelta a la misma página.
 - [ ] Mi Prius: entrada `/mi-prius` sin sesión (candados), con sesión confirmada, pendiente y sin vínculo (form con la unidad). Cada pestaña: Hoy, Mi unidad, Reservas, Pedidos, Actividades; detalle de una reserva.
 - [ ] `/r/PRIUS-…` de una reserva real: página pública y, con sesión de esa cuenta, redirección a `/mi-prius/reservas/…`.
-- [ ] Redirecciones: `/mi-cuenta`, `/mi-cuenta/reservas`, `/q`, `/Q`.
+- [ ] Redirecciones: `/mi-cuenta` responde **301 a `/mi-prius`** (no un 200 directo), igual `/mi-cuenta/reservas` → `/mi-prius/reservas`; `/q` y `/Q` → 302 a `/mi-prius?origen=qr`.
 - [ ] Fallback 404: una URL inexistente (`/cualquier-cosa`) vuelve a la landing; una ruta profunda recargada (`/mi-prius/reservas`) no da 404.
+- [ ] `robots.txt`, `sitemap.xml` y los legales son los archivos reales (no el `index.html` de la SPA).
+- [ ] **Analítica** (aclarado el 24/12):
+  - **Cloudflare Web Analytics está activo en producción**: lo inyecta Cloudflare en el edge, solo para los navegadores (se ve la request al beacon de `static.cloudflareinsights.com` en la pestaña Network). Por eso **no está en el repo ni aparece con `curl`**, y el merge no lo afecta. Para verificarlo: abrir el sitio en el navegador y buscar `cloudflareinsights` en Network.
+  - **GTM nunca se instaló**: no hay contenedor. Queda pendiente para cuando Balta cree el contenedor (`GTM-XXXX`); recién ahí se agrega el snippet a `index.html`. Los eventos que la web ya arma (`qr_escaneo`, `pedido_generado`, `src/lib/dataLayer.js`) son un no-op hasta entonces.
 - [ ] Escanear la placa impresa con 2–3 celulares (iOS y Android) y llegar a `/mi-prius?origen=qr`.
 - [ ] Lighthouse mobile: `/mi-prius/pedir/laboyita` ≥ 90 y `/mi-prius` ≥ 80 (no se pudo medir localmente: no hay Lighthouse instalado).
 

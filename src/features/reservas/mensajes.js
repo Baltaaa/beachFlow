@@ -112,7 +112,9 @@ export const PASOS_RESERVAR = [
 // Fila de título de /reservar (LayoutReservar), una por paso: el eyebrow y el
 // texto con su segunda parte en dorado (<em>).
 export const TITULOS_RESERVAR = {
-  fechas: { eyebrow: RESERVAR_EYEBROW, texto: RESERVAR_TITULO, destacado: RESERVAR_TITULO_DESTACADO },
+  fechas: { eyebrow: 'Reservá online · Paso 1 de 3', texto: 'Elegí', destacado: 'tus fechas' },
+  // "Pausadas" no es un paso: sin "Paso N de 3" y sin stepper.
+  pausadas: { eyebrow: RESERVAR_EYEBROW, texto: RESERVAR_TITULO, destacado: RESERVAR_TITULO_DESTACADO },
   lugar: { eyebrow: 'Paso 2 de 3', texto: 'Elegí', destacado: 'tu lugar' },
   confirmar: { eyebrow: 'Paso 3 de 3', texto: 'Confirmá', destacado: 'tu reserva' },
   pago: { eyebrow: 'Paso 3 de 3', texto: 'Pago', destacado: 'online', chip: 'Simulación' },

@@ -17,29 +17,24 @@ import StepperReserva, { StepperCompacto } from './StepperReserva'
  */
 export default function LayoutReservar({ paso, titulo, stepper = null, stepperCompacto = null, franja = null, extra = null, children }) {
   const [shellId] = useState(() => Math.random().toString(36).slice(2, 10))
-  const enFila = paso !== 'fechas' && paso !== 'pausadas'
   return (
     // `ancho` solo cambia una clase (en mobile, el plano casi de borde a borde).
     <ShellCuenta pantalla fondo ancho={paso === 'lugar'}>
       <div className="rv-layout" data-shell-reservar data-shell-id={shellId} data-paso-actual={paso}>
         {extra}
-        <div className={`rv-cabecera${enFila ? ' rv-cabecera-fila' : ''}`}>
+        {/* La misma fila en todos los pasos (Fechas incluido): eyebrow y
+            título a la izquierda, stepper a la derecha, centrados entre sí.
+            Al cambiar de paso no se mueve nada fuera de la card. */}
+        <div className="rv-cabecera rv-cabecera-fila" data-cabecera-reservar>
           {titulo && (
-            <header className={`rv-titulo${enFila ? ' rv-titulo-chico' : ' rv-titulo-fechas'}`} data-titulo-reservar>
+            <header className="rv-titulo rv-titulo-chico" data-titulo-reservar>
               <div className="eyebrow">
                 <span /> {titulo.eyebrow}
               </div>
-              {/* Fechas lleva el H1 de la página; el resto, el mismo dibujo más chico. */}
-              {enFila ? (
-                <h1 className="rv-titulo-texto">
-                  {titulo.texto} <em>{titulo.destacado}</em>
-                  {titulo.chip && <span className="rv-chip-simulacion">{titulo.chip}</span>}
-                </h1>
-              ) : (
-                <h1 className="rv-titulo-texto">
-                  {titulo.texto} <em>{titulo.destacado}</em>
-                </h1>
-              )}
+              <h1 className="rv-titulo-texto">
+                {titulo.texto} <em>{titulo.destacado}</em>
+                {titulo.chip && <span className="rv-chip-simulacion">{titulo.chip}</span>}
+              </h1>
             </header>
           )}
           {stepper && <StepperReserva paso={stepper} />}

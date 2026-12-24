@@ -218,11 +218,6 @@
 .prius-account .rv-fondo { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #101011; pointer-events: none; }
 .prius-account .rv-fondo .hero-shade { position: absolute; inset: 0; }
 
-/* Título de Fechas sobre la foto: eyebrow y H1 en una línea. */
-.prius-account .rv-titulo-fechas { flex-shrink: 0; margin: 2px 0 12px; color: #fff; }
-.prius-account .rv-titulo-fechas .eyebrow { font-size: 11px; }
-.prius-account .rv-titulo-fechas h1 { margin: 8px 0 0; overflow: hidden; font: 600 clamp(22px, min(4.6dvh, 3.3vw), 44px)/1.02 'Space Grotesk', sans-serif; letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
-.prius-account .rv-titulo-fechas h1 em { color: #f4c83f; font-style: normal; }
 
 /* ---------- Fechas: una card de dos columnas ---------- */
 .prius-account.rv-pantalla .rv-fechas {
@@ -356,9 +351,8 @@
 .prius-account.rv-pantalla :is(.qr-badge, .qr-badge *) { font-size: 11px; }
 .prius-account.rv-pantalla :is(.profile-pill, .qr-heading, .qr-note, .copy-button, .section-kicker, .eyebrow, .tab, .yellow-button, .outline-button, .info-strip span, .info-strip button, .lower-cards p, .lower-cards span, .guest-row span, .qr-placeholder span, .avatar, .rv-paso-numero, .mobile-menu a, .mobile-menu button, .profile-popover button) { font-size: 11px; }
 
-/* ---------- Tablet vertical (768–1023): sin H1, queda el eyebrow ---------- */
+/* ---------- Tablet vertical (768–1023) ---------- */
 @media (max-width: 1023px) {
-  .prius-account .rv-titulo-fechas h1 { display: none; }
   .prius-account.rv-pantalla .rv-fechas { grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; padding: 18px; }
 }
 
@@ -373,7 +367,6 @@
     padding: max(8px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom));
   }
   .prius-account.rv-pantalla .rv-franja-simulacion { margin: 0 0 8px; }
-  .prius-account .rv-titulo-fechas { display: none; }
   .prius-account.rv-pantalla .rv-calendario .rdp-root { --rdp-nav-height: 28px; --rdp-nav_button-height: 28px; --rdp-nav_button-width: 28px; }
   .prius-account.rv-pantalla .rv-calendario .rdp-month_caption { height: 28px; }
   .prius-account.rv-pantalla .rv-calendario .rdp-weekday { height: 18px; }
@@ -423,8 +416,6 @@
 /* Laptops bajas (≤ 640px de alto): Fechas más compacta. */
 @media (max-height: 640px) and (min-width: 768px) {
   .prius-account.rv-pantalla .account-content { padding: 10px 0 8px; }
-  .prius-account .rv-titulo-fechas { margin: 0 0 8px; }
-  .prius-account .rv-titulo-fechas h1 { margin-top: 4px; }
   .prius-account.rv-pantalla .rv-stepper { margin-bottom: 8px; }
   .prius-account.rv-pantalla .rv-fechas { padding: 14px 22px; }
   .prius-account.rv-pantalla .rv-ayuda-fechas, .prius-account.rv-pantalla .rv-titulo-tipos { display: none; }
@@ -548,9 +539,10 @@
 .prius-account .rv-titulo-chico h1 { margin: 6px 0 0; overflow: hidden; font: 600 clamp(20px, min(3.4dvh, 2.4vw), 30px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
 .prius-account .rv-chip-simulacion { display: inline-flex; align-items: center; margin-left: 10px; padding: 3px 10px; border-radius: 999px; color: #1b2328; background: #f7c943; font: 800 11px/1.4 'DM Sans', sans-serif; letter-spacing: .09em; text-transform: uppercase; text-shadow: none; vertical-align: middle; }
 
-/* Lugar, Confirmar, el simulador y Listo: título a la izquierda y stepper a
-   la derecha, en la misma línea (más alto para la card). */
-.prius-account .rv-cabecera-fila { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 24px; margin-bottom: 12px; }
+/* Todos los pasos (Fechas incluido): título a la izquierda y stepper a la
+   derecha, en la misma línea y centrados entre sí. Mismo alto en todos: el
+   stepper y el top de la card no se mueven al cambiar de paso. */
+.prius-account .rv-cabecera-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 12px; }
 .prius-account .rv-cabecera-fila .rv-titulo { min-width: 0; margin: 0; }
 .prius-account.rv-pantalla .rv-cabecera-fila .rv-stepper { flex-shrink: 0; margin: 0; }
 @media (max-width: 1023px) {
@@ -591,4 +583,47 @@
      (sin el ancho de la hoja, los métodos de pago entran a 360). */
   .prius-account .rv-hoja:is([data-paso="confirmar"], [data-paso="pago"], [data-paso="listo"], [data-paso="pausadas"]) { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
   .prius-account .rv-hoja .rv-fechas { padding: 12px 14px 0; }
+}
+
+/* ======================================================================
+ * Fechas dentro de la card (≥ 768 y > 620 de alto): las dos columnas son un
+ * bloque centrado en la card (vertical y horizontal). La columna izquierda
+ * mide lo que el calendario (7 días), con el resumen pegado debajo; la
+ * derecha, el mismo alto (personas, tipos estirados y el botón alineado con
+ * el resumen), separadas por una línea #EDF0ED. El día crece con el espacio
+ * (32 a 56px, 6 semanas fijas) sin forzar scroll.
+ * `--rv-fijo` es todo lo de la columna izquierda que no son los días, más un
+ * margen mínimo arriba y abajo. Mobile y pantallas bajas no cambian.
+ * ====================================================================== */
+@media (min-width: 768px) and (min-height: 621px) {
+  .prius-account .rv-hoja[data-paso="fechas"] > .rv-hoja-contenido { container-type: size; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas {
+    --rv-fijo: 230px;
+    --rv-der: 320px;
+    --rv-sep: 32px;
+    --rv-dia-f: clamp(32px, min(calc((100cqh - var(--rv-fijo)) / 6), calc((100cqw - var(--rv-der) - 2 * var(--rv-sep) - 1px) / 7)), 56px);
+    flex: 0 0 auto; width: auto; max-width: none; max-height: 100%;
+    display: grid; grid-template-columns: calc(7 * var(--rv-dia-f)) calc(var(--rv-der) + var(--rv-sep) + 1px); column-gap: var(--rv-sep); align-items: stretch;
+    margin: auto; padding: 0; overflow: auto;
+  }
+  .prius-account.rv-pantalla .rv-hoja .rv-col-calendario { display: flex; flex-direction: column; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-bloque-titulo { min-height: 44px; flex-wrap: nowrap; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-calendario { flex: none; min-height: 0; margin-top: 8px; container-type: normal; display: block; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-calendario .rdp-root { --rv-dia: var(--rv-dia-f); width: 100%; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-calendario .rdp-months { max-width: none; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-resumen-fechas { margin-top: 6px; }
+  .prius-account.rv-pantalla .rv-hoja .rv-col-datos { gap: 12px; padding-left: var(--rv-sep); border-left: 1px solid #edf0ed; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-personas { min-height: 44px; }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-personas h2 { font-size: 17px; }
+  /* Las dos cards de tipo toman el alto que sobra: el botón queda alineado
+     con el resumen de fechas, sin un hueco entre las cards y el botón. */
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-tipos { flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas .rv-acciones { position: static; margin-top: 0; padding-top: 0; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 621px) {
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas { --rv-der: 290px; --rv-sep: 24px; }
+}
+@media (min-width: 768px) and (min-height: 621px) and (max-height: 640px) {
+  /* Sin la ayuda debajo de "¿Cuándo venís?" (ver "Laptops bajas"). */
+  .prius-account.rv-pantalla .rv-hoja .rv-fechas { --rv-fijo: 200px; }
 }
