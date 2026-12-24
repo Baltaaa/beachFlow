@@ -129,7 +129,11 @@ test('aprobado: de Confirmar al Listo simulado, con la franja en todas las panta
   await expect(tarjeta.locator('img')).toHaveCount(0)
   await expect(tarjeta.locator('.qr-code')).toHaveCount(0)
   await expect(tarjeta.locator('[data-badge-simulacion]')).toHaveText(/pago aprobado · simulación/i)
-  await expect(page.getByRole('heading', { name: 'Pago aprobado (simulación)' })).toBeVisible()
+  // La card (Listo simulado) y, desde 768px de ancho, la fila de título del shell.
+  await expect(page.locator('[data-hoja-reservar]').getByRole('heading', { name: 'Pago aprobado (simulación)' })).toBeVisible()
+  if (page.viewportSize().width >= 768 && page.viewportSize().height > 620) {
+    await expect(page.locator('[data-titulo-reservar]')).toContainText('Pago aprobado (simulación)')
+  }
   const resumen = page.locator('[data-pago-resumen]')
   await expect(resumen).toContainText('🏠 Carpa 19 + 🏠 Carpa 20')
   await expect(resumen).toContainText('7')

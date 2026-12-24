@@ -273,8 +273,26 @@ dicen de `ReservaFlow`, `PanelReserva`, `BarraPaso` y `pasos/Paso2..6` es
 histórico; esos archivos ya no existen). **Ninguna regla de negocio cambió:**
 cambiaron el recorrido y la piel.
 
+### Una sola página (12/2026, `pagina/LayoutReservar.jsx`)
+`LayoutReservar` es lo único que dibuja la estructura de **todos** los pasos
+(Fechas, Lugar, Confirmar, el simulador, Listo y "pausadas"): la foto del
+balneario de fondo con sus sombras (desde 768px), el navbar **siempre
+oscuro** (`Navbar forzarOscuro`), la fila de título (textos en
+`TITULOS_RESERVAR` de `mensajes.js`), el stepper y **una sola card blanca**
+(`.rv-hoja`, `min(1120px, 100% − 48px)`, con el alto que queda). Los pasos
+van adentro con `<Outlet />`: el shell no se desmonta al cambiar de paso
+(`data-shell-id` estable; `e2e/reservar-una-pagina.spec.js`); solo el
+contenido de la card hace un fundido de 200 ms (sin animación con
+`prefers-reduced-motion`). En Lugar, Confirmar, el simulador y Listo, título y
+stepper van en una línea (≥ 1024). Mobile y pantallas ≤ 620px de alto: sin
+fila de título ni navbar, el stepper compacto y la card (en Confirmar, el
+simulador y Listo la card es transparente: sus secciones ya son cards; Lugar
+casi de borde a borde). `verificarSinScroll` también verifica el shell (foto,
+navbar oscuro y ancho de la card) en toda la matriz.
+
 ### Rutas y pasos
-Cualquier "Reservá" lleva a **`/reservar`**, una página con el shell de Mi
+Cualquier "Reservá" lleva a **`/reservar`** (con `VITE_RESERVAS_ONLINE=off`,
+al cotizador), una página con el shell de Mi
 cuenta (`ShellCuenta`, todo dentro de `.prius-account`; estilos en
 `src/styles/reservar.css`). Cada paso es una ruta, así el "atrás" del
 navegador vuelve un paso:
@@ -546,12 +564,45 @@ los dos:
 | `VITE_SUPABASE_ANON_KEY` | Sí | anon key del mismo proyecto |
 | `VITE_N8N_WEBHOOK_URL` | Sí (para que el form de contacto mande de verdad) | sin ella, `ContactSection.jsx` solo simula éxito en consola, no llega nada a n8n |
 | `VITE_TURNSTILE_SITE_KEY` | Sí | hoy la clave de prueba `1x00000000000000000000AA`; reemplazar por la real antes de activar reservas |
-| `VITE_PAGO_ONLINE_MODO` | No | `off` (o sin cargar) \| `simulado`. **Solo en Preview**, con `simulado`; en Production no se carga. Ver "Simulador de pago". |
+| `VITE_PAGO_ONLINE_MODO` | No (se resuelve sola) | `off` \| `simulado`. Ver la tabla de abajo. |
+| `VITE_RESERVAS_ONLINE` | No (se resuelve sola) | `on` \| `off`. Interruptor de las reservas online **del lado de la web**. Ver la tabla de abajo. |
+
+#### Interruptores resueltos en el build (12/2026, `src/lib/resolverFlags.js`)
+`vite.config.js` resuelve `VITE_RESERVAS_ONLINE` y `VITE_PAGO_ONLINE_MODO`
+con `CF_PAGES_BRANCH` (la define Cloudflare Pages en cada build). **Una
+variable cargada a mano en Cloudflare gana siempre.**
+
+| Entorno | `CF_PAGES_BRANCH` | `VITE_RESERVAS_ONLINE` | `VITE_PAGO_ONLINE_MODO` |
+|---|---|---|---|
+| Producción | `main` | `off` | `off` |
+| Preview (cualquier otra rama de Cloudflare, p. ej. `fase4b-reservas`) | la rama | `on` | `simulado` |
+| Local y CI | — | `on` | `off` |
+
+- Con `VITE_RESERVAS_ONLINE=off`, `VITE_PAGO_ONLINE_MODO` queda en `off`
+  aunque se cargue (no hay qué pagar).
+- **`off` = la web reserva como antes de `/reservar`:** todos los "Reservá" y
+  "Reservar" (navbar, Mi Prius) van al cotizador (`/#contacto`); "Carpas &
+  Sombrillas" del cotizador manda el lead a n8n como las otras opciones (como
+  `main` antes de esta fase); `/reservar*` muestra "pausadas" en su shell, con
+  `<meta name="robots" content="noindex">`. Mi Prius sigue andando entero.
+- **No es `config_reservas_publicas.activo`**: la base la comparte el preview
+  (hoy en `true`). Para reservar online tienen que estar prendidas las dos.
+- Para prender las reservas en producción: `VITE_RESERVAS_ONLINE=on` en
+  Production (y antes, Mercado Pago real, la clave real de Turnstile y el
+  dominio en `ALLOWED_ORIGINS`).
+- Tests: `resolverFlags.test.js` y el proyecto e2e `produccion` (build con
+  `CF_PAGES_BRANCH=main` + `vite preview`, `e2e/produccion.spec.js`).
+
+#### Cómo volver atrás un deploy de producción
+- **Inmediato:** Cloudflare Pages → `priusplayagrande` → Deployments →
+  "Rollback" al deploy anterior de producción.
+- **En el repo:** `git revert -m 1 <hash del merge>` en `main` y push (nunca
+  `--force`).
 
 Si falta `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` o
 `VITE_TURNSTILE_SITE_KEY`, el flujo de reserva cae solo a "pausadas" (ver
 arriba) — no rompe el resto del sitio. Si falta `VITE_N8N_WEBHOOK_URL`, el
-form de contacto (las 4 opciones del Paso 1, incluido el flujo de consulta
+form de contacto (las opciones del Paso 1, incluido el flujo de consulta
 de reservas) deja de enviar nada de verdad sin avisar visualmente al
 usuario — confirmar que esté siempre cargada en los dos entornos.
 

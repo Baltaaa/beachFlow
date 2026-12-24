@@ -529,3 +529,66 @@
 .prius-account .rv-proximamente .section-kicker { justify-content: center; margin: 2px 0 6px; }
 .prius-account .rv-proximamente p { max-width: 340px; }
 .prius-account .rv-proximamente .outline-button.on-light { display: inline-flex; }
+
+/* ======================================================================
+ * /reservar en una sola página (LayoutReservar, 12/2026). Todos los pasos
+ * con la estructura de Fechas: la foto de fondo, el navbar oscuro, la fila
+ * de título, el stepper y UNA card blanca del mismo ancho con el alto que
+ * queda. Solo cambia el contenido de la card.
+ * ====================================================================== */
+.prius-account.rv-pantalla .account-content,
+.prius-account.rv-pantalla.rv-ancho .account-content { width: min(1120px, calc(100% - 48px)); }
+.prius-account .rv-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.prius-account .rv-cabecera { flex-shrink: 0; }
+
+/* Fila de título: blanco sobre la foto, la segunda parte en dorado. */
+.prius-account .rv-titulo { flex-shrink: 0; margin: 2px 0 12px; color: #fff; }
+.prius-account .rv-titulo .eyebrow { font-size: 11px; }
+.prius-account .rv-titulo-texto em { color: #f4c83f; font-style: normal; }
+.prius-account .rv-titulo-chico h1 { margin: 6px 0 0; overflow: hidden; font: 600 clamp(20px, min(3.4dvh, 2.4vw), 30px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+.prius-account .rv-chip-simulacion { display: inline-flex; align-items: center; margin-left: 10px; padding: 3px 10px; border-radius: 999px; color: #1b2328; background: #f7c943; font: 800 11px/1.4 'DM Sans', sans-serif; letter-spacing: .09em; text-transform: uppercase; text-shadow: none; vertical-align: middle; }
+
+/* Lugar, Confirmar, el simulador y Listo: título a la izquierda y stepper a
+   la derecha, en la misma línea (más alto para la card). */
+.prius-account .rv-cabecera-fila { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 24px; margin-bottom: 12px; }
+.prius-account .rv-cabecera-fila .rv-titulo { min-width: 0; margin: 0; }
+.prius-account.rv-pantalla .rv-cabecera-fila .rv-stepper { flex-shrink: 0; margin: 0; }
+@media (max-width: 1023px) {
+  .prius-account .rv-cabecera-fila { flex-direction: column; align-items: stretch; }
+  .prius-account.rv-pantalla .rv-cabecera-fila .rv-stepper { align-self: center; }
+}
+
+/* La card: la misma en todos los pasos. */
+.prius-account .rv-hoja { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px; border-radius: 20px; background: #fff; box-shadow: 0 24px 60px rgba(11, 17, 22, .28); }
+.prius-account .rv-hoja-contenido { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: rv-entrar .2s ease-out both; }
+@keyframes rv-entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .prius-account .rv-hoja-contenido { animation: none; } }
+
+/* El contenido de cada paso, sin su propia card (la card es la hoja). */
+.prius-account .rv-hoja .rv-fechas { max-width: 900px; max-height: none; padding: 4px 8px; border: 0; border-radius: 0; box-shadow: none; }
+.prius-account .rv-hoja .rv-seccion { box-shadow: none; }
+.prius-account .rv-hoja[data-paso="lugar"] { padding: 0; overflow: hidden; }
+.prius-account .rv-hoja .rv-pago { max-width: 720px; margin: 0 auto; }
+.prius-account .rv-hoja .rv-listo-pantalla { width: 100%; max-width: 980px; margin: 0 auto; justify-content: center; }
+.prius-account .rv-hoja .rv-paso-area > .public-wrap { margin: auto; }
+.prius-account .rv-hoja .rv-sk-paso { max-height: none; }
+
+/* Mobile y pantallas bajas: sin fila de título ni tabs (manda el stepper
+   compacto), la card ocupa el resto. */
+@media (max-width: 767px), (max-height: 620px) {
+  .prius-account.rv-pantalla .rv-cabecera { display: none; }
+}
+@media (max-height: 620px) and (min-width: 768px) {
+  .prius-account .rv-hoja { padding: 10px 12px; }
+}
+@media (max-width: 767px) {
+  .prius-account.rv-pantalla .account-content { width: calc(100% - 20px); }
+  /* Lugar: el plano casi de borde a borde, como antes. */
+  .prius-account.rv-pantalla.rv-ancho .account-content { width: calc(100% - 12px); }
+  .prius-account .rv-hoja { padding: 0; border: 1px solid #e7e9e5; border-radius: 16px; box-shadow: 0 16px 35px #18242d0a; overflow: hidden; }
+  .prius-account .rv-hoja[data-paso="lugar"] { border: 0; }
+  /* Confirmar, el simulador, Listo y "pausadas": sus secciones ya son cards
+     (sin el ancho de la hoja, los métodos de pago entran a 360). */
+  .prius-account .rv-hoja:is([data-paso="confirmar"], [data-paso="pago"], [data-paso="listo"], [data-paso="pausadas"]) { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+  .prius-account .rv-hoja .rv-fechas { padding: 12px 14px 0; }
+}

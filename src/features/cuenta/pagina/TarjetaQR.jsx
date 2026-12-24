@@ -8,6 +8,7 @@ import { AvatarCuenta } from './ShellCuenta'
 import { useQrReserva } from './useQrReserva'
 import PildoraProximamente from '../../reservas/PildoraProximamente'
 import { useReservasOnline } from '../../reservas/useReservasOnline'
+import { RESERVAS_ONLINE, RUTA_RESERVAR } from '../../../lib/flags'
 
 export const TEXTO_QR_RECEPCION = 'Mostrá este QR en recepción.'
 export const TEXTO_QR_PERSONAL_PRONTO = 'Tu QR personal para pedidos y actividades llega pronto'
@@ -104,9 +105,9 @@ export default function TarjetaQR({ cuenta, sesion, hoy, reserva: reservaFija = 
               {unidadConEmoji(unidad.tipo, unidad.numero)} · {TIPO_ALQUILER_LABEL[unidad.tipo_alquiler] ?? unidad.tipo_alquiler}
             </div>
           ) : (
-            <Link className="yellow-button" to="/reservar">
+            <Link className="yellow-button" to={RUTA_RESERVAR}>
               <CalendarDays size={16} /> Reservar
-              {reservasActivas === false && <PildoraProximamente />}
+              {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
             </Link>
           )}
         </>

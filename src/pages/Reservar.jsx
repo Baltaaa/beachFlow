@@ -14,15 +14,13 @@ import {
   PAUSADAS_COTIZAR,
   PAUSADAS_TITULO,
   PASOS_RESERVAR,
-  RESERVAR_EYEBROW,
-  RESERVAR_TITULO,
-  RESERVAR_TITULO_DESTACADO,
+  TITULOS_RESERVAR,
   mensajeDeErrorOAuth,
 } from '../features/reservas/mensajes'
-import ShellCuenta from '../features/cuenta/pagina/ShellCuenta'
-import StepperReserva, { StepperCompacto } from '../features/reservas/pagina/StepperReserva'
+import LayoutReservar from '../features/reservas/pagina/LayoutReservar'
 import { ContextoReservar, useFlowReservar } from '../features/reservas/pagina/useFlowReservar'
-import { pagoOnlineSimulado } from '../features/pagos/proveedorPagos'
+import { estadoInterno, pagoOnlineSimulado } from '../features/pagos/proveedorPagos'
+import { RESERVAS_ONLINE } from '../lib/flags'
 import '../styles/reservar.css'
 
 export const ASUNTO_CONSULTA_RESERVA = 'Reserva de carpas / sombrillas'
@@ -89,6 +87,17 @@ export default function Reservar() {
     limpiarUrlRetorno()
   }, [])
 
+  // Reservas online apagadas en la web (producción): /reservar* no se indexa.
+  useEffect(() => {
+    if (RESERVAS_ONLINE) return
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex'
+    meta.dataset.reservarNoindex = ''
+    document.head.appendChild(meta)
+    return () => meta.remove()
+  }, [])
+
   // Todo el flow en sessionStorage en cada cambio (vuelta de Google y
   // refresh). Nunca una reserva ya creada.
   useEffect(() => {
@@ -137,8 +146,10 @@ export default function Reservar() {
     [config, state, actions, cuentaCliente, obtenerToken, irAConsulta, irA, amplia],
   )
 
-  // Sin Supabase o sin Turnstile configurados, ningún paso puede funcionar.
+  // Con las reservas online apagadas en la web (VITE_RESERVAS_ONLINE=off,
+  // producción) o sin Supabase/Turnstile, ningún paso puede funcionar.
   const pausado =
+    !RESERVAS_ONLINE ||
     !supabaseConfigurado ||
     !turnstileConfigurado ||
     (!cargandoConfig && (!config || config.activo === false)) ||
@@ -156,7 +167,6 @@ export default function Reservar() {
     if (paso === 'pago' && (!pagoOnlineSimulado || !state.pago)) return <Navigate to="/reservar/confirmar" replace />
   }
 
-  const enLugar = paso === 'lugar' && !pausado && !cargandoConfig
   const conStepper = !pausado && (paso === 'fechas' || paso === 'lugar' || paso === 'confirmar')
 
   let contenido
@@ -168,42 +178,57 @@ export default function Reservar() {
     contenido = <Outlet />
   }
 
+  // Fila de título y stepper según el paso (el resultado aprobado del
+  // simulador es el "Listo" del pago).
+  let titulo = TITULOS_RESERVAR.fechas
+  let stepper = null
+  if (!pausado) {
+    if (paso === 'lugar' || paso === 'confirmar') titulo = TITULOS_RESERVAR[paso]
+    else if (paso === 'listo') titulo = TITULOS_RESERVAR.listo
+    else if (paso === 'pago') titulo = pagoAprobado(pathname, state.pago) ? TITULOS_RESERVAR.listoSimulado : TITULOS_RESERVAR.pago
+    if (conStepper) stepper = paso
+    else if (paso === 'pago') stepper = pagoAprobado(pathname, state.pago) ? 'listo' : 'confirmar'
+    else if (paso === 'listo') stepper = 'listo'
+  }
+
   return (
     <ContextoReservar.Provider value={valor}>
-      {/* Toda la página entra en la pantalla (100dvh) y nunca scrollea: cada
-          paso se arma con el alto que queda (ver reservar.css). En Fechas, la
-          foto del hero es el fondo de la página. */}
-      <ShellCuenta pantalla ancho={enLugar} fondo={paso === 'fechas' && !pausado}>
-        <div className="rv-turnstile" aria-hidden="true">
-          {widget}
-        </div>
-        {paso === 'fechas' && !pausado && (
-          <header className="rv-titulo-fechas">
-            <div className="eyebrow">
-              <span /> {RESERVAR_EYEBROW}
-            </div>
-            <h1>
-              {RESERVAR_TITULO} <em>{RESERVAR_TITULO_DESTACADO}</em>
-            </h1>
-          </header>
-        )}
-        {!pausado && paso === 'pago' && (
-          <div className="rv-franja-simulacion" role="note" data-franja-simulacion>
-            {PAGO_FRANJA}
+      {/* Una sola página (LayoutReservar): la foto, el navbar, la fila de
+          título, el stepper y la card no se desmontan al cambiar de paso; los
+          pasos van adentro de la card. Toda la página entra en la pantalla
+          (100dvh) y nunca scrollea (ver reservar.css). */}
+      <LayoutReservar
+        paso={pausado ? 'pausadas' : paso}
+        titulo={titulo}
+        stepper={stepper}
+        stepperCompacto={conStepper ? paso : null}
+        extra={
+          <div className="rv-turnstile" aria-hidden="true">
+            {widget}
           </div>
-        )}
-        {/* Los dos steppers; el CSS muestra el compacto en mobile y en
-            pantallas bajas, y el de tabs en el resto. */}
-        {conStepper && (
-          <>
-            <StepperReserva paso={paso} />
-            <StepperCompacto paso={paso} />
-          </>
-        )}
-        <div className="rv-paso-area">{contenido}</div>
-      </ShellCuenta>
+        }
+        franja={
+          !pausado && paso === 'pago' ? (
+            <div className="rv-franja-simulacion" role="note" data-franja-simulacion>
+              {PAGO_FRANJA}
+            </div>
+          ) : null
+        }
+      >
+        {contenido}
+      </LayoutReservar>
     </ContextoReservar.Provider>
   )
+}
+
+/** /reservar/pago/resultado con el pago simulado aprobado. */
+function pagoAprobado(pathname, pago) {
+  if (!/\/reservar\/pago\/resultado\/?$/.test(pathname) || !pago?.respuesta) return false
+  try {
+    return estadoInterno(pago.respuesta) === 'aprobado'
+  } catch {
+    return false
+  }
 }
 
 /**

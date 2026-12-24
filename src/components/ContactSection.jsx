@@ -19,6 +19,7 @@ import {
 import { leerErrorOAuth, limpiarUrlRetorno } from "../features/reservas/persistenciaFlow";
 import { useReservasOnline } from "../features/reservas/useReservasOnline";
 import PildoraProximamente from "../features/reservas/PildoraProximamente";
+import { RESERVAS_ONLINE } from "../lib/flags";
 
 const ID_RESERVA_CARPAS_SOMBRILLAS = "Reserva de carpas / sombrillas";
 
@@ -97,8 +98,9 @@ export default function ContactSection() {
 
   function handleSelectAsunto(asuntoId) {
     // "Carpas & Sombrillas" es la reserva online: va a /reservar (salvo con
-    // las reservas online apagadas: entonces es una consulta más).
-    if (asuntoId === ID_RESERVA_CARPAS_SOMBRILLAS && reservasActivas !== false) {
+    // las reservas online apagadas, en la base o en la web —VITE_RESERVAS_ONLINE
+    // =off, producción—: entonces es una consulta más, como en main).
+    if (asuntoId === ID_RESERVA_CARPAS_SOMBRILLAS && RESERVAS_ONLINE && reservasActivas !== false) {
       navigate("/reservar");
       return;
     }
@@ -368,7 +370,7 @@ export default function ContactSection() {
                               <div className="flex-1 min-w-0">
                                 <h4 className="text-xs font-semibold uppercase tracking-[0.01em] font-display leading-tight truncate text-heading">
                                   {opt.label}
-                                  {opt.id === ID_RESERVA_CARPAS_SOMBRILLAS && reservasActivas === false && <PildoraProximamente />}
+                                  {opt.id === ID_RESERVA_CARPAS_SOMBRILLAS && RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
                                 </h4>
                                 <p className="text-[11px] text-muted mt-0.5 leading-tight truncate">
                                   {opt.desc}

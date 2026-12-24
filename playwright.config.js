@@ -16,6 +16,13 @@ const BASE_URL = `http://localhost:${PORT}`
 const PORT_SIMULADO = process.env.E2E_PORT_SIMULADO ?? String(Number(PORT) + 1)
 const BASE_URL_SIMULADO = `http://localhost:${PORT_SIMULADO}`
 const SOLO_SIMULADO = /pago-simulado[^/]*\.spec\.js/
+// Producción (12/2026): el build de main (CF_PAGES_BRANCH=main → reservas
+// online apagadas en la web, sin simulador) servido con `vite preview`, en el
+// puerto E2E_PORT + 2. Solo lo usa el proyecto `produccion` (produccion.spec.js).
+const PORT_PRODUCCION = process.env.E2E_PORT_PRODUCCION ?? String(Number(PORT) + 2)
+const BASE_URL_PRODUCCION = `http://localhost:${PORT_PRODUCCION}`
+const SOLO_PRODUCCION = /produccion\.spec\.js/
+const NI_SIMULADO_NI_PRODUCCION = [SOLO_SIMULADO, SOLO_PRODUCCION]
 
 export default defineConfig({
   testDir: './e2e',
@@ -40,16 +47,23 @@ export default defineConfig({
       timeout: 30000,
       env: { VITE_PAGO_ONLINE_MODO: 'simulado' },
     },
+    {
+      command: `pnpm exec vite build --outDir dist-produccion --emptyOutDir && pnpm exec vite preview --outDir dist-produccion --port ${PORT_PRODUCCION} --strictPort`,
+      url: BASE_URL_PRODUCCION,
+      reuseExistingServer: false,
+      timeout: 120000,
+      env: { CF_PAGES_BRANCH: 'main' },
+    },
   ],
   projects: [
     {
       name: 'mobile-360',
-      testIgnore: SOLO_SIMULADO,
+      testIgnore: NI_SIMULADO_NI_PRODUCCION,
       use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 800 }, hasTouch: true },
     },
     {
       name: 'mobile-390',
-      testIgnore: SOLO_SIMULADO,
+      testIgnore: NI_SIMULADO_NI_PRODUCCION,
       use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true },
     },
     // Tablet y desktop angosto: solo el header (navbar-cuenta.spec.js). Es
@@ -66,7 +80,7 @@ export default defineConfig({
     },
     {
       name: 'desktop-1440',
-      testIgnore: SOLO_SIMULADO,
+      testIgnore: NI_SIMULADO_NI_PRODUCCION,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     // Con VITE_PAGO_ONLINE_MODO=simulado: solo el spec del simulador.
@@ -84,6 +98,17 @@ export default defineConfig({
       name: 'simulado-1440',
       testMatch: SOLO_SIMULADO,
       use: { ...devices['Desktop Chrome'], baseURL: BASE_URL_SIMULADO, viewport: { width: 1440, height: 900 } },
+    },
+    // Build de producción (CF_PAGES_BRANCH=main): solo produccion.spec.js, a 1440 y 390.
+    {
+      name: 'produccion',
+      testMatch: SOLO_PRODUCCION,
+      use: { ...devices['Desktop Chrome'], baseURL: BASE_URL_PRODUCCION, viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'produccion-390',
+      testMatch: SOLO_PRODUCCION,
+      use: { ...devices['Desktop Chrome'], baseURL: BASE_URL_PRODUCCION, viewport: { width: 390, height: 844 }, hasTouch: true },
     },
   ],
 })

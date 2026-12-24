@@ -19,6 +19,7 @@ import { nombreCortoLocal } from '../../pedidos/mensaje'
 import { precio } from '../../pedidos/formato'
 import PildoraProximamente from '../../reservas/PildoraProximamente'
 import { useReservasOnline } from '../../reservas/useReservasOnline'
+import { RESERVAS_ONLINE, RUTA_RESERVAR } from '../../../lib/flags'
 
 export const VACIO_HOY = 'Todavía no tenés actividades programadas para hoy.'
 export const VACIO_PEDIDOS = 'Cuando pidas al café o al mercado desde tu carpa, tus pedidos van a aparecer acá.'
@@ -52,8 +53,8 @@ function Vacio({ icono, titulo, texto, conReservar = false }) {
       <h2>{titulo}</h2>
       {texto && <p>{texto}</p>}
       {conReservar && (
-        <Link className="yellow-button" to="/reservar">
-          <CalendarDays size={16} /> Reservar ahora {activo === false ? <PildoraProximamente /> : <ArrowUpRight size={15} />}
+        <Link className="yellow-button" to={RUTA_RESERVAR}>
+          <CalendarDays size={16} /> Reservar ahora {RESERVAS_ONLINE && activo === false ? <PildoraProximamente /> : <ArrowUpRight size={15} />}
         </Link>
       )}
     </div>

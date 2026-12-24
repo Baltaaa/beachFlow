@@ -10,6 +10,7 @@ import {
 import ChipCuenta, { PuntoAviso } from '../../features/cuenta/ChipCuenta'
 import PildoraProximamente from '../../features/reservas/PildoraProximamente'
 import { useReservasOnline } from '../../features/reservas/useReservasOnline'
+import { RESERVAS_ONLINE } from '../../lib/flags'
 import { useCuentaCliente } from '../../features/cuenta/useCuentaCliente'
 import { hayQueContinuar, leerErrorOAuth } from '../../features/reservas/persistenciaFlow'
 import { mensajeDeErrorOAuth } from '../../features/reservas/mensajes'
@@ -40,9 +41,11 @@ function pintarBarraNavegador(color) {
  *   oscuro: la carta y /reservar). Se ve como el header scrolleado.
  * - `ocultarEnCompacto`: /reservar, donde en mobile y en pantallas bajas manda
  *   el stepper compacto (la página no scrollea; ver reservar.css).
+ * - `forzarOscuro`: /reservar, siempre en el estado oscuro sobre la foto (no
+ *   cambia a claro ni a transparente).
  * Fuera de la landing, las secciones van a /#seccion y el logo a /.
  */
-export default function Navbar({ solido = false, ocultarEnCompacto = false }) {
+export default function Navbar({ solido = false, ocultarEnCompacto = false, forzarOscuro = false }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const enLanding = pathname === '/'
@@ -51,7 +54,7 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false }) {
   const { activo: reservasActivas } = useReservasOnline()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolledReal, setScrolled] = useState(false)
-  const scrolled = solido || scrolledReal
+  const scrolled = solido || forzarOscuro || scrolledReal
   const [theme, setTheme] = useState('dark')
   // Mobile: la cuenta vive adentro del burger; el punto de "vínculo
   // pendiente" se muestra sobre el burger para que no se pierda.
@@ -126,11 +129,20 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false }) {
     }, 150)
   }
 
-  const isDark = theme === 'dark'
+  const isDark = forzarOscuro || theme === 'dark'
 
   useEffect(() => {
     pintarBarraNavegador(!scrolled ? COLOR_HEADER.hero : isDark ? COLOR_HEADER.oscuro : COLOR_HEADER.claro)
   }, [scrolled, isDark])
+
+  // RESERVÁ: /reservar (la reserva online en 3 pasos) o, con las reservas
+  // online apagadas en la web (VITE_RESERVAS_ONLINE=off, producción), el
+  // cotizador como antes de /reservar.
+  const irAReservar = () => {
+    if (RESERVAS_ONLINE) navigate('/reservar')
+    else if (enLanding) scrollToSection('contacto')
+    else navigate('/#contacto')
+  }
 
   const irAlInicio = () => {
     if (enLanding) window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -233,13 +245,12 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false }) {
 
           <div className="justify-self-end flex items-center gap-3" data-grupo-derecha>
             <button
-              // RESERVÁ lleva a /reservar (la reserva online en 3 pasos).
-              onClick={() => navigate('/reservar')}
+              onClick={irAReservar}
               data-reserva-navbar
               className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 text-[11px] 2xl:text-xs shadow-lg active:scale-95"
             >
               RESERVÁ
-              {reservasActivas === false && <PildoraProximamente />}
+              {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
             </button>
             {/* Fase 6B: cuenta del cliente, último elemento del header. */}
             <ChipCuenta variante="desktop" alinear="derecha" claseBoton={`${desktopPillClass} ${desktopTextClass}`} />
@@ -271,13 +282,12 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false }) {
           {/* RESERVÁ siempre a la vista; la cuenta va adentro del burger. */}
           <div className="flex items-center gap-2 shrink-0" data-grupo-derecha>
             <button
-              // RESERVÁ lleva a /reservar (la reserva online en 3 pasos).
-              onClick={() => navigate('/reservar')}
+              onClick={irAReservar}
               data-reserva-navbar
               className="btn-primary h-10 py-0 px-4 min-[380px]:px-5 text-[11px] shadow-lg active:scale-95"
             >
               RESERVÁ
-              {reservasActivas === false && <PildoraProximamente />}
+              {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}

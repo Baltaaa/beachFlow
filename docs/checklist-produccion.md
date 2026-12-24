@@ -1,6 +1,6 @@
 # Checklist de producción — Mi Prius + fase 4B (lunes 21/12/2026)
 
-Se publica **toda** la rama `fase4b-reservas` (que ya incluye el commit `8133e1a`) más `feat/mi-prius-qr`, con las reservas online **apagadas** (`config_reservas_publicas.activo = false`). Rama de producción en Cloudflare Pages: `main`.
+Se publica **toda** la rama `fase4b-reservas` con las reservas online **apagadas del lado de la web**: el build de `main` resuelve `VITE_RESERVAS_ONLINE=off` solo (`CF_PAGES_BRANCH=main`, ver `src/lib/resolverFlags.js` y CLAUDE.md). **`config_reservas_publicas.activo` no se toca** (la usa el preview, que comparte la base). Rama de producción en Cloudflare Pages: `main`.
 
 > Nada de esto se ejecuta solo. Cada paso con SQL o con push lo corre o lo aprueba el dueño.
 
@@ -24,7 +24,7 @@ Estado al 22/12:
 | Migración | Estado |
 |---|---|
 | `mi_prius_locales_carta_pedidos` (Parte C) | ✅ aplicada (versión `20261222041326`) |
-| `mi_prius_regla_2b_unidad` (Parte F) | ⏳ pendiente — se aplica a mano (abajo) |
+| `mi_prius_regla_2b_unidad` (Parte F) | ✅ aplicada (versión `20261222191004`) |
 
 - [ ] **Parte F**: correr `aplicar_regla_2b_manual.sql` (entregado aparte; es la migración de priusApp `20261218195500_mi_prius_regla_2b_unidad.sql` + su registro en el historial) en el SQL Editor (una transacción; registra la migración en `supabase_migrations.schema_migrations`; si ya estaba aplicada, corta sin hacer nada).
 - [ ] **Verificación**: correr `verificar_mi_prius_real.sql` (entregado aparte; es `supabase/tests/20261218_mi_prius_pruebas.sql` de priusApp + la consulta de permisos; termina en error a propósito → no deja nada). Todas las líneas `OK`, cero `ERROR`, y los permisos:
@@ -33,18 +33,14 @@ Estado al 22/12:
   - `crear_pedido_local`, `rangos_unidades`: `anon` y `authenticated`.
   - `pedidos_locales`: `authenticated` solo `SELECT` y `UPDATE (estado)`; `anon` nada. La secuencia de `numero`, sin permisos para `anon`/`authenticated`.
 - [ ] En priusApp, renombrar los archivos de migración a la versión real del historial y commitear (`chore(db): alinear nombres de migraciones con el historial`).
-- [ ] **Interruptor de reservas** (afecta también a Preview: es la misma base). Correr antes del deploy:
-      ```sql
-      update public.config_reservas_publicas set activo = false, updated_at = now() where id = true;
-      ```
-      Del lado del servidor ya está cubierto: con `activo = false`, `crear_reserva_publica()` responde `reservas_desactivadas` (verificado). `cotizar()` y `disponibilidad_publica()` no miran `activo` (solo leen).
+- [x] ~~Interruptor de reservas en la base~~ (24/12: **reemplazado** por `VITE_RESERVAS_ONLINE`, del lado de la web; `activo` queda en `true` para el preview).
 
 ## 2. Cloudflare Pages (variables de producción)
 
 - [ ] `VITE_PAGO_ONLINE_MODO=off` (o sin definir: el default es `off`). **Nunca** `simulado` en producción.
 - [ ] `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_N8N_WEBHOOK_URL`: las mismas de hoy.
 - [ ] `VITE_TURNSTILE_SITE_KEY`: la clave real del sitio (no la de prueba `1x000…AA`).
-- [ ] **No** existe `VITE_RESERVAS_ONLINE`: el interruptor es solo `config_reservas_publicas.activo`.
+- [ ] `VITE_RESERVAS_ONLINE` y `VITE_PAGO_ONLINE_MODO`: **sin cargar** en Production (se resuelven `off` solas en `main`). Cargarlas solo para forzar un valor.
 - [ ] Ninguna service role key en variables `VITE_*` (todo `VITE_*` termina en el bundle público).
 
 ## 3. Supabase Auth

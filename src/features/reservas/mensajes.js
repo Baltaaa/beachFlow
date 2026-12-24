@@ -109,6 +109,17 @@ export const PASOS_RESERVAR = [
   { id: 'confirmar', label: 'Confirmar', titulo: 'Confirmá tu reserva', ruta: '/reservar/confirmar' },
 ]
 
+// Fila de título de /reservar (LayoutReservar), una por paso: el eyebrow y el
+// texto con su segunda parte en dorado (<em>).
+export const TITULOS_RESERVAR = {
+  fechas: { eyebrow: RESERVAR_EYEBROW, texto: RESERVAR_TITULO, destacado: RESERVAR_TITULO_DESTACADO },
+  lugar: { eyebrow: 'Paso 2 de 3', texto: 'Elegí', destacado: 'tu lugar' },
+  confirmar: { eyebrow: 'Paso 3 de 3', texto: 'Confirmá', destacado: 'tu reserva' },
+  pago: { eyebrow: 'Paso 3 de 3', texto: 'Pago', destacado: 'online', chip: 'Simulación' },
+  listo: { eyebrow: 'Listo', texto: 'Tu', destacado: 'reserva' },
+  listoSimulado: { eyebrow: 'Listo', texto: 'Pago aprobado', destacado: '(simulación)' },
+}
+
 export const FECHAS_TITULO = '¿Cuándo venís?'
 export const STEPPER_VOLVER_INICIO = 'Volver al inicio'
 export const PERSONAS_TEXTO = (n) => `${n} persona${n === 1 ? '' : 's'}`

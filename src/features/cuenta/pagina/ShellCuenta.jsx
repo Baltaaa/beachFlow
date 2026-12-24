@@ -64,7 +64,7 @@ export default function ShellCuenta({
   const clases = ['prius-account', 'app-shell', pantalla && 'rv-pantalla', ancho && 'rv-ancho'].filter(Boolean).join(' ')
   return (
     <>
-      <Navbar solido={!titulo} ocultarEnCompacto={pantalla} />
+      <Navbar solido={!titulo} ocultarEnCompacto={pantalla} forzarOscuro={pantalla} />
       <div className={clases}>
         <main id="inicio" data-theme={fondo ? 'dark' : 'light'}>
           {!titulo && <div className="shell-lugar-navbar" aria-hidden="true" />}

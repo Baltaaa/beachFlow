@@ -330,6 +330,31 @@ export const PANTALLAS_PISO = [[568, 320], [844, 340]]
  * (salvo el plano, que es copia exacta del CRM y se agranda con zoom).
  * Devuelve qué contenedores scrollean por dentro (para el reporte).
  */
+/**
+ * /reservar en una sola página (LayoutReservar): la card única está, desde
+ * 768px con la foto de fondo y el mismo ancho en todos los pasos
+ * (min(1120px, 100% − 48px)); el navbar, si se ve, en su estado oscuro.
+ */
+export async function verificarShellReservar(page) {
+  const shell = await page.evaluate(() => {
+    const hoja = document.querySelector('[data-hoja-reservar]')
+    const fondo = document.querySelector('.rv-fondo')
+    const nav = [...document.querySelectorAll('[data-navbar]')].find((h) => getComputedStyle(h).display !== 'none')
+    return {
+      hoja: hoja ? hoja.getBoundingClientRect().width : null,
+      vw: document.documentElement.clientWidth,
+      fondo: !!fondo && getComputedStyle(fondo).display !== 'none' && fondo.getBoundingClientRect().height > 0,
+      nav: nav ? getComputedStyle(nav.firstElementChild).backgroundColor : null,
+    }
+  })
+  expect(shell.hoja, 'la card única de /reservar').not.toBeNull()
+  if (shell.vw >= 768) {
+    expect(shell.fondo, 'la foto de fondo').toBe(true)
+    expect(Math.abs(shell.hoja - Math.min(1120, shell.vw - 48)), 'la card, del mismo ancho en todos los pasos').toBeLessThanOrEqual(1)
+  }
+  if (shell.nav) expect(shell.nav, 'el navbar en su estado oscuro').toBe('rgba(16, 26, 34, 0.85)')
+}
+
 export async function verificarSinScroll(page, boton, { piso = false } = {}) {
   const medida = await page.evaluate(() => ({
     sh: document.documentElement.scrollHeight,
@@ -338,6 +363,7 @@ export async function verificarSinScroll(page, boton, { piso = false } = {}) {
     iw: window.innerWidth,
   }))
   expect(medida.sh, 'la página no scrollea en vertical').toBeLessThanOrEqual(medida.ih)
+  await verificarShellReservar(page)
   expect(medida.sw, 'ni en horizontal').toBeLessThanOrEqual(medida.iw)
   await expect(boton).toBeInViewport({ ratio: 1 })
   const tocable = await boton.evaluate((el) => {

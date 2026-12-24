@@ -4,9 +4,11 @@ import { PASOS_RESERVAR, STEPPER_VOLVER_INICIO } from '../mensajes'
 
 // "1 Fechas · 2 Lugar · 3 Confirmar" con el dibujo de los tabs de Mi cuenta
 // (.tabs / .tab.active). Los pasos ya hechos son links para volver; los
-// siguientes no se pueden tocar.
+// siguientes no se pueden tocar. En Listo ('listo') los tres están hechos y
+// ninguno es link (la reserva ya está creada).
 export default function StepperReserva({ paso }) {
-  const actual = PASOS_RESERVAR.findIndex((p) => p.id === paso)
+  const listo = paso === 'listo'
+  const actual = listo ? PASOS_RESERVAR.length : PASOS_RESERVAR.findIndex((p) => p.id === paso)
   return (
     <nav className="tabs rv-stepper" aria-label="Pasos de la reserva" data-stepper-reserva>
       {PASOS_RESERVAR.map((p, i) => {
@@ -21,6 +23,13 @@ export default function StepperReserva({ paso }) {
         if (i === actual) {
           return (
             <span key={p.id} className="tab active" aria-current="step">
+              {contenido}
+            </span>
+          )
+        }
+        if (i < actual && listo) {
+          return (
+            <span key={p.id} className="tab rv-paso-hecho">
               {contenido}
             </span>
           )
