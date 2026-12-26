@@ -1,24 +1,77 @@
 import { useState, useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Menu,
   X,
   LayoutGrid,
-  Calendar,
+  UtensilsCrossed,
   MessageSquare,
-  ArrowRight,
-  Phone,
 } from 'lucide-react'
+import ChipCuenta, { PuntoAviso } from '../../features/cuenta/ChipCuenta'
+import PildoraProximamente from '../../features/reservas/PildoraProximamente'
+import { useReservasOnline } from '../../features/reservas/useReservasOnline'
+import { RESERVAS_ONLINE } from '../../lib/flags'
+import { useCuentaCliente } from '../../features/cuenta/useCuentaCliente'
+import { hayQueContinuar, leerErrorOAuth } from '../../features/reservas/persistenciaFlow'
+import { mensajeDeErrorOAuth } from '../../features/reservas/mensajes'
+
+// Filas del menú burger (secciones y cuenta, mismo dibujo).
+const FILA_MENU = 'flex items-center gap-3 py-4 px-[18px] rounded-2xl border border-white/10 bg-white/[0.04] mb-2.5 cursor-pointer text-left'
+const ETIQUETA_MENU = 'text-[15px] font-semibold uppercase tracking-[0.02em] text-white font-display'
 
 const SECTIONS = [
   { id: 'servicios', label: 'Playa & Servicios', icon: LayoutGrid },
-  { id: 'eventos', label: 'Salón de Eventos', icon: Calendar },
+  { id: 'mercado-playa', label: 'Mercado Playa', icon: UtensilsCrossed },
   { id: 'testimonios', label: 'Opiniones', icon: MessageSquare },
 ]
 
-export default function Navbar() {
+// Color de la barra del navegador en el celular (meta theme-color): el mismo
+// del header en cada estado. Arriba de todo, sobre el hero oscuro, el ink-950.
+const COLOR_HEADER = { oscuro: '#101A22', claro: '#F6F6F4', hero: '#0B1116' }
+
+function pintarBarraNavegador(color) {
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta && meta.getAttribute('content') !== color) meta.setAttribute('content', color)
+}
+
+/**
+ * El header de toda la web: la landing, Mi Prius, la carta de cada local,
+ * /r/:codigo y /reservar.
+ * - `solido`: sin el estado transparente de arriba de todo (páginas sin hero
+ *   oscuro: la carta y /reservar). Se ve como el header scrolleado.
+ * - `ocultarEnCompacto`: /reservar, donde en mobile y en pantallas bajas manda
+ *   el stepper compacto (la página no scrollea; ver reservar.css).
+ * - `forzarOscuro`: /reservar, siempre en el estado oscuro sobre la foto (no
+ *   cambia a claro ni a transparente).
+ * Fuera de la landing, las secciones van a /#seccion y el logo a /.
+ */
+export default function Navbar({ solido = false, ocultarEnCompacto = false, forzarOscuro = false }) {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const enLanding = pathname === '/'
+  // Reservas online apagadas (config_reservas_publicas.activo = false): RESERVÁ
+  // sigue llevando a /reservar, que muestra "Próximamente" con salidas.
+  const { activo: reservasActivas } = useReservasOnline()
   const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [scrolledReal, setScrolled] = useState(false)
+  const scrolled = solido || forzarOscuro || scrolledReal
   const [theme, setTheme] = useState('dark')
+  // Mobile: la cuenta vive adentro del burger; el punto de "vínculo
+  // pendiente" se muestra sobre el burger para que no se pierda.
+  const { sesion, cuenta } = useCuentaCliente()
+  const cuentaPendiente = !!sesion && cuenta?.vinculo === 'pendiente'
+  // Vuelta de un "Ingresar" del navbar con error (canceló, alta cerrada…).
+  // Si hay un flow de reserva guardado, el mensaje lo muestra el Paso 4.
+  const [avisoLogin, setAvisoLogin] = useState(() => {
+    const error = leerErrorOAuth()
+    return error && !hayQueContinuar() ? mensajeDeErrorOAuth(error) : null
+  })
+
+  useEffect(() => {
+    if (!avisoLogin) return
+    const t = setTimeout(() => setAvisoLogin(null), 7000)
+    return () => clearTimeout(t)
+  }, [avisoLogin])
 
   // El header lee el atributo data-theme de la sección que tiene detrás
   // (seteado en LandingPage.jsx en cada bloque) para pasar de modo oscuro
@@ -67,27 +120,54 @@ export default function Navbar() {
 
   const scrollToSection = (id) => {
     setIsOpen(false)
+    if (!enLanding) {
+      navigate(`/#${id}`)
+      return
+    }
     setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }, 150)
   }
 
-  const isDark = theme === 'dark'
+  const isDark = forzarOscuro || theme === 'dark'
+
+  useEffect(() => {
+    pintarBarraNavegador(!scrolled ? COLOR_HEADER.hero : isDark ? COLOR_HEADER.oscuro : COLOR_HEADER.claro)
+  }, [scrolled, isDark])
+
+  // RESERVÁ: /reservar (la reserva online en 3 pasos) o, con las reservas
+  // online apagadas en la web (VITE_RESERVAS_ONLINE=off, producción), el
+  // cotizador como antes de /reservar.
+  const irAReservar = () => {
+    if (RESERVAS_ONLINE) navigate('/reservar')
+    else if (enLanding) scrollToSection('contacto')
+    else navigate('/#contacto')
+  }
+
+  const irAlInicio = () => {
+    if (enLanding) window.scrollTo({ top: 0, behavior: 'smooth' })
+    else navigate('/')
+  }
+  const ocultar = ocultarEnCompacto ? ' navbar-oculto-compacto' : ''
 
   // --- Clases derivadas del estado (scrolled x theme), desktop ---
   const desktopInnerClass = !scrolled
     ? 'max-w-[1200px] h-[88px] bg-transparent border-transparent px-8'
     : isDark
-      ? 'max-w-[1200px] h-[60px] bg-neutral-950/85 border-transparent shadow-[0_0_20px_rgba(242,202,80,0.18),0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-lg px-6'
-      : 'max-w-[1200px] h-[60px] bg-white/[0.78] border-black/[0.08] shadow-[0_10px_30px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] backdrop-blur-lg px-6'
+      ? 'max-w-[1200px] h-[60px] bg-ink-900/85 border-transparent shadow-[0_0_20px_rgba(247,201,67,0.18),0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-lg px-6'
+      : 'max-w-[1200px] h-[60px] bg-white/[0.78] border-line shadow-[0_10px_30px_rgba(24,36,45,0.08),0_2px_8px_rgba(24,36,45,0.04)] backdrop-blur-lg px-6'
 
   const desktopTextClass = !scrolled
-    ? 'text-white/85'
-    : isDark ? 'text-white/80' : 'text-black/65'
+    ? 'text-on-dark'
+    : isDark ? 'text-on-dark' : 'text-strong'
+
+  // Dorado del nav: gold-nav sobre oscuro/foto, gold-ink sobre el header claro.
+  const desktopGoldClass = scrolled && !isDark ? 'text-gold-ink' : 'text-gold-nav'
+  const desktopHoverClass = scrolled && !isDark ? 'hover:text-gold-ink' : ''
 
   const desktopPillClass = !scrolled
     ? 'bg-white/10 border-white/15'
-    : isDark ? 'bg-white/5 border-white/10' : 'bg-black/[0.04] border-black/10'
+    : isDark ? 'bg-ink-850 border-ink-700' : 'bg-white border-line'
 
   // --- Estilos del header mobile: flota transparente arriba de todo (estado
   // original, sin tocar) y solo adopta el tratamiento "sticky" (fondo, blur,
@@ -106,117 +186,138 @@ export default function Navbar() {
   const mobileDarkLayerStyle = {
     ...mobileLayerBase,
     opacity: scrolled && isDark ? 1 : 0,
-    background: 'linear-gradient(to bottom, rgba(10,10,10,0.92), rgba(10,10,10,0.8))',
+    background: 'linear-gradient(to bottom, rgba(16,26,34,0.92), rgba(16,26,34,0.8))', // ink-900
     borderBottom: '1px solid rgba(255,255,255,0.08)',
     boxShadow: '0 4px 20px rgba(0,0,0,0.35)',
   }
   const mobileLightLayerStyle = {
     ...mobileLayerBase,
     opacity: scrolled && !isDark ? 1 : 0,
-    background: 'linear-gradient(to bottom, rgba(249,249,249,0.92), rgba(249,249,249,0.8))',
-    borderBottom: '1px solid rgba(0,0,0,0.06)',
+    background: 'linear-gradient(to bottom, rgba(246,246,244,0.92), rgba(246,246,244,0.8))', // canvas
+    borderBottom: '1px solid var(--line)',
     boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
   }
 
   const mobileBurgerClass = !scrolled
     ? 'border-white/15 bg-white/10 text-white'
     : isDark
-      ? 'border-white/[0.12] bg-white/[0.08] text-white'
-      : 'border-black/10 bg-black/5 text-black'
+      ? 'border-ink-700 bg-ink-850 text-white'
+      : 'border-line bg-white text-strong'
 
   return (
     <>
       {/* ===== Desktop / Tablet ===== */}
-      <header className="hidden md:block fixed z-50 left-0 right-0 mx-auto top-4 px-8 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]">
-        <div className={`mx-auto relative flex items-center justify-between gap-4 border transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full ${desktopInnerClass}`}>
+      <header data-navbar className={`hidden md:block fixed z-50 left-0 right-0 mx-auto top-4 px-8 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]${ocultar}`}>
+        <div className={`mx-auto relative grid grid-cols-[1fr_auto_1fr] items-center gap-4 border transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] rounded-full ${desktopInnerClass}`}>
 
-          <div className="flex items-center shrink-0">
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
-            >
-              <img
-                src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
-                alt="Prius Playa Grande"
-                className="w-auto object-contain transition-all duration-500 ease-out"
-                style={{ height: scrolled ? 34 : 62 }}
-              />
-            </button>
-          </div>
+          <button
+            onClick={irAlInicio}
+            className="justify-self-start bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
+          >
+            <img
+              src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
+              alt="Prius Playa Grande"
+              className="w-auto object-contain transition-all duration-500 ease-out"
+              style={{ height: scrolled ? 44 : 80 }}
+            />
+          </button>
 
-          <nav className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2 transition-all duration-700">
+          {/* Grilla 1fr · auto · 1fr: la navegación queda centrada en el
+              header (como en producción) mientras el grupo de la derecha entra
+              en su mitad; si no entra (768–1023px, o el chip de cuenta con
+              nombre y unidad), la columna de la derecha crece y la navegación
+              se corre solo lo necesario. Nunca se pisan. */}
+          <nav className="flex items-center justify-center gap-1 lg:gap-2 transition-all duration-700">
             {SECTIONS.map((sec) => {
               const Icon = sec.icon
               return (
                 <button
                   key={sec.id}
                   onClick={() => scrollToSection(sec.id)}
-                  className={`flex items-center gap-2 px-4 py-2 text-[10px] 2xl:text-xs font-bold tracking-[0.15em] uppercase cursor-pointer transition-colors duration-400 hover:text-gold ${desktopTextClass}`}
+                  className={`nav-link flex items-center gap-2 px-2 lg:px-4 py-2 whitespace-nowrap text-[11px] lg:text-[12px] 2xl:text-[13px] cursor-pointer ${desktopTextClass} ${desktopHoverClass}`}
                 >
-                  <Icon size={12} className="text-gold shrink-0" />
+                  <Icon size={14} className={`shrink-0 ${desktopGoldClass}`} />
                   <span>{sec.label}</span>
                 </button>
               )
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href="https://wa.me/542235765482"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[10px] 2xl:text-xs font-semibold transition-colors duration-400 cursor-pointer border ${desktopPillClass} ${desktopTextClass}`}
-            >
-              <svg className="w-3.5 h-3.5 fill-[#25D366]" viewBox="0 0 24 24">
-                <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.758.459 3.474 1.33 4.982L2 22l5.176-1.332c1.458.796 3.097 1.215 4.832 1.216h.004c5.507 0 9.99-4.479 9.99-9.985 0-2.667-1.039-5.176-2.927-7.062A9.927 9.927 0 0 0 12.012 2zm0 18.334h-.003c-1.488 0-2.947-.4-4.218-1.155l-.302-.18-3.132.806.835-3.042-.198-.312a8.318 8.318 0 0 1-1.272-4.464c0-4.587 3.733-8.318 8.322-8.318 2.222 0 4.312.866 5.882 2.436a8.27 8.27 0 0 1 2.433 5.883c0 4.588-3.733 8.318-8.322 8.318zm4.562-6.229c-.25-.125-1.48-.73-1.71-.813-.23-.083-.397-.125-.563.125-.166.25-.646.813-.791.979-.145.166-.291.187-.541.062-.25-.125-1.056-.39-2.012-1.242-.744-.663-1.247-1.482-1.393-1.732-.146-.25-.015-.385.11-.51.112-.112.25-.291.375-.437.125-.146.166-.25.25-.417.083-.166.042-.312-.021-.437-.062-.125-.563-1.354-.771-1.854-.203-.488-.41-.422-.563-.43-.145-.007-.312-.01-.479-.01-.167 0-.437.062-.666.312-.229.25-.875.854-.875 2.083 0 1.229.896 2.417 1.021 2.583.125.167 1.763 2.693 4.272 3.776.597.258 1.063.412 1.426.528.599.19 1.144.163 1.575.099.481-.072 1.48-.604 1.688-1.188.208-.583.208-1.083.146-1.188-.063-.104-.229-.166-.479-.291z" />
-              </svg>
-              <span className="uppercase">Contacto</span>
-            </a>
-
+          <div className="justify-self-end flex items-center gap-3" data-grupo-derecha>
             <button
-              onClick={() => scrollToSection('contacto')}
-              className="h-9 2xl:h-10 cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 2xl:px-7 text-[10px] 2xl:text-xs font-bold uppercase tracking-wider transition-all duration-500 bg-gold text-prius-black hover:bg-gold-hover shadow-lg font-display active:scale-95"
+              onClick={irAReservar}
+              data-reserva-navbar
+              className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 text-[11px] 2xl:text-xs shadow-lg active:scale-95"
             >
               RESERVÁ
+              {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
             </button>
+            {/* Fase 6B: cuenta del cliente, último elemento del header. */}
+            <ChipCuenta variante="desktop" alinear="derecha" claseBoton={`${desktopPillClass} ${desktopTextClass}`} />
           </div>
         </div>
       </header>
 
       {/* ===== Mobile ===== */}
       <header
-        className={`md:hidden fixed inset-x-0 top-0 z-50 box-border transition-[height] duration-500 ease-out ${scrolled ? 'h-16' : 'h-24'}`}
+        data-navbar
+        className={`md:hidden fixed inset-x-0 top-0 z-50 box-border transition-[height] duration-500 ease-out ${scrolled ? 'h-16' : 'h-24'}${ocultar}`}
       >
         <div style={mobileDarkLayerStyle} />
         <div style={mobileLightLayerStyle} />
 
-        <div className="relative h-full flex items-center justify-between px-8">
+        <div className="relative h-full flex items-center justify-between gap-3 px-4 sm:px-6">
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
+            onClick={irAlInicio}
+            className="shrink-0 bg-transparent px-0 inline-flex items-center justify-center cursor-pointer"
           >
             <img
               src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
               alt="Prius Playa Grande"
               className="w-auto object-contain transition-all duration-500 ease-out"
-              style={{ height: scrolled ? 36 : 58 }}
+              style={{ height: scrolled ? 36 : 64 }}
             />
           </button>
 
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className={`flex items-center justify-center size-9 rounded-full border cursor-pointer transition-colors duration-400 ${mobileBurgerClass}`}
-            aria-label="Menu"
-          >
-            {isOpen ? <X size={17} /> : <Menu size={17} />}
-          </button>
+          {/* RESERVÁ siempre a la vista; la cuenta va adentro del burger. */}
+          <div className="flex items-center gap-2 shrink-0" data-grupo-derecha>
+            <button
+              onClick={irAReservar}
+              data-reserva-navbar
+              className="btn-primary h-10 py-0 px-4 min-[380px]:px-5 text-[11px] shadow-lg active:scale-95"
+            >
+              RESERVÁ
+              {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
+            </button>
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className={`relative flex items-center justify-center size-11 rounded-full border cursor-pointer transition-colors duration-400 ${mobileBurgerClass}`}
+              aria-label="Menu"
+              aria-expanded={isOpen}
+            >
+              {isOpen ? <X size={18} /> : <Menu size={18} />}
+              {cuentaPendiente && !isOpen && <PuntoAviso anillo={scrolled && !isDark ? 'ring-white' : 'ring-ink-900'} />}
+            </button>
+          </div>
         </div>
       </header>
 
+      {avisoLogin && (
+        <div
+          role="status"
+          className="fixed z-[60] left-1/2 -translate-x-1/2 top-24 md:top-28 w-[calc(100%-32px)] max-w-md bg-white text-strong text-xs leading-relaxed rounded-2xl border border-line shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)] px-4 py-3 flex items-start justify-between gap-3 animate-premium-fade"
+        >
+          <span>{avisoLogin}</span>
+          <button type="button" onClick={() => setAvisoLogin(null)} aria-label="Cerrar aviso" className="shrink-0 text-faint hover:text-strong cursor-pointer">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       {/* Menú Mobile Fullscreen */}
       {isOpen && (
-        <div className="md:hidden fixed inset-0 z-[45] bg-neutral-950/[0.96] backdrop-blur-md flex flex-col pt-[88px] px-[22px] pb-8 box-border animate-premium-fade">
-          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gold font-display mb-4 block">
+        <div className="md:hidden fixed inset-0 z-[45] bg-ink-900/[0.96] backdrop-blur-md flex flex-col overflow-y-auto overscroll-contain pt-[88px] px-[22px] pb-8 box-border animate-premium-fade">
+          <span className="kicker mb-4">
             Navegación
           </span>
 
@@ -227,10 +328,10 @@ export default function Navbar() {
                 <button
                   key={sec.id}
                   onClick={() => scrollToSection(sec.id)}
-                  className="flex items-center gap-3 py-4 px-[18px] rounded-2xl border border-white/[0.06] bg-white/[0.03] mb-2.5 cursor-pointer"
+                  className={FILA_MENU}
                 >
-                  <Icon size={16} className="text-gold shrink-0" />
-                  <span className="text-[15px] font-bold uppercase tracking-wide text-white font-display">
+                  <Icon size={16} className="text-gold-nav shrink-0" />
+                  <span className={ETIQUETA_MENU}>
                     {sec.label}
                   </span>
                 </button>
@@ -238,27 +339,8 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="mt-auto space-y-3 pt-6 border-t border-white/10">
-            <button
-              onClick={() => scrollToSection('contacto')}
-              className="w-full py-4 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gold text-prius-black shadow-xl font-display flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>RESERVÁ TU LUGAR</span>
-              <ArrowRight size={14} />
-            </button>
+          <ChipCuenta variante="menu" claseFila={FILA_MENU} claseEtiqueta={ETIQUETA_MENU} alNavegar={() => setIsOpen(false)} />
 
-            <a
-              href="https://wa.me/542235765482"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-3.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/5 text-white border border-white/10 font-display"
-            >
-              <svg className="w-3.5 h-3.5 fill-[#25D366]" viewBox="0 0 24 24">
-                <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.758.459 3.474 1.33 4.982L2 22l5.176-1.332c1.458.796 3.097 1.215 4.832 1.216h.004c5.507 0 9.99-4.479 9.99-9.985 0-2.667-1.039-5.176-2.927-7.062A9.927 9.927 0 0 0 12.012 2zm0 18.334h-.003c-1.488 0-2.947-.4-4.218-1.155l-.302-.18-3.132.806.835-3.042-.198-.312a8.318 8.318 0 0 1-1.272-4.464c0-4.587 3.733-8.318 8.322-8.318 2.222 0 4.312.866 5.882 2.436a8.27 8.27 0 0 1 2.433 5.883c0 4.588-3.733 8.318-8.322 8.318zm4.562-6.229c-.25-.125-1.48-.73-1.71-.813-.23-.083-.397-.125-.563.125-.166.25-.646.813-.791.979-.145.166-.291.187-.541.062-.25-.125-1.056-.39-2.012-1.242-.744-.663-1.247-1.482-1.393-1.732-.146-.25-.015-.385.11-.51.112-.112.25-.291.375-.437.125-.146.166-.25.25-.417.083-.166.042-.312-.021-.437-.062-.125-.563-1.354-.771-1.854-.203-.488-.41-.422-.563-.43-.145-.007-.312-.01-.479-.01-.167 0-.437.062-.666.312-.229.25-.875.854-.875 2.083 0 1.229.896 2.417 1.021 2.583.125.167 1.763 2.693 4.272 3.776.597.258 1.063.412 1.426.528.599.19 1.144.163 1.575.099.481-.072 1.48-.604 1.688-1.188.208-.583.208-1.083.146-1.188-.063-.104-.229-.166-.479-.291z" />
-              </svg>
-              <span>WHATSAPP</span>
-            </a>
-          </div>
         </div>
       )}
     </>

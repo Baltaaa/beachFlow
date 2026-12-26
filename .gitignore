@@ -9,6 +9,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# Build de producción del proyecto e2e `produccion` (playwright.config.js).
+dist-produccion
 *.local
 
 # Editor directories and files
@@ -24,5 +26,18 @@ dist-ssr
 node_modules
 dist
 .env
+# Cualquier otro .env (p. ej. .env.local con la service role de cargar-carta.mjs): nunca se commitea.
+.env.*
+!.env.example
 .vite
 .dyad/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Referencia visual de Bolt (no se commitea)
+referencia-bolt/
+referencia-bolt.zip
+qr-print/
+scripts/qr-placa/assets/.laboyita-logo.raster.png

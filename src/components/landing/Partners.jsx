@@ -7,10 +7,10 @@ export default function Partners() {
   ]
 
   return (
-    <section className="py-12 md:py-16 bg-white border-b border-hairline overflow-hidden select-none">
-      <div className="max-w-[1920px] mx-auto px-margin-mobile md:px-margin-desktop mb-8">
+    <section className="py-12 md:py-16 bg-canvas border-b border-line overflow-hidden select-none">
+      <div className="max-w-[1920px] mx-auto px-margin-mobile sm:px-6 lg:px-margin-desktop mb-8">
         <div className="max-w-[1440px] mx-auto">
-          <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-[0.3em] text-prius-black/40 block font-display">
+          <span className="kicker-light flex">
             Socios Estratégicos
           </span>
         </div>
@@ -19,8 +19,8 @@ export default function Partners() {
       {/* Infinite marquee track */}
       <div className="relative w-full overflow-hidden flex">
         {/* Left & right fade gradients */}
-        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-canvas to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-canvas to-transparent z-10 pointer-events-none" />
 
         <div className="flex w-max animate-marquee grayscale opacity-60 hover:opacity-100 transition-opacity duration-300">
           {/* Duplicate set 1 */}

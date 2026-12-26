@@ -1,0 +1,2 @@
+/* Píldora "Próximamente" de los CTA de reserva (landing y Mi Prius). */
+.pildora-proximamente { display: inline-flex; align-items: center; margin-left: 6px; padding: 3px 7px; border-radius: 999px; color: #f4c83f; background: #0b1116; font: 800 9px/1 'DM Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }

@@ -1,0 +1,309 @@
+/*
+ * Mi cuenta — CSS del diseño de Bolt (proyecto sb1-nmslqjsj), copiado tal cual
+ * de referencia-bolt/mi-cuenta.reference.css. Todo scopeado bajo .prius-account
+ * para que las clases genéricas (.tabs, .avatar, .topbar…) no pisen la landing.
+ * Se importa solo desde features/cuenta/pagina/ShellCuenta.jsx.
+ *
+ * Única diferencia con la referencia: los resets genéricos van con
+ * :where(.prius-account) (especificidad cero) para no pisar las utilidades de
+ * Tailwind de componentes compartidos (BotonGoogle).
+ *
+ * Al final, "Extensiones": piezas con datos reales que Bolt no dibuja (filas de
+ * reservas y unidades, detalle con QR, badges por estado, placeholders),
+ * armadas con los mismos valores de la referencia.
+ */
+.prius-account {
+  font-family: 'DM Sans', sans-serif;
+  color: #172029;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+/* Resets genéricos con especificidad cero (:where): si no, `.prius-account a`
+   (0,1,1) le ganaba a las utilidades de Tailwind (0,1,0) de componentes que
+   viven adentro, como BotonGoogle (text-xs salía a 16px). */
+:where(.prius-account) *, :where(.prius-account) *::before, :where(.prius-account) *::after { box-sizing: border-box; }
+:where(.prius-account) button, :where(.prius-account) a { font: inherit; }
+:where(.prius-account) button { cursor: pointer; }
+:where(.prius-account) a { color: inherit; text-decoration: none; }
+
+.prius-account.app-shell { min-height: 100vh; min-height: 100svh; background: #f6f6f4; }
+
+/* ---------- Topbar ---------- */
+.prius-account .topbar { position: relative; z-index: 10; height: 84px; background: #101a22; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
+.prius-account .topbar-inner { width: min(1120px, calc(100% - 48px)); height: 100%; margin: auto; display: flex; align-items: center; justify-content: space-between; }
+.prius-account .brand { width: auto; display: flex; align-items: center; color: #fff; }
+.prius-account .brand img { height: 52px; width: auto; object-fit: contain; }
+.prius-account .desktop-nav { display: flex; align-items: center; gap: 34px; margin-left: auto; margin-right: 58px; }
+.prius-account .desktop-nav a { display: inline-flex; align-items: center; gap: 8px; color: #c8d0d5; font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; transition: color .2s; }
+.prius-account .desktop-nav a:hover { color: #f9cb45; }
+.prius-account .desktop-nav svg { color: #f9cb45; }
+.prius-account .topbar-actions { display: flex; align-items: center; gap: 12px; }
+.prius-account .reserve-button, .prius-account .yellow-button { border: 0; border-radius: 999px; background: #f7c943; color: #1b2328; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; transition: transform .2s, background .2s; }
+.prius-account .reserve-button { padding: 13px 24px; font-size: 10px; }
+.prius-account .reserve-button:hover, .prius-account .yellow-button:hover { background: #ffd75d; transform: translateY(-2px); }
+.prius-account .profile-pill { display: flex; align-items: center; gap: 7px; padding: 5px 11px 5px 5px; border: 1px solid #34414a; border-radius: 999px; color: #d9dee1; background: #1d2a34; font-size: 10px; font-weight: 700; }
+.prius-account .avatar { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #6f7c83, #25333d); font-size: 9px; font-weight: 800; }
+.prius-account .avatar-small { width: 32px; height: 32px; }
+.prius-account .menu-button { display: none; border: 0; color: white; background: transparent; }
+.prius-account .profile-popover { position: absolute; right: max(24px, calc((100% - 1120px) / 2)); top: 76px; width: 232px; padding: 14px; border: 1px solid #e5e7e4; border-radius: 14px; background: #fff; box-shadow: 0 18px 50px #17202920; color: #172029; }
+.prius-account .popover-user { display: flex; gap: 10px; align-items: center; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid #edf0ed; }
+.prius-account .popover-user strong, .prius-account .popover-user span { display: block; }
+.prius-account .popover-user strong { font-size: 12px; }
+.prius-account .popover-user span { margin-top: 3px; color: #8c969b; font-size: 10px; }
+.prius-account .profile-popover button { width: 100%; padding: 9px 6px; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 8px; color: #455159; background: transparent; text-align: left; font-size: 12px; }
+.prius-account .profile-popover button:hover { background: #f4f5f2; }
+.prius-account .mobile-menu { display: none; }
+
+/* ---------- Hero ---------- */
+.prius-account .hero-account { position: relative; overflow: hidden; background: #101011; color: white; }
+.prius-account .hero-inner { position: relative; z-index: 1; width: min(1120px, calc(100% - 48px)); margin: auto; padding: 69px 0 72px; }
+.prius-account .eyebrow, .prius-account .section-kicker { display: flex; align-items: center; gap: 8px; color: #f4c83f; font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.prius-account .eyebrow span { width: 20px; height: 1px; background: #f4c83f; }
+.prius-account .hero-account h1 { max-width: 760px; margin: 14px 0 8px; font: 600 clamp(40px, 5vw, 68px)/.98 'Space Grotesk', sans-serif; letter-spacing: -.055em; text-transform: uppercase; }
+.prius-account .hero-account h1 em { color: #f4c83f; font-style: normal; }
+.prius-account .hero-account p { margin: 0; color: #c8d0d5; font-size: 15px; }
+.prius-account .hero-orb { position: absolute; border-radius: 50%; filter: blur(1px); pointer-events: none; }
+.prius-account .orb-one { width: 350px; height: 350px; right: 3%; top: -240px; background: #f4c83f12; }
+.prius-account .orb-two { width: 220px; height: 220px; right: 22%; bottom: -200px; background: #f4c83f0b; }
+
+/* ---------- Contenido ---------- */
+.prius-account .account-content { width: min(1120px, calc(100% - 48px)); margin: auto; padding: 38px 0 70px; }
+.prius-account .account-grid { display: grid; grid-template-columns: 252px 1fr; gap: 24px; align-items: start; }
+
+/* QR card */
+.prius-account .qr-card { padding: 21px 20px 18px; border: 1px solid #e7e9e5; border-radius: 20px; background: #fff; box-shadow: 0 16px 35px #18242d0a; text-align: center; }
+.prius-account .qr-heading { display: flex; justify-content: center; align-items: center; gap: 7px; color: #667076; font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.prius-account .mini-mark { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: #18242d; background: #f7ca43; }
+.prius-account .qr-frame { width: 172px; height: 172px; padding: 10px; margin: 18px auto 14px; border: 1px solid #e9ebe8; border-radius: 10px; background: white; }
+.prius-account .qr-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(21, 1fr); gap: 1px; }
+.prius-account .qr-cell { display: block; background: white; }
+.prius-account .qr-cell.filled { background: #111618; }
+.prius-account .qr-code { color: #152029; font: 700 15px 'Space Grotesk'; letter-spacing: .13em; }
+.prius-account .qr-badge { width: fit-content; display: flex; align-items: center; gap: 4px; padding: 6px 8px; margin: 9px auto 11px; border-radius: 999px; color: #84680d; background: #fff5d7; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.prius-account .qr-note { max-width: 180px; margin: 0 auto; color: #8b9599; font-size: 10px; line-height: 1.5; }
+.prius-account .qr-divider { margin: 17px 0 14px; border-top: 1px solid #edf0ed; }
+.prius-account .guest-row { display: flex; align-items: center; gap: 9px; text-align: left; }
+.prius-account .guest-row strong, .prius-account .guest-row span { display: block; }
+.prius-account .guest-row strong { color: #344048; font-size: 11px; }
+.prius-account .guest-row span { margin-top: 3px; color: #9aa2a5; font-size: 9px; }
+.prius-account .copy-button { display: inline-flex; align-items: center; gap: 6px; padding: 0; margin-top: 14px; border: 0; color: #9b7310; background: transparent; font-size: 10px; font-weight: 700; }
+.prius-account .copy-button:hover { color: #4e3d08; }
+
+/* Panel */
+.prius-account .dashboard-panel { min-width: 0; }
+.prius-account .tabs { display: flex; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto; border: 1px solid #e5e8e5; border-radius: 999px; background: #fff; }
+.prius-account .tab { padding: 9px 15px; border: 0; border-radius: 999px; color: #8c969a; background: transparent; font-size: 10px; font-weight: 800; white-space: nowrap; transition: .2s; }
+.prius-account .tab.active { color: #fff; background: #121719; box-shadow: 0 3px 8px #12171925; }
+.prius-account .dashboard-heading { display: flex; justify-content: space-between; align-items: end; margin: 28px 0 12px; }
+.prius-account .section-kicker { color: #a0a7aa; font-size: 9px; }
+.prius-account .dashboard-heading h2 { margin: 6px 0 0; color: #18242d; font: 700 24px 'Space Grotesk'; }
+.prius-account .date-chip { display: flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 999px; color: #707b80; background: #ebece9; font-size: 10px; }
+.prius-account .empty-state { min-height: 222px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; border: 1px solid #e5e8e5; border-radius: 20px; background: #fff; text-align: center; }
+.prius-account .empty-icon { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 13px; border-radius: 50%; color: #91711c; background: #fff6db; }
+.prius-account .empty-state h2 { margin: 0; color: #28343a; font: 600 17px 'Space Grotesk'; }
+.prius-account .empty-state p { max-width: 280px; margin: 7px 0 16px; color: #899398; font-size: 11px; line-height: 1.5; }
+.prius-account .yellow-button { display: flex; align-items: center; gap: 7px; padding: 12px 17px; font-size: 9px; }
+.prius-account .quick-actions { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 17px 18px; margin-top: 14px; border-radius: 15px; color: white; background: #153d4a; }
+.prius-account .quick-copy { display: flex; align-items: center; gap: 12px; }
+.prius-account .quick-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 10px; color: #f8ca42; background: #ffffff1b; }
+.prius-account .quick-copy strong { display: block; font: 600 14px 'Space Grotesk'; }
+.prius-account .quick-copy p { margin: 4px 0 0; color: #b1c3c6; font-size: 10px; }
+.prius-account .outline-button { display: flex; align-items: center; gap: 7px; padding: 10px 13px; border: 1px solid #ffffff55; border-radius: 999px; color: white; background: transparent; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.prius-account .outline-button:hover { background: #ffffff12; }
+
+/* Info strip + lower cards */
+.prius-account .info-strip { display: flex; align-items: center; gap: 13px; padding: 17px 20px; margin-top: 32px; border: 1px solid #e6e8e4; border-radius: 16px; background: #fff; }
+.prius-account .info-icon { width: 37px; height: 37px; display: grid; place-items: center; flex-shrink: 0; border-radius: 10px; color: #886a14; background: #fff5d7; }
+.prius-account .info-strip strong, .prius-account .info-strip span { display: block; }
+.prius-account .info-strip strong { color: #2d3940; font: 600 13px 'Space Grotesk'; }
+.prius-account .info-strip span { margin-top: 4px; color: #8a9599; font-size: 10px; }
+.prius-account .info-strip button { display: flex; align-items: center; gap: 6px; margin-left: auto; border: 0; color: #94741c; background: transparent; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.prius-account .lower-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+.prius-account .lower-cards article { display: flex; align-items: center; gap: 12px; padding: 17px; border: 1px solid #e6e8e4; border-radius: 16px; background: #fff; }
+.prius-account .lower-cards article > svg { margin-left: auto; color: #9aa2a4; }
+.prius-account .card-icon { width: 37px; height: 37px; display: grid; place-items: center; flex-shrink: 0; border-radius: 10px; }
+.prius-account .card-icon.yellow { color: #8a6b13; background: #fff5d7; }
+.prius-account .card-icon.blue { color: #286a7c; background: #dceef1; }
+.prius-account .lower-cards span { color: #a0a8aa; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prius-account .lower-cards h3 { margin: 4px 0; color: #2c3940; font: 600 13px 'Space Grotesk'; }
+.prius-account .lower-cards p { margin: 0; color: #8c969a; font-size: 10px; }
+
+/* Footer (en Bolt era el selector genérico `footer`) */
+.prius-account .account-footer { display: flex; justify-content: space-between; width: min(1120px, calc(100% - 48px)); padding: 0 0 26px; margin: auto; color: #a2a9aa; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 800px) {
+  .prius-account .desktop-nav { display: none; }
+  .prius-account .menu-button { display: grid; place-items: center; }
+  .prius-account .mobile-menu { position: absolute; top: 74px; left: 0; right: 0; display: grid; gap: 1px; padding: 10px 24px 14px; background: #101a22; box-shadow: 0 12px 20px #0004; }
+  .prius-account .mobile-menu a { padding: 11px 0; color: #d6dddf; font-size: 12px; }
+  .prius-account .account-grid { grid-template-columns: 1fr; }
+  .prius-account .qr-card { max-width: 310px; width: 100%; margin: auto; }
+  .prius-account .dashboard-panel { width: 100%; }
+  .prius-account .account-content { padding-top: 26px; }
+}
+
+/* ======================================================================
+ * Extensiones (datos reales). Mismos valores de la referencia; nada de esto
+ * existe en Bolt porque allá todo era MOCK.
+ * ====================================================================== */
+
+/* Links con el dibujo de un botón de la referencia (Reservá, Reservar). */
+.prius-account a.reserve-button, .prius-account a.yellow-button { display: inline-flex; align-items: center; }
+
+/* Avatar con la foto de Google (fallback: iniciales sobre el degradé). */
+.prius-account .avatar { overflow: hidden; flex-shrink: 0; }
+.prius-account .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prius-account .popover-user > div:last-child { min-width: 0; }
+.prius-account .popover-user strong, .prius-account .popover-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prius-account .profile-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tabs como links (NavLink + .tab). */
+.prius-account a.tab { display: inline-block; }
+.prius-account .tabs { scrollbar-width: none; }
+.prius-account .tabs::-webkit-scrollbar { display: none; }
+
+/* Tarjeta "Tu pase Prius": QR real, placeholder y estados del badge. */
+.prius-account .qr-frame > a, .prius-account .qr-frame > img { display: block; width: 100%; height: 100%; }
+.prius-account .qr-frame img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.prius-account .qr-loading { width: 100%; height: 100%; border-radius: 6px; background: #f4f5f2; }
+.prius-account .qr-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px; border: 1px dashed #e7e9e5; border-radius: 6px; color: #94741c; text-align: center; }
+.prius-account .qr-placeholder span { max-width: 120px; color: #8b9599; font-size: 10px; line-height: 1.5; }
+.prius-account .qr-badge { text-transform: uppercase; }
+.prius-account .qr-badge.neutral { color: #707b80; background: #ebece9; }
+.prius-account .qr-card .yellow-button { width: fit-content; margin: 12px auto 0; }
+.prius-account .guest-row > div:last-child { min-width: 0; }
+.prius-account .guest-row strong, .prius-account .guest-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Info strip sin botón (aviso de vínculo pendiente). */
+.prius-account .info-strip > div:last-child { min-width: 0; }
+
+/* Filas de reservas y unidades: el lenguaje de .lower-cards article. */
+.prius-account .account-list { display: grid; gap: 10px; }
+.prius-account .account-row { display: flex; align-items: center; gap: 12px; padding: 17px 18px; border: 1px solid #e6e8e4; border-radius: 16px; background: #fff; transition: transform .2s, box-shadow .2s; }
+.prius-account a.account-row:hover { transform: translateY(-2px); box-shadow: 0 16px 35px #18242d0a; }
+.prius-account .row-body { min-width: 0; }
+.prius-account .row-label { display: block; color: #a0a8aa; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prius-account .row-body h3 { margin: 4px 0; color: #2c3940; font: 600 13px 'Space Grotesk'; }
+.prius-account .row-body p { margin: 0; color: #8c969a; font-size: 10px; }
+.prius-account .row-saldo { color: #94741c; font-weight: 700; }
+.prius-account .row-end { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
+.prius-account .row-end .qr-badge { margin: 0; }
+.prius-account .row-end > svg { color: #9aa2a4; }
+
+/* Skeletons de "cargando": la misma grilla, bloques #EBECE9 con pulso suave. */
+@keyframes prius-account-pulso { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.prius-account .skeleton { border-radius: 20px; background: #ebece9; animation: prius-account-pulso 1.6s ease-in-out infinite; }
+.prius-account .sk-qr { height: 430px; }
+.prius-account .sk-tabs { width: 370px; max-width: 100%; height: 44px; border-radius: 999px; }
+.prius-account .sk-heading { width: 190px; height: 44px; margin: 28px 0 12px; border-radius: 10px; }
+.prius-account .sk-empty { height: 222px; }
+@media (prefers-reduced-motion: reduce) { .prius-account .skeleton { animation: none; } }
+
+/* Empty state sin bajada. */
+.prius-account .empty-state h2 + .yellow-button { margin-top: 16px; }
+.prius-account .empty-state .google-slot { margin-top: 2px; }
+
+/* Card inferior clickeable ("Tu estadía"). */
+.prius-account .lower-cards > a { display: block; }
+.prius-account .lower-cards > a article { height: 100%; transition: border-color .2s; }
+.prius-account .lower-cards > a:hover article { border-color: #f7c943; }
+
+/* Detalle /mi-cuenta/reservas/:codigo (y la página pública /r/:codigo). */
+/* "← Volver a mis reservas": .copy-button con estilo de link, arriba de la grilla. */
+.prius-account .copy-button.back-link { margin: 0 0 16px; }
+/* Panel derecho del detalle: card blanca de 20px, como .empty-state pero a la izquierda. */
+.prius-account .detail-panel { padding: 24px; border: 1px solid #e5e8e5; border-radius: 20px; background: #fff; text-align: left; }
+.prius-account .detail-panel h2 { margin: 6px 0 10px; color: #18242d; font: 700 24px 'Space Grotesk'; letter-spacing: .04em; }
+.prius-account .detail-panel .qr-badge { margin: 0; }
+.prius-account .detail-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 14px; }
+.prius-account .share-button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 1px solid #e7e9e5; border-radius: 999px; color: #172029; background: #fff; font-size: 12px; font-weight: 700; transition: background .2s; }
+.prius-account .share-button:hover { background: #f4f5f2; }
+.prius-account .map-link { display: inline-flex; align-items: center; gap: 6px; color: #94741c; font-size: 12px; font-weight: 700; }
+.prius-account .map-link:hover { color: #4e3d08; }
+.prius-account .detail-card { padding: 24px; border: 1px solid #e7e9e5; border-radius: 20px; background: #fff; box-shadow: 0 16px 35px #18242d0a; }
+.prius-account .detail-main { display: flex; gap: 28px; align-items: flex-start; }
+.prius-account .detail-card .qr-frame { width: 220px; height: 220px; margin: 0; flex-shrink: 0; }
+.prius-account .detail-info { flex: 1; min-width: 0; }
+.prius-account .detail-info .qr-badge { margin: 0 0 10px; }
+.prius-account .detail-code { color: #152029; font: 700 22px 'Space Grotesk'; letter-spacing: .13em; }
+.prius-account .detail-note { margin: 8px 0 0; color: #5d6a71; font-size: 12px; line-height: 1.55; }
+.prius-account .detail-titular { margin: 6px 0 0; color: #8c969a; font-size: 12px; }
+.prius-account .detail-data { margin: 14px 0 0; }
+.prius-account .detail-data div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #edf0ed; font-size: 12px; }
+.prius-account .detail-data div:last-child { border-bottom: 0; }
+.prius-account .detail-data dt { color: #8c969a; }
+.prius-account .detail-data dd { margin: 0; color: #2c3940; font-weight: 700; text-align: right; }
+.prius-account .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.prius-account .detail-actions > * { flex: 1; justify-content: center; }
+.prius-account .outline-button.on-light { color: #2c3940; border-color: #d9ddd9; background: #fff; }
+.prius-account .outline-button.on-light:hover { border-color: #f7c943; background: #fff; }
+.prius-account .public-wrap { max-width: 460px; margin: 0 auto; }
+.prius-account .public-wrap .detail-main { flex-direction: column; align-items: center; text-align: center; }
+.prius-account .public-wrap .detail-info { width: 100%; }
+.prius-account .public-wrap .detail-data { text-align: left; }
+.prius-account .public-invite { margin-top: 14px; padding: 18px 20px; border: 1px solid #e6e8e4; border-radius: 16px; background: #fff; text-align: center; }
+.prius-account .public-invite strong { display: block; margin-bottom: 12px; color: #2d3940; font: 600 13px 'Space Grotesk'; }
+.prius-account .public-invite a { display: inline-flex; align-items: center; gap: 6px; color: #94741c; font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+
+/* Menú mobile: "Cerrar sesión" con el mismo dibujo que los links. */
+.prius-account .mobile-menu button { padding: 11px 0; border: 0; color: #d6dddf; background: transparent; font-size: 12px; text-align: left; }
+
+@media (max-width: 800px) {
+  .prius-account .sk-qr { max-width: 310px; width: 100%; margin: auto; }
+  .prius-account .detail-main { flex-direction: column; align-items: center; text-align: center; }
+  .prius-account .detail-info { width: 100%; }
+  .prius-account .detail-data { text-align: left; }
+}
+@media (max-width: 520px) {
+  /* Bolt no colapsa .lower-cards; con una sola card en 375px quedaba a media columna. */
+  .prius-account .lower-cards { grid-template-columns: 1fr; }
+  .prius-account .detail-actions { flex-direction: column; }
+  .prius-account .account-row { flex-wrap: wrap; }
+  .prius-account .row-end { width: 100%; justify-content: space-between; padding-left: 49px; }
+}
+
+/* ---------- Hero con foto (12/2026) ----------
+ * La foto del hero de la landing, decorativa, debajo de dos capas en el ink
+ * de la landing (11,17,22): lateral (el texto va a la izquierda) y vertical
+ * (oscurece debajo de la topbar y hace el fade abajo). Orden de abajo hacia
+ * arriba: foto → capas → orbes → texto (los orbes y .hero-inner ya están
+ * después en el DOM). Mientras carga, el fondo #101011 de .hero-account. */
+.prius-account .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; pointer-events: none; }
+/* Desde ~1800px la foto se escala más y center 60% dejaba el mar afuera. */
+@media (min-width: 1800px) { .prius-account .hero-photo { object-position: center 48%; } }
+.prius-account .hero-shade { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(11,17,22,.55) 0%, rgba(11,17,22,.15) 35%, rgba(11,17,22,.20) 65%, rgba(11,17,22,.90) 100%),
+    linear-gradient(90deg, rgba(11,17,22,.92) 0%, rgba(11,17,22,.70) 45%, rgba(11,17,22,.30) 100%); }
+.prius-account .hero-account h1, .prius-account .hero-account p { text-shadow: 0 2px 24px rgba(0,0,0,.35); }
+
+/* Logo más grande: 52px en una topbar de 84px (desktop); 44px en 74px abajo de 800. */
+@media (max-width: 800px) {
+  .prius-account .topbar { height: 74px; }
+  .prius-account .brand img { height: 44px; }
+  .prius-account .profile-popover { top: 66px; }
+  .prius-account .hero-shade {
+    background:
+      linear-gradient(180deg, rgba(11,17,22,.55) 0%, rgba(11,17,22,.15) 35%, rgba(11,17,22,.20) 65%, rgba(11,17,22,.90) 100%),
+      linear-gradient(180deg, rgba(11,17,22,.65) 0%, rgba(11,17,22,.55) 50%, rgba(11,17,22,.92) 100%); }
+}
+
+/* ---------- Header único (12/2026) ----------
+ * La topbar de Bolt se reemplazó por el Navbar de la landing (fixed, encima
+ * del hero). El texto del hero baja lo que antes ocupaba la topbar; sin hero
+ * (/reservar) el header va sólido y .shell-lugar-navbar le deja su lugar
+ * (84px, el alto de la topbar vieja: los pasos sin scroll no cambian). */
+.prius-account .hero-inner { padding-top: 153px; }
+.prius-account .shell-lugar-navbar { flex-shrink: 0; height: 84px; }
+@media (max-width: 767px), (max-height: 620px) {
+  .prius-account.rv-pantalla .shell-lugar-navbar { display: none; }
+}
+@media (max-width: 767px) {
+  .prius-account .hero-inner { padding-top: 132px; }
+  .prius-account .shell-lugar-navbar { height: 64px; }
+}
+/* Márgenes laterales: 16px en el celular, 24px desde 640px (como la landing). */
+@media (max-width: 639px) {
+  .prius-account .hero-inner, .prius-account .account-content, .prius-account .account-footer { width: calc(100% - 32px); }
+}
