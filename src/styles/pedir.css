@@ -113,10 +113,14 @@
 .pd-enviar { margin-top: 0; }
 .pd-sheet-pie .pd-error { margin: 0 0 10px; }
 
-/* Confirmación (al volver de WhatsApp) */
+/* Confirmación (al volver de WhatsApp, o enseguida si el local recibe por pantalla) */
 .pd-confirmacion { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; padding: 22px 18px; border-radius: 20px; background: var(--pd-tarjeta); text-align: center; }
 .pd-confirmacion h2 { margin: 0; font: 700 22px 'Space Grotesk', sans-serif; }
 .pd-confirmacion p { margin: 0 0 4px; color: var(--pd-tinta-suave); }
+.pd-confirmacion-lineas { margin: 0; padding: 0; list-style: none; text-align: left; }
+.pd-confirmacion-lineas li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--pd-linea); }
+.pd-confirmacion .pd-total { text-align: left; }
+.pd-confirmacion .pd-resumen { margin: 2px 0; }
 
 @media (min-width: 720px) {
   .pd-sheet-fondo { align-items: center; }

@@ -5,6 +5,7 @@ import { armarMensajePedido, urlWhatsapp } from './mensaje'
 import { cambiarCantidad, cantidadItems, lineasCarrito, totalLineas, MAX_POR_ITEM } from './carrito'
 import { errorUnidad, etiquetaUnidad } from './unidades'
 import { nombreDeGoogle, precargaPedido, unidadGuardadaDeHoy } from './datosPedido'
+import { ERROR_RED_PANTALLA, recibePorPantalla, resolverEnvio, textoBotonEnviar } from './envio'
 
 // 15:30 en Argentina (UTC-3) = 18:30 UTC.
 const A_LAS = (hhmm) => new Date(`2026-12-22T${hhmm}:00-03:00`)
@@ -14,6 +15,11 @@ describe('horario del local', () => {
   it('hora de Argentina', () => {
     expect(horaArgentina(A_LAS('15:30'))).toBe('15:30')
     expect(horaArgentina(A_LAS('00:05'))).toBe('00:05')
+  })
+  it('recibe por pantalla: no necesita WhatsApp (misma regla que la RPC)', () => {
+    expect(estadoLocal({ ...LOCAL, whatsapp: null, recibe_por: 'pantalla' }).estado).toBe('abierto')
+    expect(estadoLocal({ ...LOCAL, whatsapp: null, recibe_por: 'whatsapp' }).estado).toBe('proximamente')
+    expect(estadoLocal({ ...LOCAL, activo: false, whatsapp: null, recibe_por: 'pantalla' }).estado).toBe('proximamente')
   })
   it('inactivo o sin WhatsApp → próximamente', () => {
     expect(estadoLocal({ ...LOCAL, activo: false }).estado).toBe('proximamente')
@@ -90,6 +96,101 @@ describe('mensaje de WhatsApp', () => {
   })
   it('url de wa.me con el texto codificado', () => {
     expect(urlWhatsapp('5492230000000', 'a b\n#')).toBe('https://wa.me/5492230000000?text=a%20b%0A%23')
+  })
+})
+
+describe('envío del pedido según recibe_por', () => {
+  const LOCAL_WA = { ...LOCAL, recibe_por: 'whatsapp' }
+  const LOCAL_PANTALLA = { ...LOCAL, whatsapp: null, recibe_por: 'pantalla' }
+  const items = [
+    { id: 'a1', nombre: 'Café con leche', precio: 3500, cantidad: 2, subtotal: 7000 },
+    { id: 'a2', nombre: 'Tostado de jamón y queso', precio: 7500, cantidad: 1, subtotal: 7500 },
+  ]
+  const pedidoArmado = (local) => ({
+    local,
+    persona: { nombre: 'Juan', apellido: 'Pérez' },
+    unidadLabel: 'Carpa 107',
+    lineas: items,
+    total: 14500,
+    formaPago: 'efectivo',
+    nota: 'uno sin azúcar',
+  })
+  const ok = (extra) => ({
+    tipo: 'ok',
+    pedido: { ok: true, codigo: 'B-0427', numero: 427, total: 14500, unidad_label: 'Carpa 107', items, forma_pago: 'efectivo', nota: 'uno sin azúcar', ...extra },
+  })
+
+  it('botón: "Enviar pedido" por pantalla, "por WhatsApp" si no', () => {
+    expect(textoBotonEnviar(LOCAL_PANTALLA)).toBe('Enviar pedido')
+    expect(textoBotonEnviar(LOCAL_WA)).toBe('Enviar pedido por WhatsApp')
+    expect(textoBotonEnviar(LOCAL)).toBe('Enviar pedido por WhatsApp') // sin recibe_por: WhatsApp
+    expect(recibePorPantalla(LOCAL_PANTALLA)).toBe(true)
+    expect(recibePorPantalla(LOCAL_WA)).toBe(false)
+  })
+
+  it('ok por pantalla: sin WhatsApp, confirmación con código, resumen y unidad', () => {
+    const r = resolverEnvio(ok({ recibe_por: 'pantalla', whatsapp: null }), pedidoArmado(LOCAL_PANTALLA))
+    expect(r.tipo).toBe('pantalla')
+    expect(r.confirmacion).toEqual({
+      recibePor: 'pantalla',
+      codigo: 'B-0427',
+      unidadLabel: 'Carpa 107',
+      items: [
+        { nombre: 'Café con leche', cantidad: 2, subtotal: 7000 },
+        { nombre: 'Tostado de jamón y queso', cantidad: 1, subtotal: 7500 },
+      ],
+      total: 14500,
+      formaPago: 'efectivo',
+      nota: 'uno sin azúcar',
+    })
+    expect(r.confirmacion.url).toBeUndefined()
+  })
+
+  it('error de red por pantalla: sin WhatsApp, el mensaje de conexión', () => {
+    const r = resolverEnvio({ tipo: 'red' }, pedidoArmado(LOCAL_PANTALLA))
+    expect(r).toEqual({ tipo: 'error', mensaje: 'No pudimos enviar el pedido. Revisá tu conexión y probá de nuevo.' })
+    expect(ERROR_RED_PANTALLA).toBe(r.mensaje)
+  })
+
+  it('PANTALLA_DESCONECTADA: el mensaje de la RPC, sin WhatsApp', () => {
+    const mensaje = 'El café no está recibiendo pedidos online en este momento. Podés pedir en la barra.'
+    expect(resolverEnvio({ tipo: 'negocio', error: 'PANTALLA_DESCONECTADA', mensaje, item: null }, pedidoArmado(LOCAL_PANTALLA))).toEqual({ tipo: 'error', mensaje })
+    // Sin mensaje del servidor, uno propio (nunca WhatsApp).
+    const sinMensaje = resolverEnvio({ tipo: 'negocio', error: 'PANTALLA_DESCONECTADA', mensaje: null, item: null }, pedidoArmado(LOCAL_PANTALLA))
+    expect(sinMensaje.tipo).toBe('error')
+    expect(sinMensaje.mensaje).toMatch(/no está recibiendo pedidos online/)
+  })
+
+  it('por WhatsApp (Mercado Playa, La Boyita hoy): ok abre wa.me con el mensaje y el código', () => {
+    const local = { ...LOCAL_WA, id: 'mercadoplaya', nombre: 'Mercado Playa', whatsapp: '5492231111111' }
+    const r = resolverEnvio(ok({ recibe_por: 'whatsapp', whatsapp: '5492231111111', codigo: 'M-0001' }), pedidoArmado(local))
+    expect(r.tipo).toBe('whatsapp')
+    expect(r.sinCodigo).toBe(false)
+    expect(r.confirmacion.codigo).toBe('M-0001')
+    const url = new URL(r.confirmacion.url)
+    expect(url.origin + url.pathname).toBe('https://wa.me/5492231111111')
+    expect(url.searchParams.get('text').split('\n')[0]).toBe('*PEDIDO MERCADO PLAYA* · #M-0001')
+  })
+
+  it('por WhatsApp: error de red abre wa.me igual, con los precios de la carta y sin código', () => {
+    const r = resolverEnvio({ tipo: 'red' }, pedidoArmado(LOCAL_WA))
+    expect(r.tipo).toBe('whatsapp')
+    expect(r.sinCodigo).toBe(true)
+    expect(r.confirmacion.codigo).toBeNull()
+    const url = new URL(r.confirmacion.url)
+    expect(url.pathname).toBe('/5492230000000')
+    const texto = url.searchParams.get('text')
+    expect(texto.split('\n')[0]).toBe('*PEDIDO LA BOYITA*')
+    expect(texto).toContain('*Total: $ 14.500*')
+  })
+
+  it('errores de negocio y de servidor: mensaje, nunca WhatsApp', () => {
+    expect(resolverEnvio({ tipo: 'negocio', error: 'ITEM_INVALIDO', mensaje: 'x', item: 'Cerveza' }, pedidoArmado(LOCAL_WA))).toEqual({
+      tipo: 'error',
+      mensaje: '"Cerveza" ya no está disponible. Sacalo del pedido.',
+    })
+    expect(resolverEnvio({ tipo: 'error' }, pedidoArmado(LOCAL_WA)).tipo).toBe('error')
+    expect(resolverEnvio({ tipo: 'error' }, pedidoArmado(LOCAL_PANTALLA)).tipo).toBe('error')
   })
 })
 

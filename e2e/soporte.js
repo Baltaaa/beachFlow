@@ -116,10 +116,12 @@ export function flowGuardadoV1(paso) {
 // Locales y carta de Mi Prius (priusApp, mi_prius_locales_carta_pedidos).
 // Por default los dos inactivos, como el seed real.
 export const LOCALES = [
-  { id: 'laboyita', nombre: 'La Boyita Café', prefijo: 'B', activo: false, whatsapp: null, abre: null, cierra: null, mensaje_cerrado: null, formas_pago: ['efectivo', 'transferencia', 'mercadopago'], tema: { fondo: '#FBEFE2', tinta: '#114542', logo: '/brand/laboyita/logo.svg' }, orden: 1 },
-  { id: 'mercadoplaya', nombre: 'Mercado Playa', prefijo: 'M', activo: false, whatsapp: null, abre: null, cierra: null, mensaje_cerrado: null, formas_pago: ['efectivo', 'transferencia', 'mercadopago'], tema: {}, orden: 2 },
+  { id: 'laboyita', nombre: 'La Boyita Café', prefijo: 'B', activo: false, recibe_por: 'whatsapp', whatsapp: null, abre: null, cierra: null, mensaje_cerrado: null, formas_pago: ['efectivo', 'transferencia', 'mercadopago'], tema: { fondo: '#FBEFE2', tinta: '#114542', logo: '/brand/laboyita/logo.svg' }, orden: 1 },
+  { id: 'mercadoplaya', nombre: 'Mercado Playa', prefijo: 'M', activo: false, recibe_por: 'whatsapp', whatsapp: null, abre: null, cierra: null, mensaje_cerrado: null, formas_pago: ['efectivo', 'transferencia', 'mercadopago'], tema: {}, orden: 2 },
 ]
 export const LOCAL_ACTIVO = { ...LOCALES[0], activo: true, whatsapp: '5492235555555' }
+// La Boyita recibiendo por la pantalla del café (sin WhatsApp).
+export const LOCAL_PANTALLA = { ...LOCAL_ACTIVO, recibe_por: 'pantalla', whatsapp: null }
 export const CARTA = {
   categorias: [
     { id: 'c1', nombre: 'Cafetería', orden: 1 },

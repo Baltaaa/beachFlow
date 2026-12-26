@@ -13,7 +13,8 @@ import { crearPedidoLocal } from '../api'
 import { cambiarCantidad, cantidadItems, guardarCarrito, leerCarrito, lineasCarrito, totalLineas } from '../carrito'
 import { estadoLocal, textoEstadoLocal } from '../horario'
 import { precio } from '../formato'
-import { FORMA_PAGO_LABEL, armarMensajePedido, nombreCortoLocal, urlWhatsapp } from '../mensaje'
+import { FORMA_PAGO_LABEL, nombreCortoLocal } from '../mensaje'
+import { resolverEnvio, textoBotonEnviar } from '../envio'
 import { errorUnidad, etiquetaUnidad } from '../unidades'
 import { guardarDatosPedido, leerDatosPedido, precargaPedido } from '../datosPedido'
 import SelectorUnidad from '../SelectorUnidad'
@@ -23,15 +24,6 @@ import { temaLocal } from '../marcaLocal'
 export const AVISO_ALCOHOL = 'Venta de alcohol solo a mayores de 18. Podemos pedirte DNI al entregar.'
 const MAX_NOTA = 280
 const claveConfirmacion = (localId) => `prius_pedido_enviado_${localId}`
-
-const MENSAJES_ERROR = {
-  LOCAL_INACTIVO: 'Este local todavía no toma pedidos por acá. Próximamente.',
-  LOCAL_CERRADO: 'El local está cerrado en este momento.',
-  UNIDAD_INVALIDA: 'Revisá el número de carpa o sombrilla.',
-  DATOS_INVALIDOS: 'Revisá nombre, apellido, forma de pago y nota.',
-  ITEM_INVALIDO: 'Uno de los productos ya no está disponible.',
-  LIMITE_PEDIDOS: 'Ya se hicieron varios pedidos desde esta unidad. Esperá unos minutos y probá de nuevo.',
-}
 
 /** La barra del navegador del celular toma el fondo del local mientras se ve la carta. */
 function useColorBarraNavegador(color) {
@@ -64,11 +56,15 @@ const limpio = (t) => (t ?? '').trim().replace(/\s+/g, ' ')
 const nombreValido = (t) => limpio(t).length >= 2 && limpio(t).length <= 60
 
 /**
- * /mi-prius/pedir/:local — carta de un local y pedido por WhatsApp.
+ * /mi-prius/pedir/:local — carta de un local y pedido.
  * Pública (sin login). El pedido se registra con crear_pedido_local() (precios
- * y total del servidor) y después se abre WhatsApp con el mensaje armado. Si
- * la red falla, se abre WhatsApp igual con los precios de la carta y sin
- * código. Es una app propia del local (también se abre desde el QR de las
+ * y total del servidor). Según locales.recibe_por (ver envio.js):
+ * - 'whatsapp': después se abre WhatsApp con el mensaje armado; si la red
+ *   falla, se abre igual con los precios de la carta y sin código.
+ * - 'pantalla': el pedido le llega a la pantalla del local y se muestra
+ *   "Pedido <código> enviado"; sin WhatsApp. Si la red falla, el error en el
+ *   checkout y el carrito queda como estaba.
+ * Es una app propia del local (también se abre desde el QR de las
  * mesas del café): sin el header de la landing. Encabezado con sus colores
  * (locales.tema, o el respaldo de marcaLocal.js): "← Mi Prius" a la
  * izquierda, el logo y el estado al centro; la barra del navegador toma el
@@ -220,6 +216,13 @@ export default function PedirLocal() {
             guardarConfirmacion(localId, datos)
             setCarrito({})
             guardarCarrito(localId, {})
+            // Por pantalla no se sale de la página: la confirmación se ve ya.
+            // (Por WhatsApp se ve al volver, leída de sessionStorage.)
+            if (datos.recibePor === 'pantalla') {
+              setConfirmacion(datos)
+              setAbierto(false)
+              window.scrollTo(0, 0)
+            }
           }}
         />
       )}
@@ -468,39 +471,26 @@ function Checkout({ local, estado, lineas, total, onCambiar, onCerrar, onEnviado
       nota: nota.trim(),
     })
 
-    if (res.tipo === 'negocio') {
+    const accion = resolverEnvio(res, { local, persona: datosPersona, unidadLabel: etiqueta, lineas, total, formaPago, nota: nota.trim() })
+
+    if (accion.tipo === 'error') {
       setEnviando(false)
-      setError(res.error === 'ITEM_INVALIDO' && res.item ? `"${res.item}" ya no está disponible. Sacalo del pedido.` : res.mensaje || MENSAJES_ERROR[res.error] || MENSAJES_ERROR.DATOS_INVALIDOS)
-      return
-    }
-    if (res.tipo === 'error') {
-      setEnviando(false)
-      setError('No pudimos generar el pedido. Probá de nuevo en un momento.')
+      setError(accion.mensaje)
       return
     }
 
     guardarDatosPedido({ ...datosPersona, unidad }, hoy)
-    const conSesion = !!sesion
+    const evento = { local: local.id, items: cantidadItems(lineas), con_sesion: !!sesion }
     if (res.tipo === 'ok') {
-      const p = res.pedido
-      const mensaje = armarMensajePedido({
-        local,
-        codigo: p.codigo,
-        unidadLabel: p.unidad_label,
-        ...datosPersona,
-        items: p.items,
-        total: p.total,
-        formaPago: p.forma_pago,
-        nota: p.nota,
-      })
-      eventoDataLayer('pedido_generado', { local: local.id, total: Number(p.total), items: cantidadItems(lineas), con_sesion: conSesion })
-      abrirWhatsapp({ codigo: p.codigo, url: urlWhatsapp(p.whatsapp, mensaje) })
+      eventoDataLayer('pedido_generado', { ...evento, total: Number(res.pedido.total), ...(accion.tipo === 'pantalla' && { recibe_por: 'pantalla' }) })
+    } else {
+      eventoDataLayer('pedido_generado', { ...evento, total, sin_codigo: true })
+    }
+    if (accion.tipo === 'pantalla') {
+      onEnviado(accion.confirmacion)
       return
     }
-    // Error de red: WhatsApp igual, con los precios de la carta y sin código.
-    const mensaje = armarMensajePedido({ local, codigo: null, unidadLabel: etiqueta, ...datosPersona, items: lineas, total, formaPago, nota })
-    eventoDataLayer('pedido_generado', { local: local.id, total, items: cantidadItems(lineas), con_sesion: conSesion, sin_codigo: true })
-    abrirWhatsapp({ codigo: null, url: urlWhatsapp(local.whatsapp, mensaje) })
+    abrirWhatsapp(accion.confirmacion)
   }
 
   return (
@@ -636,7 +626,7 @@ function Checkout({ local, estado, lineas, total, onCambiar, onCerrar, onEnviado
                 ? textoEstadoLocal(estado)
                 : estado.estado === 'proximamente'
                   ? 'Próximamente'
-                  : 'Enviar pedido por WhatsApp'}
+                  : textoBotonEnviar(local)}
           </button>
         </div>
       </form>
@@ -645,6 +635,7 @@ function Checkout({ local, estado, lineas, total, onCambiar, onCerrar, onEnviado
 }
 
 function Confirmacion({ confirmacion, destino, onOtro }) {
+  if (confirmacion.recibePor === 'pantalla') return <ConfirmacionPantalla confirmacion={confirmacion} destino={destino} onOtro={onOtro} />
   return (
     <div className="pd-confirmacion" role="status" data-pedido-generado={confirmacion.codigo ?? ''}>
       <h2>{confirmacion.codigo ? `Pedido #${confirmacion.codigo} generado.` : 'Pedido armado.'}</h2>
@@ -652,6 +643,45 @@ function Confirmacion({ confirmacion, destino, onOtro }) {
       <a className="pd-boton" href={confirmacion.url}>
         Abrir WhatsApp de nuevo
       </a>
+      <button type="button" className="pd-boton secundario" onClick={onOtro}>
+        Hacer otro pedido
+      </button>
+    </div>
+  )
+}
+
+/** Local que recibe por pantalla: el pedido ya está en el local; sin WhatsApp. */
+function ConfirmacionPantalla({ confirmacion, destino, onOtro }) {
+  const { codigo, unidadLabel, items, total, formaPago, nota } = confirmacion
+  return (
+    <div className="pd-confirmacion" role="status" data-pedido-enviado={codigo}>
+      <h2>
+        Pedido {codigo} enviado {destino}
+      </h2>
+      <ul className="pd-confirmacion-lineas" data-resumen-pedido>
+        {items.map((i, n) => (
+          <li key={n}>
+            <span>
+              {i.cantidad} x {i.nombre}
+            </span>
+            <span>{precio(i.subtotal)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="pd-total">
+        <span>Total</span>
+        <strong>{precio(total)}</strong>
+      </div>
+      <p className="pd-confirmacion-pago">
+        Pago: {FORMA_PAGO_LABEL[formaPago] ?? formaPago}
+        {nota ? ` · Nota: ${nota}` : ''}
+      </p>
+      {unidadLabel && (
+        <div className="pd-resumen" data-resumen-unidad>
+          <span>Te lo llevamos a</span>
+          <strong>{unidadLabel.toUpperCase()}</strong>
+        </div>
+      )}
       <button type="button" className="pd-boton secundario" onClick={onOtro}>
         Hacer otro pedido
       </button>

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { CARTA, CUENTAS, LOCAL_ACTIVO, LOCALES, prepararPagina } from './soporte'
+import { CARTA, CUENTAS, LOCAL_ACTIVO, LOCAL_PANTALLA, LOCALES, prepararPagina } from './soporte'
 
 // Mi Prius (12/2026): QR de las carpas (/q), entrada pública con tarjetas y el
 // pedido a La Boyita por WhatsApp. Locales, carta y crear_pedido_local()
@@ -266,6 +266,80 @@ test('pedido: error de red → WhatsApp igual, con precios de la carta y sin có
   const texto = new URL(whatsapp.url).searchParams.get('text')
   expect(texto.split('\n')[0]).toBe('*PEDIDO LA BOYITA*')
   expect(texto).toBe(MENSAJE_ESPERADO.replace(' · #B-0427', ''))
+})
+
+test('pedido por WhatsApp: el botón dice "Enviar pedido por WhatsApp"', async ({ page }) => {
+  await prepararPagina(page, { cuenta: null, pedidos: { locales: LOCALES_ACTIVOS } })
+  const checkout = await armarPedido(page)
+  await expect(checkout.locator('[data-enviar-pedido]')).toHaveText('Enviar pedido por WhatsApp')
+})
+
+// Local que recibe por pantalla: crear_pedido_local() devuelve recibe_por
+// 'pantalla' y whatsapp null; nunca se abre WhatsApp.
+const LOCALES_PANTALLA = [LOCAL_PANTALLA, LOCALES[1]]
+
+test('pedido por pantalla: "Enviar pedido", sin WhatsApp y "Pedido B-0427 enviado al café"', async ({ page }) => {
+  await prepararPagina(page, {
+    cuenta: null,
+    pedidos: {
+      locales: LOCALES_PANTALLA,
+      crearPedido: (route) => route.fulfill({ status: 200, contentType: 'application/json', json: { ...PEDIDO_OK, recibe_por: 'pantalla', whatsapp: null } }),
+    },
+  })
+  const whatsapp = await interceptarWhatsapp(page)
+  const checkout = await armarPedido(page)
+  const enviar = await completarCheckout(checkout)
+  await expect(enviar).toHaveText('Enviar pedido')
+  await enviar.click()
+
+  const confirmacion = page.locator('[data-pedido-enviado="B-0427"]')
+  await expect(confirmacion.getByRole('heading')).toHaveText('Pedido B-0427 enviado al café')
+  await expect(page.locator('[data-checkout]')).toHaveCount(0)
+  const resumen = confirmacion.locator('[data-resumen-pedido] li')
+  await expect(resumen).toHaveCount(2)
+  await expect(resumen.nth(0)).toContainText('2 x Café con leche')
+  await expect(resumen.nth(1)).toContainText('1 x Tostado de jamón y queso')
+  await expect(confirmacion.locator('.pd-total')).toContainText(/\$\s14\.500/)
+  await expect(confirmacion.locator('[data-resumen-unidad]')).toHaveText(/Te lo llevamos a\s*CARPA 107/)
+  await expect(confirmacion.getByRole('link', { name: /WhatsApp/ })).toHaveCount(0)
+  expect(page.url()).toContain('/mi-prius/pedir/laboyita')
+  await page.waitForTimeout(500)
+  expect(whatsapp.url).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('prius_carrito_laboyita'))).toBeNull()
+})
+
+test('pedido por pantalla: error de red → mensaje de conexión, sin WhatsApp y el carrito como estaba', async ({ page }) => {
+  await prepararPagina(page, { cuenta: null, pedidos: { locales: LOCALES_PANTALLA, crearPedido: (route) => route.abort('failed') } })
+  const whatsapp = await interceptarWhatsapp(page)
+  const checkout = await armarPedido(page)
+  const enviar = await completarCheckout(checkout)
+  await enviar.click()
+  await expect(checkout.locator('[data-error-pedido]')).toHaveText('No pudimos enviar el pedido. Revisá tu conexión y probá de nuevo.')
+  await expect(enviar).toBeEnabled()
+  await expect(checkout.locator('.pd-lineas li')).toHaveCount(2)
+  await page.waitForTimeout(500)
+  expect(whatsapp.url).toBeNull()
+  // Al cerrar el checkout, el pedido sigue ahí.
+  await checkout.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(page.locator('[data-ver-pedido]')).toHaveText(/Ver pedido · 3 ítems · \$\s14\.500/)
+})
+
+test('pedido por pantalla: PANTALLA_DESCONECTADA → el mensaje de la RPC, sin WhatsApp', async ({ page }) => {
+  const mensaje = 'El café no está recibiendo pedidos online en este momento. Podés pedir en la barra.'
+  await prepararPagina(page, {
+    cuenta: null,
+    pedidos: {
+      locales: LOCALES_PANTALLA,
+      crearPedido: (route) => route.fulfill({ status: 200, contentType: 'application/json', json: { ok: false, error: 'PANTALLA_DESCONECTADA', mensaje } }),
+    },
+  })
+  const whatsapp = await interceptarWhatsapp(page)
+  const checkout = await armarPedido(page)
+  const enviar = await completarCheckout(checkout)
+  await enviar.click()
+  await expect(checkout.locator('[data-error-pedido]')).toHaveText(mensaje)
+  await page.waitForTimeout(500)
+  expect(whatsapp.url).toBeNull()
 })
 
 test('pedido: el carrito sobrevive al login con Google y el checkout vuelve abierto', async ({ page }) => {

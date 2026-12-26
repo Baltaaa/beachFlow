@@ -1049,3 +1049,24 @@ Bolt no tenía (filas, detalle, QR real, badges por estado) va en la sección
 Slot `leyenda`, `data-marco-plano` / `data-cuerpo-marco` siempre, y la
 carpeta pasando `react-hooks/immutability`. Ya aplicado acá: la leyenda salió
 de `aviso` y no queda ninguna excepción de lint para la carpeta.
+
+## Mi Prius — pedidos a locales: WhatsApp o pantalla (12/2026)
+
+`/mi-prius/pedir/:local` (`src/features/pedidos/pagina/PedirLocal.jsx`). El
+pedido se crea solo con `crear_pedido_local()` (precios y total del servidor).
+Cómo lo recibe el local lo dice `locales.recibe_por` (`'whatsapp'` o
+`'pantalla'`; está en `COLUMNAS_LOCAL` de `api.js`), y la respuesta ok de la RPC
+trae `recibe_por` (con `'pantalla'`, `whatsapp` viene null). Qué hacer con cada
+respuesta lo decide **`resolverEnvio()` en `envio.js`** (función pura, testeada
+en `pedidos.test.js`; e2e en `mi-prius-pedidos.spec.js`):
+
+| Respuesta | Por WhatsApp (Mercado Playa, hoy La Boyita) | Por pantalla |
+|---|---|---|
+| ok | abre wa.me con el mensaje (`mensaje.js`) y código; la confirmación se ve al volver | sin WhatsApp: "Pedido `<código>` enviado al café" con el resumen y "Te lo llevamos a `<unidad>`", en el momento |
+| red | abre wa.me igual, precios de la carta y sin código | "No pudimos enviar el pedido. Revisá tu conexión y probá de nuevo." en el checkout; el carrito queda como estaba |
+| negocio (`ok:false`, p. ej. `PANTALLA_DESCONECTADA`, `LIMITE_PEDIDOS`) | el `mensaje` de la RPC, sin WhatsApp | ídem |
+
+- El botón dice "Enviar pedido por WhatsApp" o, por pantalla, "Enviar pedido".
+- `estadoLocal()` (`horario.js`) usa la misma regla que la RPC: un local por
+  pantalla no necesita `whatsapp` para estar abierto; por WhatsApp sin número
+  sigue siendo "Próximamente".

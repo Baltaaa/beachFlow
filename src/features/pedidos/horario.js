@@ -24,11 +24,12 @@ export function horaLegible(t) {
 }
 
 /**
- * { estado: 'proximamente' } si el local no toma pedidos (inactivo o sin
- * WhatsApp); { estado: 'abierto', cierra } o { estado: 'cerrado', abre, mensaje }.
+ * { estado: 'proximamente' } si el local no toma pedidos (inactivo, o recibe
+ * por WhatsApp y no tiene número; si recibe por pantalla no le hace falta);
+ * { estado: 'abierto', cierra } o { estado: 'cerrado', abre, mensaje }.
  */
 export function estadoLocal(local, ahora = new Date()) {
-  if (!local || !local.activo || !local.whatsapp) return { estado: 'proximamente' }
+  if (!local || !local.activo || (local.recibe_por !== 'pantalla' && !local.whatsapp)) return { estado: 'proximamente' }
   const abre = hhmm(local.abre)
   const cierra = hhmm(local.cierra)
   if (!abre || !cierra || abre === cierra) return { estado: 'abierto', cierra: null }

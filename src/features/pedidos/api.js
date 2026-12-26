@@ -5,7 +5,7 @@
 import { supabase } from '../../lib/supabase'
 import { RANGOS_DEFAULT } from './unidades'
 
-const COLUMNAS_LOCAL = 'id,nombre,prefijo,activo,whatsapp,abre,cierra,mensaje_cerrado,formas_pago,tema,orden'
+const COLUMNAS_LOCAL = 'id,nombre,prefijo,activo,recibe_por,whatsapp,abre,cierra,mensaje_cerrado,formas_pago,tema,orden'
 
 export async function obtenerLocales() {
   if (!supabase) throw new Error('sin_supabase')
@@ -45,9 +45,11 @@ export async function obtenerRangos() {
 
 /**
  * crear_pedido_local(). Devuelve:
- *   { tipo: 'ok', pedido }            — {codigo, numero, total, unidad_label, items, whatsapp, ...}
- *   { tipo: 'negocio', error, mensaje, item } — {ok:false} de la RPC (no se abre WhatsApp)
- *   { tipo: 'red' }                   — no llegó al servidor (se abre WhatsApp igual, sin código)
+ *   { tipo: 'ok', pedido }            — {codigo, numero, total, unidad_label, items, recibe_por, whatsapp, ...}
+ *                                       (con recibe_por 'pantalla', whatsapp viene null)
+ *   { tipo: 'negocio', error, mensaje, item } — {ok:false} de la RPC, p. ej. PANTALLA_DESCONECTADA (no se abre WhatsApp)
+ *   { tipo: 'red' }                   — no llegó al servidor (por WhatsApp se abre igual, sin código)
+ * Qué hacer con cada una: resolverEnvio() en envio.js.
  *   { tipo: 'error' }                 — el servidor respondió con un error inesperado
  */
 export async function crearPedidoLocal({ local, unidad, nombre, apellido, items, formaPago, nota }) {
