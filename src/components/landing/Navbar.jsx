@@ -43,11 +43,13 @@ function pintarBarraNavegador(color) {
  *   el stepper compacto (la página no scrollea; ver reservar.css).
  * - `forzarOscuro`: /reservar, siempre en el estado oscuro sobre la foto (no
  *   cambia a claro ni a transparente).
- * - `bajo`: la entrada de Mi Prius (/mi-prius), que en el celular entra en una
- *   sola pantalla: arriba de todo, el header mobile mide 64px en vez de 96px.
+ * - `bajo`: Mi Prius y sus secciones, con el hero compacto en el celular:
+ *   arriba de todo, el header mobile mide 64px en vez de 96px.
+ * - `sinReserva`: Mi Prius y sus secciones, sin RESERVÁ (el que entra ahí ya
+ *   está en el balneario).
  * Fuera de la landing, las secciones van a /#seccion y el logo a /.
  */
-export default function Navbar({ solido = false, ocultarEnCompacto = false, forzarOscuro = false, bajo = false }) {
+export default function Navbar({ solido = false, ocultarEnCompacto = false, forzarOscuro = false, bajo = false, sinReserva = false }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const enLanding = pathname === '/'
@@ -246,14 +248,16 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false, forz
           </nav>
 
           <div className="justify-self-end flex items-center gap-3" data-grupo-derecha>
-            <button
-              onClick={irAReservar}
-              data-reserva-navbar
-              className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 text-[11px] 2xl:text-xs shadow-lg active:scale-95"
-            >
-              RESERVÁ
-              {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
-            </button>
+            {!sinReserva && (
+              <button
+                onClick={irAReservar}
+                data-reserva-navbar
+                className="btn-primary h-9 2xl:h-10 py-0 px-5 2xl:px-7 text-[11px] 2xl:text-xs shadow-lg active:scale-95"
+              >
+                RESERVÁ
+                {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
+              </button>
+            )}
             {/* Fase 6B: cuenta del cliente, último elemento del header. */}
             <ChipCuenta variante="desktop" alinear="derecha" claseBoton={`${desktopPillClass} ${desktopTextClass}`} />
           </div>
@@ -283,14 +287,16 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false, forz
 
           {/* RESERVÁ siempre a la vista; la cuenta va adentro del burger. */}
           <div className="flex items-center gap-2 shrink-0" data-grupo-derecha>
-            <button
-              onClick={irAReservar}
-              data-reserva-navbar
-              className="btn-primary h-10 py-0 px-4 min-[380px]:px-5 text-[11px] shadow-lg active:scale-95"
-            >
-              RESERVÁ
-              {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
-            </button>
+            {!sinReserva && (
+              <button
+                onClick={irAReservar}
+                data-reserva-navbar
+                className="btn-primary h-10 py-0 px-4 min-[380px]:px-5 text-[11px] shadow-lg active:scale-95"
+              >
+                RESERVÁ
+                {RESERVAS_ONLINE && reservasActivas === false && <PildoraProximamente />}
+              </button>
+            )}
             <button
               onClick={() => setIsOpen(!isOpen)}
               className={`relative flex items-center justify-center size-11 rounded-full border cursor-pointer transition-colors duration-400 ${mobileBurgerClass}`}

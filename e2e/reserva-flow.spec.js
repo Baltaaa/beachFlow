@@ -50,18 +50,13 @@ test('activo=false: "Carpas & Sombrillas" con "Próximamente" sigue el cotizador
   await expect(page.getByText('Paso 2 de 3')).toBeVisible()
 })
 
-test('activo=false: RESERVÁ del navbar y "Reservá" de Mi Prius con "Próximamente", llevan al estado con salidas', async ({ page }) => {
+test('activo=false: RESERVÁ del navbar con "Próximamente", lleva al estado con salidas', async ({ page }) => {
   await mockearPausadas(page)
   await page.goto('/')
   const reserva = page.locator('header:visible [data-reserva-navbar]')
   await expect(reserva.locator('[data-proximamente]')).toHaveText('Próximamente')
   await reserva.click()
   await expect(page).toHaveURL(/\/reservar$/)
-  await expect(page.locator('[data-reservas-proximamente]')).toBeVisible()
-  await page.goto('/mi-prius')
-  const reservaTopbar = page.locator('header:visible [data-reserva-navbar]')
-  await expect(reservaTopbar.locator('[data-proximamente]')).toHaveText('Próximamente')
-  await reservaTopbar.click()
   await expect(page.locator('[data-reservas-proximamente]')).toBeVisible()
 })
 

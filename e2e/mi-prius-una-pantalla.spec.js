@@ -152,3 +152,37 @@ test('con la señal lenta o caída, La Boyita se puede tocar y nunca dice "Próx
   await expect(boyita).toContainText('Ver la carta')
   await entraTodo(page, 'sin señal')
 })
+
+for (const [width, height] of [[360, 560], [390, 664], [430, 932]]) {
+  test(`${width}x${height}: las secciones usan el mismo header y hero que la entrada, sin RESERVÁ, y sí scrollean`, async ({ page }) => {
+    await prepararPagina(page, { cuenta: CUENTAS.confirmado, flow: null, pedidos: { locales: [LOCAL_PANTALLA, LOCALES[1]] } })
+    const arriba = () =>
+      page.evaluate(() => {
+        const caja = (sel) => {
+          const { x, y, width, height } = [...document.querySelectorAll(sel)].find((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').getBoundingClientRect()
+          return [x, y, width, height].map(Math.round)
+        }
+        return { header: caja('header[data-navbar].md\\:hidden'), hero: caja('.hero-account'), h1: caja('.hero-account h1'), logo: caja('header[data-navbar].md\\:hidden img') }
+      })
+    await page.setViewportSize({ width, height })
+    await page.goto('/mi-prius')
+    await page.locator('a[data-tarjeta-personal]').first().waitFor()
+    await page.waitForTimeout(700) // el logo del header anima su alto
+    const entrada = await arriba()
+    expect(entrada.header[3]).toBe(64)
+    for (const seccion of ['hoy', 'unidad', 'reservas', 'pedidos', 'actividades']) {
+      await page.goto(`/mi-prius/${seccion}`)
+      await expect(page.locator('.dashboard-heading h2')).toBeVisible()
+      await page.waitForTimeout(700)
+      expect(await arriba(), `${seccion} ${width}x${height}`).toEqual(entrada)
+      await expect(page.locator('[data-reserva-navbar]')).toHaveCount(0)
+      const m = await page.evaluate(() => {
+        const d = document.documentElement
+        return { ancho: d.scrollWidth - window.innerWidth, overflow: getComputedStyle(d).overflowY }
+      })
+      expect(m.ancho).toBeLessThanOrEqual(0)
+      expect(m.overflow).not.toBe('hidden')
+      if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/s-${seccion}-${width}x${height}.png` })
+    }
+  })
+}

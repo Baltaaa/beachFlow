@@ -98,6 +98,36 @@
   .prius-account .mp-completar .rv-guardar { width: 100%; justify-content: center; }
 }
 
+/* ---------- Hero compacto (12/2026) ----------
+ * En el celular, Mi Prius y todas sus secciones comparten el mismo header
+ * (64px) y el mismo hero bajo. El alto va en svh: en las secciones, que sí
+ * scrollean, no cambia cuando se esconde la barra del navegador. Lo de adentro
+ * se acomoda al alto del hero (container query), no al de la pantalla: título
+ * en una línea y, si hay lugar, en dos. Apaisado queda solo la foto. */
+@media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (max-width: 1000px) {
+  .prius-account.mp-compacto .hero-account { container-type: size; flex: none; height: 150px; height: clamp(104px, 23svh, 224px); }
+  .prius-account.mp-compacto .hero-inner { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 64px 0 10px; }
+  .prius-account.mp-compacto .hero-account h1 { margin: 5px 0 0; font-size: min(6.4vw, 26px); line-height: 1; white-space: nowrap; }
+  .prius-account.mp-compacto .hero-account h1 br { display: none; }
+  .prius-account.mp-compacto .hero-account p { display: none; }
+  .prius-account.mp-compacto .account-content { padding-top: 16px; }
+  @container (max-height: 112px) {
+    .prius-account.mp-compacto .eyebrow { display: none; }
+  }
+  @container (min-height: 143px) {
+    .prius-account.mp-compacto .hero-inner { padding-bottom: clamp(10px, 8cqh, 20px); }
+    .prius-account.mp-compacto .hero-account h1 { font-size: clamp(24px, min(8.4vw, 19cqh), 42px); }
+    .prius-account.mp-compacto .hero-account h1 br { display: inline; }
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1000px) {
+  .prius-account.mp-compacto .hero-account { height: 64px; }
+  .prius-account.mp-compacto .hero-inner { display: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 768px) and (max-width: 1000px) {
+  .prius-account.mp-compacto .hero-account { height: 104px; }
+}
+
 /* ---------- Entrada en una pantalla (12/2026) ----------
  * /mi-prius es a donde lleva el QR de las carpas. En el celular (<768px, y
  * apaisado) la página mide exactamente el alto visible (100dvh) y no scrollea
@@ -115,10 +145,6 @@
   .mp-entrada > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .prius-account.mp-entrada .account-footer { display: none; }
 
-  .prius-account.mp-entrada .hero-account { flex: 0 0 clamp(126px, 23dvh, 224px); display: flex; }
-  .prius-account.mp-entrada .hero-inner { display: flex; flex-direction: column; justify-content: flex-end; padding: 64px 0 clamp(10px, 2dvh, 20px); }
-  .prius-account.mp-entrada .hero-account h1 { margin: clamp(4px, 1dvh, 10px) 0 0; font-size: clamp(24px, min(8.4vw, 4.4dvh), 42px); line-height: 1; }
-  .prius-account.mp-entrada .hero-account p { display: none; }
 
   .prius-account.mp-entrada .account-content { flex: 1; min-height: 0; display: flex; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); }
   .mp-entrada .mp-centro { flex: 1; min-width: 0; min-height: 0; gap: 10px; overflow: hidden auto; scrollbar-width: none; }
@@ -183,18 +209,12 @@
 @media (max-width: 767px) and (max-height: 619px) {
   .prius-account.mp-entrada :is(.mp-cafe, .mp-mercado) p { display: none; }
   .prius-account.mp-entrada .mp-tarjetas, .prius-account.mp-entrada .mp-centro { gap: 8px; }
-  /* El título en una línea y lo personal con el ícono al costado. */
-  .prius-account.mp-entrada .hero-account { flex-basis: 118px; }
-  .prius-account.mp-entrada .hero-account h1 { font-size: min(6.4vw, 26px); white-space: nowrap; }
-  .prius-account.mp-entrada .hero-account h1 br { display: none; }
+  /* Lo personal, con el ícono al costado. */
   .prius-account.mp-entrada [data-tarjeta-personal] article { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px 10px; }
   .prius-account.mp-entrada [data-tarjeta-personal] article > svg { display: none; }
 }
 /* Muy bajos (iPhone SE de 1.ª generación). */
 @media (max-width: 767px) and (max-height: 529px) {
-  .prius-account.mp-entrada .hero-account { flex-basis: 104px; }
-  .prius-account.mp-entrada .eyebrow { display: none; }
-  .prius-account.mp-entrada .hero-inner { padding-bottom: 8px; }
   .prius-account.mp-entrada .account-content { padding: 8px 0; }
   .prius-account.mp-entrada .mp-arriba { min-height: 44px; padding-block: 2px; }
   .prius-account.mp-entrada .mp-arriba-hueco { flex-basis: 44px; }
@@ -209,8 +229,6 @@
 /* Celular apaisado: la foto queda como banda detrás del header y las seis
    tarjetas van en dos filas (los locales arriba, lo personal abajo). */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 1000px) {
-  .prius-account.mp-entrada .hero-account { flex-basis: 64px; }
-  .prius-account.mp-entrada .hero-inner { display: none; }
   .prius-account.mp-entrada .account-content { padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
   .prius-account.mp-entrada .mp-centro { gap: 8px; }
   .prius-account.mp-entrada .mp-arriba { min-height: 44px; padding-block: 2px; }
@@ -224,7 +242,4 @@
   .prius-account.mp-entrada .mp-info { min-height: 42px; padding: 4px 12px; }
   .prius-account.mp-entrada .mp-info .info-icon { display: none; }
   .prius-account.mp-entrada .mp-tarjeta p { display: none; }
-}
-@media (max-height: 500px) and (orientation: landscape) and (min-width: 768px) and (max-width: 1000px) {
-  .prius-account.mp-entrada .hero-account { flex-basis: 104px; }
 }

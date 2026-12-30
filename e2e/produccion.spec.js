@@ -20,11 +20,10 @@ test('los "Reservá" llevan al cotizador (#contacto), sin "Próximamente"', asyn
   await expect(page).not.toHaveURL(/\/reservar/)
   await expect(page.locator('#contacto')).toBeInViewport({ ratio: 0.1 })
 
-  // Desde Mi Prius: a /#contacto de la landing.
+  // En Mi Prius no hay RESERVÁ: el que entra ahí ya está en el balneario.
   await page.goto('/mi-prius')
-  await page.locator('header:visible [data-reserva-navbar]').click()
-  await expect(page).toHaveURL(/\/#contacto$/)
-  await expect(page.locator('#contacto')).toBeInViewport({ ratio: 0.1 })
+  await expect(page.locator('[data-centro-mi-prius]')).toBeVisible()
+  await expect(page.locator('[data-reserva-navbar]')).toHaveCount(0)
 })
 
 test('cotizador: "Carpas & Sombrillas" vuelve a ser una consulta (Paso 2 → n8n), como en main', async ({ page }) => {

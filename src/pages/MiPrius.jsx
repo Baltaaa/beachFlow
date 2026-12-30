@@ -77,13 +77,13 @@ export default function MiPrius() {
   // solo acá.
   if (enEntrada) {
     return (
-      <ShellCuenta {...HERO} fotoPrioritaria entrada>
+      <ShellCuenta {...HERO} miPrius fotoPrioritaria entrada>
         <Outlet context={{ cuenta, sesion, hoy, cargando, refrescar }} />
       </ShellCuenta>
     )
   }
 
-  const shell = { ...HERO, fotoPrioritaria: false }
+  const shell = { ...HERO, miPrius: true, fotoPrioritaria: false }
   if (!sesion && cargando) return <ShellCuenta {...shell}><Cargando /></ShellCuenta>
   if (!sesion) {
     return (

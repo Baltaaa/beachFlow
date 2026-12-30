@@ -1061,6 +1061,11 @@ apaisado) **no scrollea nunca**, ni a lo alto ni a lo ancho: mide `100dvh`.
   reparten el alto que sobra; si falta alto, se ocultan primero las bajadas.
 - El form de completar datos (cuenta nueva) arranca cerrado en el celular: se
   abre desde su botón, ocupa el lugar de las tarjetas y scrollea por dentro.
+- Todas las secciones de Mi Prius (`/mi-prius/*` con `ShellCuenta`) llevan el
+  mismo header y hero compactos (prop `miPrius`, clase `mp-compacto`); esas sí
+  scrollean. En Mi Prius el header no lleva RESERVÁ (`sinReserva`): el que entra
+  ya está en el balneario. `/r/:codigo` y `/reservar` no cambian; la carta de
+  cada local (`/mi-prius/pedir/:local`) conserva su propia cabecera.
 - Si se agrega una tarjeta o un aviso, tiene que seguir entrando en todos los
   tamaños de `e2e/mi-prius-una-pantalla.spec.js` (320x454 a 430x932 y apaisados,
   en los cuatro estados de la cuenta). Tablet y desktop no cambian.

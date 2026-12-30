@@ -49,6 +49,8 @@ export function AvatarCuenta({ sesion, cuenta, clase = '', enLinea = false }) {
  * claro sobre el contenido.
  * `fotoPrioritaria`: la foto del hero con fetchpriority="high" (es el LCP).
  * En Mi Prius solo la entrada la pide; las pestañas la cargan normal.
+ * `miPrius`: Mi Prius y todas sus secciones: en el celular, el mismo header y
+ * hero compactos ("Hero compacto" en mi-prius.css), y sin RESERVÁ en el header.
  * `entrada`: /mi-prius (el QR de las carpas). En el celular, todo en una sola
  * pantalla sin scroll: ver "Entrada en una pantalla" en mi-prius.css.
  */
@@ -61,13 +63,14 @@ export default function ShellCuenta({
   ancho = false,
   fondo = false,
   fotoPrioritaria = true,
+  miPrius = false,
   entrada = false,
   children,
 }) {
-  const clases = ['prius-account', 'app-shell', pantalla && 'rv-pantalla', ancho && 'rv-ancho', entrada && 'mp-entrada'].filter(Boolean).join(' ')
+  const clases = ['prius-account', 'app-shell', pantalla && 'rv-pantalla', ancho && 'rv-ancho', miPrius && 'mp-compacto', entrada && 'mp-entrada'].filter(Boolean).join(' ')
   return (
     <>
-      <Navbar solido={!titulo} ocultarEnCompacto={pantalla} forzarOscuro={pantalla} bajo={entrada} />
+      <Navbar solido={!titulo} ocultarEnCompacto={pantalla} forzarOscuro={pantalla} bajo={miPrius} sinReserva={miPrius} />
       <div className={clases}>
         <main id="inicio" data-theme={fondo ? 'dark' : 'light'}>
           {!titulo && <div className="shell-lugar-navbar" aria-hidden="true" />}

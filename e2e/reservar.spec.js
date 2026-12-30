@@ -190,15 +190,15 @@ test.describe('Navegación', () => {
     }
   })
 
-  test('entradas: RESERVÁ del navbar, "Reservá" de Mi Prius y "Carpas & Sombrillas" del cotizador', async ({ page }) => {
+  test('entradas: RESERVÁ del navbar (no está en Mi Prius) y "Carpas & Sombrillas" del cotizador', async ({ page }) => {
     await prepararPagina(page, { cuenta: null, flow: null })
     await page.goto('/')
     await page.locator('header:visible [data-reserva-navbar]').click()
     await expect(page).toHaveURL(/\/reservar$/)
 
     await page.goto('/mi-prius')
-    await page.locator('header:visible [data-reserva-navbar]').click()
-    await expect(page).toHaveURL(/\/reservar$/)
+    await expect(page.locator('[data-centro-mi-prius]')).toBeVisible()
+    await expect(page.locator('[data-reserva-navbar]')).toHaveCount(0)
 
     await page.goto('/#contacto')
     await page.evaluate(() => document.querySelector('#contacto')?.scrollIntoView())

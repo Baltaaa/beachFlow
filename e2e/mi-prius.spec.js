@@ -326,7 +326,7 @@ test('Bolt · con reserva: QR real, badge, Copiar código, banda teal y "Tu esta
     topbarVieja: 0,
     tabActiva: 'rgb(18, 23, 25)',
     banda: 'rgb(21, 61, 74)',
-    reserva: 'rgb(247, 201, 67)',
+    reserva: null, // en Mi Prius el header no lleva RESERVÁ
   })
   await page.screenshot({ path: `test-results/mi-prius-${testInfo.project.name}-bolt-con-reserva.png`, fullPage: true })
 })
@@ -406,7 +406,8 @@ test('Bolt · header único: el Navbar de la landing, la cuenta y las secciones 
   // Ni la topbar de Bolt ni "Salón de eventos".
   await expect(page.locator('.prius-account .topbar')).toHaveCount(0)
   await expect(page.getByText('Salón de eventos')).toHaveCount(0)
-  await expect(page.locator('[data-reserva-navbar]:visible')).toHaveCount(1)
+  // Sin RESERVÁ: el que entra a Mi Prius ya está en el balneario.
+  await expect(page.locator('[data-reserva-navbar]')).toHaveCount(0)
   const mobile = page.viewportSize().width < 768
 
   // La cuenta: en desktop el chip con su menú; en mobile, adentro del burger.
