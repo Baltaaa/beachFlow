@@ -33,7 +33,7 @@ const HERO = {
   eyebrow: 'Mi Prius',
   titulo: (
     <>
-      Todo lo tuyo,
+      Todo lo tuyo,{' '}
       <br />
       <em>en un lugar.</em>
     </>
@@ -77,7 +77,7 @@ export default function MiPrius() {
   // solo acá.
   if (enEntrada) {
     return (
-      <ShellCuenta {...HERO} fotoPrioritaria>
+      <ShellCuenta {...HERO} fotoPrioritaria entrada>
         <Outlet context={{ cuenta, sesion, hoy, cargando, refrescar }} />
       </ShellCuenta>
     )

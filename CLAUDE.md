@@ -1050,6 +1050,22 @@ Slot `leyenda`, `data-marco-plano` / `data-cuerpo-marco` siempre, y la
 carpeta pasando `react-hooks/immutability`. Ya aplicado acá: la leyenda salió
 de `aviso` y no queda ninguna excepción de lint para la carpeta.
 
+## Mi Prius — la entrada en una pantalla (30/12/2026)
+
+`/mi-prius` es lo que abre el QR de las carpas (`/q`). En el celular (<768px, y
+apaisado) **no scrollea nunca**, ni a lo alto ni a lo ancho: mide `100dvh`.
+- Clase `mp-entrada` (prop `entrada` de `ShellCuenta`, solo la entrada) y su
+  bloque al final de `mi-prius.css`. `Navbar` con `bajo` (64px en vez de 96px).
+- Orden: hero bajo, franja de Google (o aviso de pendiente / completar datos),
+  La Boyita y Mercado Playa a lo ancho, y lo personal en 2x2. Las tarjetas se
+  reparten el alto que sobra; si falta alto, se ocultan primero las bajadas.
+- El form de completar datos (cuenta nueva) arranca cerrado en el celular: se
+  abre desde su botón, ocupa el lugar de las tarjetas y scrollea por dentro.
+- Si se agrega una tarjeta o un aviso, tiene que seguir entrando en todos los
+  tamaños de `e2e/mi-prius-una-pantalla.spec.js` (320x454 a 430x932 y apaisados,
+  en los cuatro estados de la cuenta). Tablet y desktop no cambian.
+- Mercado Playa sigue en "Próximamente" (`locales.activo = false`).
+
 ## Mi Prius — pedidos a locales: WhatsApp o pantalla (12/2026)
 
 `/mi-prius/pedir/:local` (`src/features/pedidos/pagina/PedirLocal.jsx`). El

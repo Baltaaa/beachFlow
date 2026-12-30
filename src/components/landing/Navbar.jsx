@@ -43,9 +43,11 @@ function pintarBarraNavegador(color) {
  *   el stepper compacto (la página no scrollea; ver reservar.css).
  * - `forzarOscuro`: /reservar, siempre en el estado oscuro sobre la foto (no
  *   cambia a claro ni a transparente).
+ * - `bajo`: la entrada de Mi Prius (/mi-prius), que en el celular entra en una
+ *   sola pantalla: arriba de todo, el header mobile mide 64px en vez de 96px.
  * Fuera de la landing, las secciones van a /#seccion y el logo a /.
  */
-export default function Navbar({ solido = false, ocultarEnCompacto = false, forzarOscuro = false }) {
+export default function Navbar({ solido = false, ocultarEnCompacto = false, forzarOscuro = false, bajo = false }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const enLanding = pathname === '/'
@@ -261,7 +263,7 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false, forz
       {/* ===== Mobile ===== */}
       <header
         data-navbar
-        className={`md:hidden fixed inset-x-0 top-0 z-50 box-border transition-[height] duration-500 ease-out ${scrolled ? 'h-16' : 'h-24'}${ocultar}`}
+        className={`md:hidden fixed inset-x-0 top-0 z-50 box-border transition-[height] duration-500 ease-out ${scrolled || bajo ? 'h-16' : 'h-24'}${ocultar}`}
       >
         <div style={mobileDarkLayerStyle} />
         <div style={mobileLightLayerStyle} />
@@ -275,7 +277,7 @@ export default function Navbar({ solido = false, ocultarEnCompacto = false, forz
               src={scrolled ? '/images/prius-icon.png' : '/images/prius-logo-white.png'}
               alt="Prius Playa Grande"
               className="w-auto object-contain transition-all duration-500 ease-out"
-              style={{ height: scrolled ? 36 : 64 }}
+              style={{ height: scrolled ? 36 : bajo ? 48 : 64 }}
             />
           </button>
 

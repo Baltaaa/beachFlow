@@ -51,6 +51,12 @@ async function interceptarWhatsapp(page) {
   return destino
 }
 
+/** En el celular el form de completar datos arranca cerrado (la entrada no scrollea). */
+async function abrirCompletar(page) {
+  await expect(page.locator('[data-completar-mi-prius]')).toBeVisible()
+  if (page.viewportSize().width < 768) await page.locator('[data-abrir-completar]').click()
+}
+
 async function sembrarDataLayer(page) {
   await page.addInitScript(() => {
     window.dataLayer = window.dataLayer ?? []
@@ -147,6 +153,7 @@ test('entrada con vínculo ninguno: completar datos con la unidad (regla 2b)', a
     return route.fulfill({ status: 200, contentType: 'application/json', json: { ok: true, vinculo: 'pendiente', email: CUENTAS.ninguno.email, reservas_web: [] } })
   })
   await page.goto('/mi-prius')
+  await abrirCompletar(page)
   const form = page.locator('[data-completar-mi-prius] form[data-datos="ninguno"]')
   await expect(form).toBeVisible()
   await expect(form.getByText('¿En qué carpa o sombrilla estás hoy?')).toBeVisible()
@@ -169,6 +176,7 @@ test('entrada con vínculo ninguno: conflicto → "Acercate a recepción con tu 
     route.fulfill({ status: 200, contentType: 'application/json', json: { ...CUENTAS.ninguno, reservas_web: [] } }),
   )
   await page.goto('/mi-prius')
+  await abrirCompletar(page)
   const form = page.locator('[data-completar-mi-prius] form')
   await form.locator('input[type="tel"]').fill('+54 223 576 5482')
   await form.getByRole('button', { name: /Guardar|Continuar/ }).click()

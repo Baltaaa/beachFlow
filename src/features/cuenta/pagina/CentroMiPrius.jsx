@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Clock3, Coffee, House, Lock, QrCode, ShoppingBasket, Sparkles, Ticket } from 'lucide-react'
+import { ArrowUpRight, Clock3, Coffee, House, Lock, QrCode, ShoppingBasket, Sparkles, Ticket, X } from 'lucide-react'
 import { useCuentaCliente } from '../useCuentaCliente'
 import { iniciarSesionGoogle } from '../auth'
 import BotonGoogle from '../BotonGoogle'
@@ -27,6 +27,9 @@ let recienCompletada = false
  * Actividades y Tu pase Prius. Las personales llevan candado sin sesión; con
  * vínculo pendiente, el aviso de recepción (nada de la ficha). Con
  * ?origen=qr, la del café va destacada.
+ * En el celular entra todo en una pantalla, sin scroll (mi-prius.css): los
+ * locales a lo ancho y lo personal en 2x2. El form de completar datos no entra
+ * ahí: se abre desde su botón y ocupa el lugar de las tarjetas.
  */
 export default function CentroMiPrius() {
   const { cuenta, sesion, cargando } = useOutletContext()
@@ -70,7 +73,8 @@ export default function CentroMiPrius() {
 function ArribaCentro({ sesion, cuenta, cargando }) {
   const [yendo, setYendo] = useState(false)
   if (!sesion) {
-    if (cargando) return null
+    // En el celular guarda el lugar, para que las tarjetas no salten.
+    if (cargando) return <div className="mp-arriba-hueco" aria-hidden="true" />
     return (
       <div className="mp-arriba" data-centro-sin-sesion>
         <div>
@@ -137,6 +141,8 @@ function CompletarCuentaMiPrius({ sesion, cuenta }) {
   })
   const [errorGeneral, setErrorGeneral] = useState('')
   const [aviso, setAviso] = useState(null)
+  // Solo en el celular: el form arranca cerrado (ver mi-prius.css).
+  const [abierto, setAbierto] = useState(false)
 
   if (aviso === 'conflicto') {
     return (
@@ -152,7 +158,14 @@ function CompletarCuentaMiPrius({ sesion, cuenta }) {
   }
 
   return (
-    <section className="mp-completar" aria-label="Completá tus datos" data-completar-mi-prius>
+    <section className={`mp-completar${abierto ? ' abierto' : ''}`} aria-label="Completá tus datos" data-completar-mi-prius>
+      <button type="button" className="mp-completar-boton" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)} data-abrir-completar>
+        <span>
+          <strong>{abierto ? 'Volver a Mi Prius' : 'Completá tus datos'}</strong>
+          {!abierto && <small>Para ver tu unidad y tus reservas.</small>}
+        </span>
+        {abierto ? <X size={18} /> : <ArrowUpRight size={18} />}
+      </button>
       <FormCompletarCuenta
         datos={datos}
         onCambiar={(campo, valor) => setDatos((d) => ({ ...d, [campo]: valor }))}
