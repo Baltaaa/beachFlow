@@ -129,3 +129,26 @@ test('tocar La Boyita abre la carta, que sí scrollea; tablet y desktop siguen c
   await expect(page.locator('.account-footer')).toBeVisible()
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe('hidden')
 })
+
+test('con la señal lenta o caída, La Boyita se puede tocar y nunca dice "Próximamente"', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await prepararPagina(page, { cuenta: null, flow: null, pedidos: { locales: [LOCAL_PANTALLA, LOCALES[1]] } })
+  let soltar
+  const espera = new Promise((r) => { soltar = r })
+  await page.route('**/rest/v1/locales**', async (route) => {
+    await espera
+    await route.fallback()
+  })
+  await page.goto('/mi-prius?origen=qr')
+  const boyita = page.locator('a[data-tarjeta-local="laboyita"]')
+  await expect(boyita).toContainText('Ver la carta')
+  await expect(page.locator('[data-tarjeta-local="mercadoplaya"]')).toContainText('Próximamente')
+  soltar()
+  await expect(boyita).toContainText('Abierto')
+
+  await page.evaluate(() => window.localStorage.clear())
+  await page.route('**/rest/v1/locales**', (route) => route.abort())
+  await page.reload()
+  await expect(boyita).toContainText('Ver la carta')
+  await entraTodo(page, 'sin señal')
+})

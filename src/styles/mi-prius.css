@@ -39,7 +39,7 @@
 
 .prius-account .mp-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 9px; border-radius: 999px; color: #5f6a6e; background: #eef0ed; font: 800 10px/1.4 'DM Sans', sans-serif; font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
 .prius-account .mp-pill.abierto { color: #fbefe2; background: #114542; }
-.prius-account .mp-pill.cerrado { color: #114542; background: #e9d9c4; }
+.prius-account .mp-pill.cerrado, .prius-account .mp-pill.cargando { color: #114542; background: #e9d9c4; }
 
 /* Hoy: "¿Antojo?" (crema y verde) */
 .prius-account .mp-antojo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid #e9d9c4; border-radius: 14px; color: #114542; background: #fbefe2; font-size: 13px; text-decoration: none; }

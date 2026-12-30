@@ -58,7 +58,7 @@ export default function CentroMiPrius() {
       <ArribaCentro sesion={sesion} cuenta={cuenta} cargando={cargando} />
 
       <div className="mp-tarjetas">
-        <TarjetaLocal local={boyita} id="laboyita" titulo="Pedí a La Boyita" bajada="Café, tostados y algo fresco, sin moverte de la carpa." icono={Coffee} destacada={desdeQr} cafe />
+        <TarjetaLocal local={boyita} id="laboyita" titulo="Pedí a La Boyita" bajada="Café, tostados y algo fresco, sin moverte de la carpa." icono={Coffee} destacada={desdeQr} sinDatos={!locales} cafe />
         <TarjetaLocal local={mercado} id="mercadoplaya" titulo="Mercado Playa" bajada="Cocinas a la vista en la esquina de Playa Grande." icono={ShoppingBasket} mercado />
         <TarjetaPersonal a="/mi-prius/unidad" icono={House} titulo="Tu unidad" bajada="Tu carpa o sombrilla y sus fechas." sesion={sesion} vinculo={vinculo} />
         <TarjetaPersonal a="/mi-prius/reservas" icono={Ticket} titulo="Tus reservas" bajada="Las reservas que hiciste online." sesion={sesion} vinculo={vinculo} conPendiente={false} />
@@ -197,10 +197,14 @@ function CompletarCuentaMiPrius({ sesion, cuenta }) {
   )
 }
 
-function TarjetaLocal({ local, id, titulo, bajada, icono, destacada = false, cafe = false, mercado = false }) {
+// `sinDatos`: todavía no se sabe si el local está abierto (cargando, o sin
+// señal). La Boyita se puede tocar igual y dice "Ver la carta": nunca
+// "Próximamente" por una conexión lenta. La carta muestra su estado real.
+function TarjetaLocal({ local, id, titulo, bajada, icono, destacada = false, cafe = false, mercado = false, sinDatos = false }) {
   const Icono = icono
   const estado = local ? estadoLocal(local) : null
-  const proximamente = !local || estado.estado === 'proximamente'
+  const proximamente = !sinDatos && (!local || estado.estado === 'proximamente')
+  const clave = sinDatos ? 'cargando' : estado?.estado ?? 'proximamente'
   const cuerpo = (
     <article>
       {/* El logo del local en lugar del ícono; sin archivo, el ícono de siempre. */}
@@ -218,8 +222,8 @@ function TarjetaLocal({ local, id, titulo, bajada, icono, destacada = false, caf
         <span>{local ? nombreCortoLocal(local) : cafe ? 'La Boyita' : 'Mercado Playa'}</span>
         <h3>{titulo}</h3>
         <p>{bajada}</p>
-        <em className={`mp-pill ${estado?.estado ?? 'proximamente'}`} data-estado-local={estado?.estado ?? 'proximamente'}>
-          {local ? textoEstadoLocal(estado) : 'Próximamente'}
+        <em className={`mp-pill ${clave}`} data-estado-local={clave}>
+          {sinDatos ? 'Ver la carta' : local ? textoEstadoLocal(estado) : 'Próximamente'}
         </em>
       </div>
       {!proximamente && <ArrowUpRight size={18} />}

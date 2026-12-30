@@ -1064,6 +1064,8 @@ apaisado) **no scrollea nunca**, ni a lo alto ni a lo ancho: mide `100dvh`.
 - Si se agrega una tarjeta o un aviso, tiene que seguir entrando en todos los
   tamaños de `e2e/mi-prius-una-pantalla.spec.js` (320x454 a 430x932 y apaisados,
   en los cuatro estados de la cuenta). Tablet y desktop no cambian.
+- Mientras no se sabe el estado de La Boyita (cargando o sin señal), su tarjeta
+  se puede tocar y dice "Ver la carta"; nunca "Próximamente".
 - Mercado Playa sigue en "Próximamente" (`locales.activo = false`).
 
 ## Mi Prius — pedidos a locales: WhatsApp o pantalla (12/2026)
